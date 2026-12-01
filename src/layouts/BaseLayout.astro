@@ -4,7 +4,6 @@ import Seo from "../components/Seo.astro";
 import JsonLd from "../components/JsonLd.astro";
 import TopBar from "../components/TopBar.astro";
 import { siteConfig } from "../data/siteConfig";
-import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -31,7 +30,9 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
       rel="stylesheet"
     />
     <Seo title={title} description={description} ogImage={ogImage} />
-    <Analytics />
+    {/* Vercel Web Analytics as a plain external script. The Astro component inlines build-time env
+        values, so its CSP hash differs between local and Vercel builds; 'self' already allows this. */}
+    <script is:inline defer src="/_vercel/insights/script.js"></script>
     {jsonLd && <JsonLd data={jsonLd} />}
     <script
       is:inline

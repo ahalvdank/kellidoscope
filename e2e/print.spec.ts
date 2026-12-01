@@ -72,16 +72,30 @@ test("10-K case study prints the closed Known limits disclosure", async ({ page 
   expect(await details.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
 });
 
-test("VC diligence case study prints all three preview panels", async ({ page }) => {
+test("VC diligence case study prints all six preview panels", async ({ page }) => {
+  const panels = ["fact-basis", "method-selection", "valuation", "revenue-quality", "committee", "journal"];
   await page.goto("/projects/vc-diligence/");
-  await expect(page.locator("[data-vc-panel]")).toHaveCount(3);
-  await expect(page.locator('[data-vc-panel="committee"]')).toBeHidden();
+  await expect(page.locator("[data-vc-panel]")).toHaveCount(panels.length);
+  for (const panel of panels.slice(1)) await expect(page.locator(`[data-vc-panel="${panel}"]`), panel).toBeHidden();
   await page.emulateMedia({ media: "print" });
-  for (const panel of ["fact-basis", "committee", "journal"]) {
+  for (const panel of panels) {
     await expect(page.locator(`[data-vc-panel="${panel}"]`), panel).toBeVisible();
   }
+  // The last proceeds and IRR cells sit at the right edge of each IRR table, so a clipped table fails.
+  const irrEdges = await page
+    .locator('[data-vc-panel="valuation"] table[data-irr-years] tbody tr:last-child td:nth-last-child(-n+2)')
+    .allInnerTexts();
+  expect(irrEdges).toHaveLength(4);
   const printed = compact(await printedText(page));
-  for (const marker of ["DOC-SOURCED", "Combined verdict", "hypotheses_considered"]) {
+  for (const edge of irrEdges) expect(printed, `IRR table edge ${edge}`).toContain(compact(edge));
+  for (const marker of [
+    "DOC-SOURCED",
+    "Recommended",
+    "5-year exit",
+    "Gross-to-net bridge",
+    "Combined verdict",
+    "Andrew (simulated reply)",
+  ]) {
     expect(printed, marker).toContain(compact(marker));
   }
 });

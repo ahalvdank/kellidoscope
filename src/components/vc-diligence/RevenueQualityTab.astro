@@ -1,0 +1,69 @@
+---
+// Revenue quality tab: shipments against scanner sell-through by month, then the gross-to-net bridge.
+import { EXAMPLE_CRISPS, formatUsd, grossToNetBridge, sellThrough } from "../../data/example-crisps";
+import { formatPct } from "./format";
+
+const { shipmentsByMonth, grossToNet } = EXAMPLE_CRISPS;
+const ratios = sellThrough(EXAMPLE_CRISPS);
+const bridge = grossToNetBridge(EXAMPLE_CRISPS);
+---
+
+<p class="mb-3 text-sm text-slate-700">
+  It checks revenue quality by comparing shipments with scanner sell-through and building a gross-to-net revenue
+  bridge, and it normalizes EBITDA for quality-of-earnings adjustments as disclosures, not automated changes.
+</p>
+<div class="grid gap-3 lg:grid-cols-2">
+  <div class="overflow-x-auto rounded-md border border-slate-200">
+    <table class="w-full border-collapse text-right text-xs">
+      <caption class="bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700">Shipments vs. scanner sales</caption>
+      <thead class="bg-slate-50 text-slate-600">
+        <tr>
+          <th scope="col" class="px-3 py-1.5 text-left font-medium">Month</th>
+          <th scope="col" class="px-3 py-1.5 font-medium">Shipments</th>
+          <th scope="col" class="px-3 py-1.5 font-medium">Scanner</th>
+          <th scope="col" class="px-3 py-1.5 font-medium">Sell-through</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 font-mono text-slate-800">
+        {
+          shipmentsByMonth.map((m, i) => (
+            <tr data-month={m.month}>
+              <th scope="row" class="whitespace-nowrap px-3 py-1.5 text-left font-sans font-medium">{m.month}</th>
+              <td class="whitespace-nowrap px-3 py-1.5">{formatUsd(m.shipmentsCents)}</td>
+              <td class="whitespace-nowrap px-3 py-1.5">{formatUsd(m.scannerCents)}</td>
+              <td class="whitespace-nowrap px-3 py-1.5">{formatPct(ratios[i].ratio)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="overflow-x-auto self-start rounded-md border border-slate-200">
+    <table class="w-full border-collapse text-xs">
+      <caption class="bg-slate-50 px-3 py-1.5 text-left text-xs font-medium text-slate-700">Gross-to-net bridge (trailing twelve months)</caption>
+      <tbody class="divide-y divide-slate-200 text-slate-800">
+        <tr>
+          <th scope="row" class="px-3 py-1.5 text-left font-medium">Gross sales</th>
+          <td class="whitespace-nowrap px-3 py-1.5 text-right font-mono">{formatUsd(grossToNet.grossCents)}</td>
+        </tr>
+        {
+          grossToNet.lines.map((line) => (
+            <tr>
+              <th scope="row" class="px-3 py-1.5 pl-6 text-left font-normal text-slate-700">{line.label}</th>
+              <td class="whitespace-nowrap px-3 py-1.5 text-right font-mono">{formatUsd(-line.cents)}</td>
+            </tr>
+          ))
+        }
+        <tr class="bg-slate-50">
+          <th scope="row" class="px-3 py-1.5 text-left font-medium">Net revenue</th>
+          <td class="whitespace-nowrap px-3 py-1.5 text-right font-mono font-medium">{formatUsd(bridge.netCents)}</td>
+        </tr>
+        <tr>
+          <th scope="row" class="px-3 py-1.5 text-left font-normal text-slate-700">Net as % of gross</th>
+          <td class="whitespace-nowrap px-3 py-1.5 text-right font-mono">{formatPct(bridge.netPctOfGross)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

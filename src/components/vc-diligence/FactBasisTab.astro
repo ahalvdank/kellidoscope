@@ -1,0 +1,72 @@
+---
+// Fact basis tab: every synthetic fact with its source, page, date, exact quote and provenance.
+const facts = [
+  {
+    fact: "Retail distribution",
+    value: "~1,200 doors",
+    source: "Example Crisps retail distribution summary",
+    page: "14",
+    date: "2025-03-12",
+    quote: "Example Crisps products are stocked in approximately 1,200 doors across two regional chains.",
+    provenance: "DOC-SOURCED",
+    tone: "border-emerald-300 bg-emerald-50 text-emerald-900",
+  },
+  {
+    fact: "Active SKUs",
+    value: "18 SKUs",
+    source: "Example Crisps Co. website, product page",
+    page: "n/a (web)",
+    date: "2025-05-06",
+    quote: "Browse all 18 flavors and pack sizes.",
+    provenance: "WEB-VERIFIED",
+    tone: "border-sky-300 bg-sky-50 text-sky-900",
+  },
+  {
+    fact: "Second co-packer",
+    value: "Planned, not confirmed",
+    source: "Management call notes",
+    page: "2",
+    date: "2025-04-02",
+    quote: "We expect to add a second co-packer before the fall reset.",
+    provenance: "UNVERIFIED",
+    tone: "border-amber-300 bg-amber-50 text-amber-900",
+  },
+];
+---
+
+<p class="mb-3 text-sm text-slate-700">
+  Every fact carries its source document, page, date and the exact original wording. Where no document
+  supports a claim, it says so.
+</p>
+<div class="overflow-x-auto rounded-md border border-slate-200">
+  <table class="w-full min-w-[46rem] border-collapse text-left text-xs">
+    <thead class="bg-slate-50 text-slate-600">
+      <tr>
+        <th scope="col" class="px-3 py-2 font-medium">Fact</th>
+        <th scope="col" class="px-3 py-2 font-medium">Value</th>
+        <th scope="col" class="px-3 py-2 font-medium">Source document</th>
+        <th scope="col" class="px-3 py-2 font-medium">Page</th>
+        <th scope="col" class="px-3 py-2 font-medium">Date</th>
+        <th scope="col" class="px-3 py-2 font-medium">Exact quote</th>
+        <th scope="col" class="px-3 py-2 font-medium">Provenance</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200 align-top text-slate-800">
+      {
+        facts.map((f) => (
+          <tr>
+            <td class="px-3 py-2 font-medium">{f.fact}</td>
+            <td class="px-3 py-2">{f.value}</td>
+            <td class="px-3 py-2">{f.source}</td>
+            <td class="px-3 py-2">{f.page}</td>
+            <td class="whitespace-nowrap px-3 py-2">{f.date}</td>
+            <td class="px-3 py-2 italic">“{f.quote}”</td>
+            <td class="px-3 py-2">
+              <span class={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 font-mono ${f.tone}`}>{f.provenance}</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

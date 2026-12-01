@@ -11,6 +11,7 @@ if (!data.disclaimer) throw new Error("content/copy-vc-diligence.md needs its di
 
 const html = {
   intro: sections.get("intro"),
+  methods: sections.get("methods"),
   role: sections.get("my-role"),
   how: sections.get("how-it-works"),
   evaluation: sections.get("evaluation"),
@@ -31,6 +32,7 @@ sections.assertAllUsed();
       <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
     </header>
 
+    <Prose html={html.methods} class="max-w-3xl" />
     <VcFlowPreview />
     <VcArchDiagram />
 

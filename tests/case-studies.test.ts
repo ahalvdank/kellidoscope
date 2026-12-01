@@ -96,4 +96,21 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
       "Every chunk and every fact carries its source, page, document name, date and exact original wording.",
     );
   });
+
+  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, shown just above the preview", () => {
+    const start = at(vcBody, "Methods");
+    expect(start).toBeGreaterThan(-1);
+    const afterHeading = vcBody.slice(start + "\n## Methods\n".length);
+    const next = afterHeading.indexOf("\n## ");
+    const section = (next === -1 ? afterHeading : afterHeading.slice(0, next)).trim();
+    expect(section).toBe(
+      [
+        "The platform selects valuation methods by company stage and the data available: revenue multiples, the VC method for convertible notes and SAFEs, DCF (CAPM, a VC-adjusted CAPM, or WACC when the company has debt), and a scorecard method for seed-stage companies with a benchmark.",
+        "It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a justification rather than blending them.",
+        "Its financial models are Excel workbooks with live formulas, so the numbers in the memo can be audited cell by cell.",
+      ].join(" "),
+    );
+    const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
+    expect(page).toMatch(/<Prose html=\{html\.methods\}[^>]*\/>\s*<VcFlowPreview \/>/);
+  });
 });

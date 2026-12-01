@@ -1,0 +1,109 @@
+---
+// Valuation tab: convertible-note conversion at the cap, then IRR sensitivity for 3- and 5-year exits.
+import { EXAMPLE_CRISPS, formatUsd, irrTable, noteAtCap, ownershipAtExit } from "../../data/example-crisps";
+import { formatPct } from "./format";
+
+const { note: terms, nextRoundPreMoneyCents, futureDilutionPct, revenueScenarios, exitMultiples } = EXAMPLE_CRISPS;
+const note = noteAtCap(EXAMPLE_CRISPS);
+
+const termRows = [
+  ["Note principal", formatUsd(terms.principalCents)],
+  ["Valuation cap (pre-money)", formatUsd(terms.capPreMoneyCents)],
+  ["Discount", formatPct(terms.discountPct)],
+  ["PIK interest (annual)", formatPct(terms.pikRatePct)],
+  ["Term", `${terms.termYears} years`],
+  ["Next round pre-money", formatUsd(nextRoundPreMoneyCents)],
+];
+
+const conversionRows = [
+  ["Accrued principal with PIK", formatUsd(note.accruedPrincipalCents)],
+  ["Conversion pre-money", formatUsd(note.conversionPreMoneyCents)],
+  ["Cap binds", note.capBinds ? "Yes" : "No"],
+  ["Discount breakeven pre-money", formatUsd(note.discountBreakevenPreMoneyCents)],
+  ["Ownership at the cap", formatPct(note.ownershipPct)],
+  [`Ownership at exit after ${formatPct(futureDilutionPct)} future dilution`, formatPct(ownershipAtExit(EXAMPLE_CRISPS))],
+];
+
+const tables = ([3, 5] as const).map((years) => ({ years, rows: irrTable(EXAMPLE_CRISPS, years) }));
+---
+
+<p class="mb-3 text-sm text-slate-700">
+  For convertible notes it computes the valuation cap's implied range, discount breakeven, PIK interest, ownership at
+  the cap and dilution from future rounds.
+</p>
+<div class="grid gap-3 sm:grid-cols-2">
+  {
+    [
+      { heading: "Note terms", rows: termRows },
+      { heading: "Conversion at the next round", rows: conversionRows },
+    ].map((block) => (
+      <div class="rounded-md border border-slate-200">
+        <p class="border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">{block.heading}</p>
+        <dl class="divide-y divide-slate-200 text-sm">
+          {block.rows.map(([label, value]) => (
+            <div class="flex items-baseline justify-between gap-3 px-3 py-1.5">
+              <dt class="text-slate-600">{label}</dt>
+              <dd class="whitespace-nowrap font-mono text-slate-900">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    ))
+  }
+</div>
+
+<p class="mb-3 mt-5 text-sm text-slate-700">
+  It builds IRR sensitivity tables for 3- and 5-year exits and VC-method sensitivity tables across revenue scenarios
+  and exit multiples.
+</p>
+<div class="space-y-4">
+  {
+    tables.map(({ years, rows }) => (
+      <div class="overflow-x-auto rounded-md border border-slate-200">
+        <table data-irr-years={years} class="w-full border-collapse text-right text-xs print:text-[9px]">
+          <caption class="bg-slate-50 px-3 py-1.5 print:px-1 text-left text-xs font-medium text-slate-700">{years}-year exit</caption>
+          <thead class="bg-slate-50 text-slate-600">
+            <tr>
+              <th scope="col" rowspan="2" class="px-3 py-1.5 text-left font-medium">Revenue scenario</th>
+              {exitMultiples.map((m) => (
+                <th scope="colgroup" colspan="2" class="whitespace-nowrap border-l border-slate-200 px-3 py-1.5 print:px-1 text-center font-medium">
+                  {m}× revenue
+                </th>
+              ))}
+            </tr>
+            <tr>
+              {exitMultiples.map(() => (
+                <>
+                  <th scope="col" class="border-l border-slate-200 px-3 py-1.5 print:px-1 font-medium">Proceeds</th>
+                  <th scope="col" class="px-3 py-1.5 font-medium">IRR</th>
+                </>
+              ))}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 font-mono text-slate-800">
+            {rows.map((row, i) => (
+              <tr data-scenario={row.scenario}>
+                <th scope="row" class="whitespace-nowrap px-3 py-1.5 print:px-1 text-left font-sans font-medium">
+                  {row.scenario}
+                  <span class="block font-mono text-[11px] font-normal print:text-[8px] text-slate-500">
+                    {formatUsd(revenueScenarios[i].exitRevenueCents)} exit revenue
+                  </span>
+                </th>
+                {row.byMultiple.map((cell) => (
+                  <>
+                    <td data-proceeds={cell.multiple} class="whitespace-nowrap border-l border-slate-200 px-3 py-1.5 print:px-1">
+                      {formatUsd(cell.proceedsCents)}
+                    </td>
+                    <td data-irr={cell.multiple} class="whitespace-nowrap px-3 py-1.5 print:px-1">
+                      {formatPct(cell.irr)}
+                    </td>
+                  </>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))
+  }
+</div>

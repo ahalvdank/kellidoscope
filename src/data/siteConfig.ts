@@ -39,6 +39,8 @@ export interface SiteConfig {
   portfolioClipUrl: string | null;
   /** Poster frame shown before the portfolio clip plays; null when the clip has none. */
   portfolioClipPoster: string | null;
+  /** Site path of the synthetic Example Crisps workbook (built by `npm run workbook`); the VC diligence page links it as a download. */
+  vcModelWorkbook: string;
 }
 
 export const siteConfig: SiteConfig = {
@@ -66,4 +68,5 @@ export const siteConfig: SiteConfig = {
   systemClipPoster: "/media/kb-explorer-poster.jpg",
   portfolioClipUrl: "/media/portfolio-demo-clip.mp4",
   portfolioClipPoster: "/media/portfolio-demo-clip-poster.jpg",
+  vcModelWorkbook: "/media/example-crisps-model.xlsx",
 };

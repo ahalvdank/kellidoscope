@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- Dev-only spreadsheet view of the synthetic Example Crisps workbook, filled in by workbook-viewer.mts
+     and recorded by vc-workbook.capture.ts. Never part of the site: it lives outside src/ and public/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example Crisps model</title>
+<style>
+  :root { --row: 22px; --grid: #d4d4d8; --head: #f4f4f5; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #18181b; background: #fff; }
+  body { display: flex; flex-direction: column; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--grid); background: #fafafa; }
+  #name { width: 72px; padding: 3px 6px; border: 1px solid var(--grid); background: #fff; font-family: ui-monospace, Menlo, monospace; }
+  .fx { font-style: italic; color: #71717a; }
+  #formula { flex: 1; padding: 3px 8px; min-height: 24px; border: 1px solid var(--grid); background: #fff; font-family: ui-monospace, Menlo, monospace; white-space: nowrap; overflow: hidden; }
+  main { flex: 1; overflow: auto; }
+  section[hidden] { display: none; }
+  table { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  td, th { height: var(--row); padding: 0 4px; border-right: 1px solid var(--grid); border-bottom: 1px solid var(--grid); white-space: nowrap; overflow: visible; background-clip: padding-box; }
+  th { background: var(--head); color: #52525b; font-weight: 400; text-align: center; position: sticky; z-index: 2; }
+  thead th { top: 0; }
+  tbody th { left: 0; width: 40px; }
+  thead th:first-child { left: 0; z-index: 3; }
+  td { cursor: cell; position: relative; }
+  td.num { text-align: right; }
+  /* Frozen rows (the banner and headings) stay in view while the grid scrolls, as in a spreadsheet. */
+  tr.frozen > td { position: sticky; z-index: 1; background-color: #fff; }
+  tr.frozen > th { z-index: 3; }
+  /* Column-A text in frozen rows (the banner, the sheet title) runs over the empty cells to its right. */
+  tr.frozen > td:first-of-type { z-index: 2; }
+  td.sel { outline: 2px solid #15803d; outline-offset: -2px; z-index: 2; }
+  nav { display: flex; gap: 2px; padding: 0 8px; border-top: 1px solid var(--grid); background: #f4f4f5; }
+  nav button { font: inherit; padding: 6px 14px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; color: #3f3f46; }
+  nav button[aria-selected="true"] { background: #fff; border-bottom-color: #15803d; color: #14532d; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="bar"><div id="name" aria-label="Cell">A1</div><span class="fx">fx</span><div id="formula" aria-label="Formula bar"></div></div>
+<main><!--SHEETS--></main>
+<nav role="tablist" aria-label="Sheets"><!--TABS--></nav>
+<script>
+  const nameBox = document.getElementById("name");
+  const formulaBar = document.getElementById("formula");
+  function select(cell) {
+    document.querySelectorAll("td.sel").forEach((c) => c.classList.remove("sel"));
+    cell.classList.add("sel");
+    nameBox.textContent = cell.dataset.addr;
+    formulaBar.textContent = cell.dataset.f ?? cell.dataset.v ?? "";
+  }
+  function show(tab) {
+    document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", String(b === tab)));
+    document.querySelectorAll("main section").forEach((s) => { s.hidden = s.id !== tab.getAttribute("aria-controls"); });
+    document.querySelector("main").scrollTo(0, 0);
+    document.querySelectorAll(`#${tab.getAttribute("aria-controls")} tr.frozen`).forEach((row) => {
+      for (const cell of row.children) cell.style.top = `${row.offsetTop}px`;
+    });
+    const a1 = document.querySelector(`#${tab.getAttribute("aria-controls")} td[data-addr="A1"]`);
+    if (a1) select(a1);
+  }
+  document.querySelector("main").addEventListener("click", (e) => {
+    const cell = e.target.closest("td");
+    if (cell) select(cell);
+  });
+  document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b)));
+  show(document.querySelector('nav button[aria-selected="true"]'));
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
 import VcFlowPreview from "../../components/VcFlowPreview.astro";
+import VcModelClip from "../../components/VcModelClip.astro";
 import VcArchDiagram from "../../components/diagrams/VcArchDiagram.astro";
 import { siteConfig } from "../../data/siteConfig";
 import { assertPublicAssets } from "../../lib/assets";
@@ -19,7 +20,7 @@ const html = {
   evaluation: sections.get("evaluation"),
 };
 sections.assertAllUsed();
-assertPublicAssets(siteConfig.vcModelWorkbook);
+assertPublicAssets(siteConfig.vcModelWorkbook, siteConfig.vcModelClip, siteConfig.vcModelClipPoster);
 ---
 
 <BaseLayout
@@ -40,6 +41,7 @@ assertPublicAssets(siteConfig.vcModelWorkbook);
       <a href={siteConfig.vcModelWorkbook} download data-goatcounter-click="vc-model-download" class="font-medium text-editorial-accent hover:underline">Download the Example Crisps model (.xlsx, synthetic)</a>
     </p>
     <VcFlowPreview />
+    <VcModelClip src={siteConfig.vcModelClip} poster={siteConfig.vcModelClipPoster} />
     <VcArchDiagram />
 
     <section class="max-w-3xl space-y-10">

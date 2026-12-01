@@ -9,6 +9,21 @@ import { renderWorkbookViewer } from "./workbook-viewer.mts";
 // (workbook-viewer.html) served from memory on 127.0.0.1. Nothing leaves this machine.
 // Run: npx playwright test -c scripts/capture/playwright.capture.config.ts vc-workbook
 const SIZE = { width: 1280, height: 800 };
+
+// How public/media/vc-model-clip.mp4 and its poster were made (recorded 2026-12-01 on a machine at load ~350):
+//   1. Run this spec; the raw video is scripts/capture/out/<test dir>/video.webm (88.9 s that run).
+//   2. The first 34 s were a half-size screencast artifact, so trim there and retime the remaining
+//      54.92 s to 44 s (factor 44 / 54.92 = 0.8012, written 0.80 in the commit message):
+//        ffmpeg -ss 34 -i video.webm -vf "setpts=0.8012*(PTS-STARTPTS)" -an -c:v libx264 -crf 16 \
+//          -preset fast -pix_fmt yuv420p scripts/capture/out/vc-workbook-edit.mp4
+//   3. Compress (also writes the default 2 s poster, which step 4 replaces):
+//        scripts/compress-clips.sh scripts/capture/out/vc-workbook-edit.mp4 public/media/vc-model-clip.mp4
+//   4. Poster: the IRR sensitivity sheet, taken from the final clip:
+//        ffmpeg -ss 31.5 -i public/media/vc-model-clip.mp4 -frames:v 1 -q:v 3 public/media/vc-model-clip-poster.jpg
+//   5. Review: scripts/capture/contact-sheet.sh public/media/vc-model-clip.mp4 media/review/vc-model-clip-contact.jpg
+// A re-recording on an unloaded machine needs no trim or retime (an earlier unloaded run was 27 s): the
+// spec logs "tour starts at N s"; use that N for -ss if the video has any lead-in, skip setpts, and
+// run step 3 on the trimmed (or raw) file directly.
 const WORKBOOK = "public/media/example-crisps-model.xlsx";
 
 test.use({

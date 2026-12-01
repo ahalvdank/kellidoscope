@@ -4,6 +4,9 @@
 export const PJ4_AGENTS = "AI coding agents worked like my staff engineers and wrote most of the code";
 export const PJ4_FULL = `I was the architect, product manager and engineering team lead; ${PJ4_AGENTS}`;
 
+/** A North-American style number: 404-357-9516, (404) 357 9516, +1 404.357.9516. */
+export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
+
 /** Rules for every copy file and every rendered page. Each returns true when the text violates it. */
 const GLOBAL_RULES = [
   // Only the PJ4 agents clause may say "wrote"; Andrew never wrote or coded anything himself.
@@ -19,8 +22,13 @@ const GLOBAL_RULES = [
   ["needs-fact", (t) => t.includes("[NEEDS FACT")],
   ["clean-room", (t) => /clean[- ]?room/i.test(t)],
   ["parity", (t) => /parity|matched[- ]claim recall/i.test(t)],
+  // No phone number anywhere public: pages, structured data, llms files, the résumé PDF's text.
+  ["phone-number", (t) => PHONE_NUMBER.test(t)],
   ["parity-recall-figure", (t) => /\b(87\.3|97\.1|77\.8|79\.5|86\.4|84\.8|95\.9|73\.6|84\.1)%/.test(t)],
 ];
+
+/** Rules the public résumé PDF is exempt from: it carries the BK4 deal figures by Andrew's decision. */
+const RESUME_EXEMPT = new Set(["vendor-or-deal-figure"]);
 
 /** Rules for copy that reaches the site (not the internal content/ planning files). */
 const RENDERED_RULES = [
@@ -36,11 +44,15 @@ const PRODUCTION_RULE = ["production", (t) => /production/i.test(t)];
 /**
  * Ids of the rules a text breaks.
  * @param {string} text copy to check
- * @param {{ rendered?: boolean, production?: boolean }} [opts] rendered: also apply the
- *   site-copy rules; production: also ban the word "production"
+ * @param {{ rendered?: boolean, production?: boolean, resume?: boolean }} [opts] rendered: also apply the
+ *   site-copy rules; production: also ban the word "production"; resume: the public résumé PDF's text,
+ *   which keeps the deal figures Andrew approved for it (2026-11-23) but is held to every other rule
  * @returns {string[]} violated rule ids, [] when clean
  */
-export function copyViolations(text, { rendered = false, production = false } = {}) {
+export function copyViolations(text, { rendered = false, production = false, resume = false } = {}) {
   const rules = [...GLOBAL_RULES, ...(rendered ? RENDERED_RULES : []), ...(production ? [PRODUCTION_RULE] : [])];
-  return rules.filter(([, broken]) => broken(text)).map(([id]) => id);
+  return rules
+    .filter(([id]) => !(resume && RESUME_EXEMPT.has(id)))
+    .filter(([, broken]) => broken(text))
+    .map(([id]) => id);
 }

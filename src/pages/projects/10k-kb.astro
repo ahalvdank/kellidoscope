@@ -5,6 +5,7 @@ import EvalsLedger from "../../components/EvalsLedger.astro";
 import SystemClip from "../../components/SystemClip.astro";
 import TenKArchDiagram from "../../components/diagrams/TenKArchDiagram.astro";
 import { loadCopy } from "../../lib/copy";
+import { caseStudyJsonLd } from "../../lib/jsonld";
 import { FRAMING_BANNER, sampleBadge } from "../../lib/badge";
 import { getManifest } from "../../data/traces";
 import { siteConfig } from "../../data/siteConfig";
@@ -37,7 +38,11 @@ matrix.sections.assertAllUsed();
 assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  jsonLd={caseStudyJsonLd({ site: Astro.site!, path: "/projects/10k-kb/", title: data.title, description: data.description })}
+>
   <article class="space-y-10">
     <header class="max-w-3xl space-y-4">
       <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>

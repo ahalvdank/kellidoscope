@@ -1,0 +1,45 @@
+import { getEntry } from "astro:content";
+import { siteConfig } from "../data/siteConfig";
+import { getManifest } from "../data/traces";
+import type { LlmsInputs } from "./llms";
+
+const CASE_STUDIES = [
+  { id: "copy-10k-kb", path: "/projects/10k-kb/" },
+  { id: "copy-vc-diligence", path: "/projects/vc-diligence/" },
+  { id: "copy-portfolio-manager", path: "/projects/portfolio-manager/" },
+] as const;
+
+/**
+ * Reads the copy files the pages render, so /llms.txt and /llms-full.txt cannot drift from them.
+ * @throws Error when a copy file or one of its required sections is missing.
+ */
+export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
+  const home = await getEntry("copy", "copy-home");
+  const data = home?.data;
+  if (!data?.hero || !data.flagships || !data.background || !data.howIBuild || !data.builds || !data.contact) {
+    throw new Error("content/copy-home.md is missing sections llms.txt needs");
+  }
+  const caseStudies = await Promise.all(
+    CASE_STUDIES.map(async ({ id, path }) => {
+      const entry = await getEntry("copy", id);
+      if (!entry) throw new Error(`content/${id}.md is not in the copy collection`);
+      return { path, title: entry.data.title, description: entry.data.description, disclaimer: entry.data.disclaimer, body: entry.body ?? "" };
+    }),
+  );
+  return {
+    site: site.href,
+    email: siteConfig.contactEmail,
+    linkedin: siteConfig.linkedin,
+    github: siteConfig.github,
+    resumePath: siteConfig.resumePath,
+    hero: data.hero,
+    flagships: data.flagships,
+    background: data.background,
+    howIBuild: data.howIBuild,
+    builds: data.builds.cards,
+    contact: data.contact,
+    caseStudies,
+    traces: getManifest().traces.filter((trace) => trace.featured),
+    externalLinks: siteConfig as unknown as Record<string, string | null>,
+  };
+}

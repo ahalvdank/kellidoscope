@@ -7,6 +7,9 @@ import type { Trace } from "../data/types";
  */
 export const HERO_TRACE = {
   slug: "nvda-export-control-risk-fy22-fy26",
+  /** What the two excerpts cover, shown above them; the full trace answers more than the excerpts do. */
+  scope: "Export controls",
+  scopeNote: "the full trace also covers customer concentration",
   rows: [
     {
       cite: 1,
@@ -43,6 +46,8 @@ export interface HeroExcerpt {
 
 export interface HeroTraceView {
   question: string;
+  scope: string;
+  scopeNote: string;
   tickers: string[];
   /** Distinct filings (accessions) behind the quoted excerpts. */
   filingCount: number;
@@ -65,7 +70,11 @@ export function normalizeFilingText(text: string): string {
  * Builds the hero's view of a trace: its question and one verbatim excerpt per spec.
  * @throws Error when a cite has no passage, or the passage lacks `from`, or `to` does not follow it.
  */
-export function buildHeroTrace(trace: Trace, specs: readonly ExcerptSpec[]): HeroTraceView {
+export function buildHeroTrace(
+  trace: Trace,
+  specs: readonly ExcerptSpec[],
+  scope: { scope: string; scopeNote: string } = { scope: HERO_TRACE.scope, scopeNote: HERO_TRACE.scopeNote },
+): HeroTraceView {
   const excerpts = specs.map((spec) => {
     const passage = trace.passages.find((p) => p.cite === spec.cite);
     if (!passage) throw new Error(`Hero trace: no passage with cite [${spec.cite}] in ${trace.slug}`);
@@ -87,6 +96,7 @@ export function buildHeroTrace(trace: Trace, specs: readonly ExcerptSpec[]): Her
   });
   return {
     question: trace.question,
+    ...scope,
     tickers: trace.tickers,
     filingCount: new Set(excerpts.map((excerpt) => excerpt.accession)).size,
     excerpts: excerpts.map(({ accession: _accession, ...excerpt }) => excerpt),

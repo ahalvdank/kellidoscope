@@ -107,7 +107,8 @@ export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
     {
       method: "DCF (WACC)",
       applies: false,
-      reason: "The company carries no debt, so a weighted cost of capital adds nothing over the equity rate.",
+      reason:
+        "The only debt is the convertible note, which converts to equity at the next round; after that the capital structure is all equity and WACC collapses to the cost of equity.",
     },
     {
       method: "Scorecard",

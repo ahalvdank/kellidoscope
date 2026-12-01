@@ -1,0 +1,12 @@
+---
+// Structured data for crawlers and AI agents. Browsers do not run application/ld+json, so it needs
+// no CSP hash; scripts/check-machine-readable.mjs checks it against the visible page after the build.
+import { serializeJsonLd } from "../lib/jsonld";
+
+interface Props {
+  data: object;
+}
+const { data } = Astro.props;
+---
+
+<script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />

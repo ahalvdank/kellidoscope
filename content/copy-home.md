@@ -40,7 +40,7 @@ flagships:
   - name: VC deal-diligence platform
     metric: ~60h → ~25h per deal
     status: Adopted as the fund's standard diligence process.
-    summary: A multi-agent diligence and investment-memo platform for an early-stage CPG venture fund, still its standard diligence process. Average diligence time per deal fell by more than half.
+    summary: A multi-agent diligence and investment-memo platform for an early-stage CPG venture fund. Specialist agents draft and review the work, and average diligence time per deal fell by more than half.
     schematic:
       label: Diligence workflow, from deal documents to a reviewed memo
       stages:
@@ -72,7 +72,7 @@ flagships:
         - title: Human approval required
           detail: Every trade recommendation, approved over Telegram
           highlight: true
-      footer: New features run in paper trading / shadow mode first
+      footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
     links:
       - label: Case study
         href: /projects/portfolio-manager
@@ -82,20 +82,20 @@ background:
     - org: Tyree & D'Angelo Partners
       title: MBA Investment Intern, Lower Middle Market Buyouts
       dates: Sep 2026 – Dec 2026
-      summary: "Supporting the Fund IV staffing thesis: location-quotient market sizing, a scorecard that ranks hundreds of staffing firms per metro, and reusable Claude skills so the firm can keep screening after the internship."
+      summary: "Supporting the Fund IV staffing thesis: location-quotient market sizing, a scorecard that ranks hundreds of staffing firms per metro, and reusable AI screening workflows (Claude skills) so the firm can keep screening after the internship."
     - org: Early-stage CPG venture fund (Fund I)
       title: Senior Associate (part-time)
       dates: Mar 2025 – present
-      summary: Led diligence and IC memos with partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, which cut average diligence time from about 60 hours per deal to about 25.
+      summary: Led diligence and IC memos with partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, which cut average diligence time from **about 60 hours per deal to about 25**.
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: 2023 – 2026
-      summary: Led an 8-person team building an agentic product-development workflow that cut new-product launch time 40–60% across 10 pilots. Managed the 6-person analytics team as its throughput rose about 33%, and cut copy effort per product page about 75% with an LLM copy workflow.
+      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60%** across 10 pilots. Managed the 6-person analytics team as its throughput rose **about 33%**, and cut copy effort per product page **about 75%** with an LLM copy workflow.
     - org: ExxonMobil
       title: Commercial Scheduler (Ethane & Ethylene) · Strategic Business Analyst · Process Engineer
       dates: 2018 – 2023
-      summary: Process engineering, business analysis and commercial scheduling in Houston, Corpus Christi and Baton Rouge. Coordinated 53 term and spot contracts with the trader to help capture $7M margin during Winter Storm Uri.
-  education: MBA, Northwestern University Kellogg School of Management (expected Dec 2026) · B.S. Chemical & Biomolecular Engineering, Georgia Tech (2018)
+      summary: Process engineering, business analysis and commercial scheduling in Houston, Corpus Christi and Baton Rouge. Coordinated 53 term and spot contracts with the trader to help capture **$7M margin** during Winter Storm Uri.
+  education: MBA, Northwestern University Kellogg School of Management (expected Dec 2026) · B.S. Chemical & Biomolecular Engineering, Georgia Institute of Technology (2018)
   link:
     label: Full work history on the résumé
     href: resumePath
@@ -112,7 +112,7 @@ builds:
       previewAlt: Screenshot of the wine journal's 3D cellar
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
-      summary: A journal of my own tastings with stock tracking, a 3D cellar of photo-labelled bottles and an atlas of wine regions.
+      summary: A journal of my own tastings with stock tracking, a 3D cellar of photo-labeled bottles and an atlas of wine regions.
       links:
         - label: Open the demo collection
           href: cellarApp
@@ -143,5 +143,5 @@ builds:
           event: repo
 contact:
   heading: Let's talk
-  body: Open to leadership and builder roles in AI transformation, product and analytics, operations, strategic finance and venture capital. Relocating to Atlanta in early 2027; open to remote.
+  body: Open to leadership and builder roles across **AI transformation and analytics**, **operating leadership**, and **venture and PE investing**. Relocating to Atlanta in early 2027; open to remote.
 ---

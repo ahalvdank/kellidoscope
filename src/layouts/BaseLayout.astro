@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Seo from "../components/Seo.astro";
 import TopBar from "../components/TopBar.astro";
 import { siteConfig } from "../data/siteConfig";
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title: string;
@@ -27,6 +28,7 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
       rel="stylesheet"
     />
     <Seo title={title} description={description} ogImage={ogImage} />
+    <Analytics />
     <script
       is:inline
       data-goatcounter={`${siteConfig.goatcounter}/count`}

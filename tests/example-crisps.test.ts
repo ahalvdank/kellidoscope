@@ -86,6 +86,15 @@ describe("EXAMPLE_CRISPS inputs", () => {
     expect(JSON.stringify(EXAMPLE_CRISPS.journal)).not.toMatch(/\$\s?\d/);
   });
 
+  it("method reasons match the DCF inputs: free cash flow negative in years 1-2, positive from year 3", () => {
+    const fcf = EXAMPLE_CRISPS.dcf.freeCashFlowCents;
+    expect(fcf[0]).toBeLessThan(0);
+    expect(fcf[1]).toBeLessThan(0);
+    expect(fcf[2]).toBeGreaterThan(0);
+    const reason = EXAMPLE_CRISPS.methods.find((m) => m.method === "DCF (VC-adjusted CAPM)")!.reason;
+    expect(reason).toContain("negative for the first two years");
+  });
+
   it("lists exactly the five methods and recommends one that applies", () => {
     expect(EXAMPLE_CRISPS.methods.map((m) => m.method)).toEqual([
       "Revenue multiple",
@@ -137,7 +146,7 @@ describe("noteAtCap", () => {
     // 800,000,000 ÷ 0.8
     expect(result.discountBreakevenPreMoneyCents).toBe(1_000_000_000);
     close(result.ownershipPct, 84_270_000 / (800_000_000 + 84_270_000), 1e-12);
-    close(result.ownershipPct, 0.0952984, 1e-6);
+    close(result.ownershipPct, 0.0952989, 1e-7);
   });
 
   it("converts at the discount when the next round is below the breakeven", () => {
@@ -179,6 +188,13 @@ describe("irrTable", () => {
       .byMultiple.find((c) => c.multiple === 3)!;
     expect(cell.proceedsCents).toBe(proceeds);
     close(cell.irr, expectedIrr, 1e-9);
+  });
+
+  it("pins hand-computed proceeds for Base and Upside at 3x", () => {
+    // 75,000,000 × 1.06² ÷ (800,000,000 + 84,270,000) × (1 − 0.2) × exit revenue × 3, rounded to cents
+    const cells = irrTable(EXAMPLE_CRISPS, 3).map((row) => row.byMultiple.find((c) => c.multiple === 3)!);
+    expect(cells[1].proceedsCents).toBe(343_076_210);
+    expect(cells[2].proceedsCents).toBe(686_152_420);
   });
 
   it.each([3, 5] as const)("has one row per scenario and one cell per multiple at %i years", (years) => {

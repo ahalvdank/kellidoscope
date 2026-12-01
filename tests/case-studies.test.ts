@@ -97,7 +97,7 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     );
   });
 
-  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, shown just above the preview", () => {
+  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, shown above the clip and the preview", () => {
     const start = at(vcBody, "Methods");
     expect(start).toBeGreaterThan(-1);
     const afterHeading = vcBody.slice(start + "\n## Methods\n".length);
@@ -111,9 +111,9 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
       ].join(" "),
     );
     const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
-    // The workbook download link is the only element between the Methods paragraph and the preview.
+    // Order: Methods paragraph, workbook download link, workbook clip, six-tab preview, and nothing else between them.
     expect(page).toMatch(
-      /<Prose html=\{html\.methods\}[^>]*\/>\s*<p\b[^>]*>\s*<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>\s*<\/p>\s*<VcFlowPreview \/>/,
+      /<Prose html=\{html\.methods\}[^>]*\/>\s*<p\b[^>]*>\s*<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>\s*<\/p>\s*<VcModelClip\b[^>]*\/>\s*<VcFlowPreview \/>/,
     );
   });
 
@@ -126,10 +126,10 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     expect(page).toMatch(/assertPublicAssets\(siteConfig\.vcModelWorkbook, siteConfig\.vcModelClip, siteConfig\.vcModelClipPoster\)/);
   });
 
-  it("VC diligence shows the workbook clip from siteConfig directly below the synthetic frame", () => {
+  it("VC diligence shows the workbook clip from siteConfig directly above the synthetic frame", () => {
     const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
     expect(page).toMatch(
-      /<VcFlowPreview \/>\s*<VcModelClip src=\{siteConfig\.vcModelClip\} poster=\{siteConfig\.vcModelClipPoster\} \/>\s*<VcArchDiagram \/>/,
+      /<\/p>\s*<VcModelClip src=\{siteConfig\.vcModelClip\} poster=\{siteConfig\.vcModelClipPoster\} \/>\s*<VcFlowPreview \/>\s*<VcArchDiagram \/>/,
     );
   });
 });

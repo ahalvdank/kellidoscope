@@ -25,7 +25,7 @@ import {
   sellThrough,
 } from "../src/data/example-crisps";
 import { siteConfig } from "../src/data/siteConfig";
-import { CACHE_SENTINEL, cellValues, chooseEngine, formulaCount, recalculate, type CellValues } from "./workbook-recalc";
+import { CACHE_SENTINEL, cellValues, chooseEngines, formulaCount, recalculate, type CellValues } from "./workbook-recalc";
 
 const FORMULA_FUNCTIONS = new Set(["SUM", "ROUND", "MIN", "MAX", "MEDIAN"]);
 const RECALC_TIMEOUT_MS = 300_000;
@@ -287,12 +287,12 @@ describe("committed workbook", () => {
     expect(committed.modified.toISOString()).toBe(fresh.modified.toISOString());
   });
 
-  describe(`recalculated independently (${chooseEngine()})`, () => {
+  describe.each(chooseEngines())("recalculated independently (%s)", (engine) => {
     let values: CellValues;
     let cached: CellValues;
 
     beforeAll(async () => {
-      values = await recalculate(WORKBOOK_PATH, chooseEngine());
+      values = await recalculate(WORKBOOK_PATH, engine);
       cached = cellValues(committed);
     }, RECALC_TIMEOUT_MS);
 

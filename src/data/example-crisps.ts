@@ -128,17 +128,17 @@ export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
     {
       method: "Revenue multiple",
       applies: true,
-      reason: "The company has a year of net revenue, so comparable snack-brand revenue multiples give an anchor.",
+      reason: "The company has nine months of net revenue, so comparable snack-brand revenue multiples applied to a forward twelve-month estimate give an anchor.",
     },
     {
       method: "VC method",
       applies: true,
-      reason: "The investment is a convertible note into a priced round; exit value discounted at a target return sets the entry price.",
+      reason: "The investment is a convertible note into a priced round; exit value and ownership at exit give the return on the note at its cap.",
     },
     {
       method: "DCF (VC-adjusted CAPM)",
       applies: true,
-      reason: "Cash flows are negative for several years; useful only as a cross-check with a venture-adjusted discount rate.",
+      reason: "Cash flows are negative for the first two years; useful only as a cross-check with a venture-adjusted discount rate.",
     },
     {
       method: "DCF (WACC)",

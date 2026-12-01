@@ -66,7 +66,7 @@ const tables = ([3, 5] as const).map((years) => ({ years, rows: irrTable(EXAMPLE
             <tr>
               <th scope="col" rowspan="2" class="px-3 py-1.5 text-left font-medium">Revenue scenario</th>
               {exitMultiples.map((m) => (
-                <th scope="colgroup" colspan="2" class="whitespace-nowrap border-l border-slate-200 px-3 py-1.5 print:px-1 text-center font-medium">
+                <th scope="col" colspan="2" class="whitespace-nowrap border-l border-slate-200 px-3 py-1.5 print:px-1 text-center font-medium">
                   {m}× revenue
                 </th>
               ))}

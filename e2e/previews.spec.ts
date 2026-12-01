@@ -127,3 +127,16 @@ test("the VC diligence page links the synthetic workbook, which downloads as a n
   expect(body.length).toBeGreaterThan(1000);
   expect(body.subarray(0, 2).toString("latin1")).toBe("PK");
 });
+
+test("the VC diligence page orders the download link, then the workbook clip, then the six-tab frame", async ({ page }) => {
+  await page.goto(PAGE);
+  const link = page.getByRole("link", { name: "Download the Example Crisps model (.xlsx, synthetic)", exact: true });
+  const clip = page.locator('[data-slot="vc-model-clip"]');
+  const frame = page.getByRole("group", { name: FRAME });
+  await expect(link).toHaveCount(1);
+  await expect(clip).toHaveCount(1);
+  await expect(frame).toHaveCount(1);
+  const tops = await Promise.all([link, clip, frame].map((l) => l.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)));
+  expect(tops[0]).toBeLessThan(tops[1]);
+  expect(tops[1]).toBeLessThan(tops[2]);
+});

@@ -24,16 +24,19 @@ export function findSoffice(): string | null {
 }
 
 /**
- * The engine to use: WORKBOOK_RECALC ("soffice" or "hyperformula") when set, else soffice when
- * installed, else hyperformula.
+ * The engines the consistency tests run: WORKBOOK_RECALC ("soffice" or "hyperformula") selects one;
+ * when unset, hyperformula always runs and soffice runs as well when it is installed, so neither
+ * path can rot.
  * @throws Error for any other WORKBOOK_RECALC value, or "soffice" when it is not installed.
  */
-export function chooseEngine(requested: string | undefined = process.env.WORKBOOK_RECALC): RecalcEngine {
-  if (requested === undefined || requested === "") return findSoffice() ? "soffice" : "hyperformula";
-  if (requested === "hyperformula") return "hyperformula";
+export function chooseEngines(requested: string | undefined = process.env.WORKBOOK_RECALC): RecalcEngine[] {
+  if (requested === undefined || requested === "") {
+    return findSoffice() ? ["hyperformula", "soffice"] : ["hyperformula"];
+  }
+  if (requested === "hyperformula") return ["hyperformula"];
   if (requested === "soffice") {
     if (!findSoffice()) throw new Error("WORKBOOK_RECALC=soffice but soffice is not installed");
-    return "soffice";
+    return ["soffice"];
   }
   throw new Error(`WORKBOOK_RECALC must be "soffice" or "hyperformula", got "${requested}"`);
 }

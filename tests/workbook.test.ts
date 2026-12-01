@@ -3,9 +3,12 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { copyViolations } from "../scripts/copy-rules.mjs";
+import JSZip from "jszip";
 import {
+  APPLICATION_NAME,
   BANNER,
   buildWorkbook,
+  buildWorkbookBuffer,
   SHEET_NAMES,
   WORKBOOK_PATH,
   type WorkbookLayout,
@@ -26,6 +29,8 @@ import { CACHE_SENTINEL, cellValues, chooseEngine, formulaCount, recalculate, ty
 
 const FORMULA_FUNCTIONS = new Set(["SUM", "ROUND", "MIN", "MAX", "MEDIAN"]);
 const RECALC_TIMEOUT_MS = 300_000;
+/** Build, write and reload under machine load of 100–300. */
+const BUILD_TIMEOUT_MS = 120_000;
 const RATIO_TOLERANCE = 1e-9;
 
 const VD_M = [
@@ -134,11 +139,10 @@ describe("committed workbook", () => {
 
   beforeAll(async () => {
     committed = await readWorkbook(WORKBOOK_PATH);
-    const built = buildWorkbook();
-    layout = built.layout;
-    // Round-trip the fresh build through the xlsx writer so both sides are read the same way.
-    fresh = await readWorkbook(Buffer.from(await built.workbook.xlsx.writeBuffer()));
-  });
+    layout = buildWorkbook().layout;
+    // The fresh build goes through the same writer as `npm run workbook`, so both sides read the same way.
+    fresh = await readWorkbook(await buildWorkbookBuffer());
+  }, BUILD_TIMEOUT_MS);
 
   it("is served from the path siteConfig links to and stays well under 1 MB", () => {
     expect(siteConfig.vcModelWorkbook).toBe("/media/example-crisps-model.xlsx");
@@ -224,13 +228,18 @@ describe("committed workbook", () => {
     expect(missing).toEqual([]);
   });
 
-  it("keeps the README to the agreed method sentences and says every number is invented", () => {
+  it("keeps the README's method text to exactly the agreed sentences, in order, and says every number is invented", () => {
     const readme = committed.getWorksheet("README")!;
-    const text: string[] = [];
-    readme.eachRow((row) => row.eachCell((cell) => text.push(String(cell.value))));
-    for (const sentence of VD_M) expect(text).toContain(sentence);
-    expect(text.join("\n")).toMatch(/Every number in this workbook is invented/);
-    expect(text.join("\n")).toMatch(/Example Crisps Co\. is a fictional company/);
+    const rows: string[] = [];
+    readme.eachRow((row) => rows.push(String(row.getCell(1).value)));
+    const start = rows.indexOf("How the platform works");
+    const end = rows.indexOf("Sheets");
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    expect(rows.slice(start + 1, end)).toEqual(VD_M);
+    const text = rows.join("\n");
+    expect(text).toMatch(/Every number in this workbook is invented/);
+    expect(text).toMatch(/Example Crisps Co\. is a fictional company/);
   });
 
   it("passes the rendered copy rules in every cell string and document property", () => {
@@ -252,6 +261,25 @@ describe("committed workbook", () => {
       expect(text, text).not.toMatch(/beckett/i);
     }
     expect(strings.length).toBeGreaterThan(60);
+  });
+
+  it("passes the rendered copy rules in every text node of the raw docProps parts, and claims no Excel provenance", async () => {
+    const zip = await JSZip.loadAsync(readFileSync(WORKBOOK_PATH));
+    const parts = Object.keys(zip.files).filter((name) => /^docProps\/[^/]+\.xml$/.test(name)).sort();
+    expect(parts).toEqual(["docProps/app.xml", "docProps/core.xml"]);
+    const texts: string[] = [];
+    for (const part of parts) {
+      const xml = await zip.file(part)!.async("string");
+      for (const match of xml.matchAll(/>([^<]+)</g)) texts.push(match[1].trim());
+    }
+    for (const text of texts) {
+      expect(copyViolations(text, { rendered: true }), text).toEqual([]);
+      expect(text, text).not.toMatch(/beckett|microsoft|excel/i);
+    }
+    expect(texts).toContain(APPLICATION_NAME);
+    expect(texts).toContain("Example Crisps synthetic model");
+    const app = await zip.file("docProps/app.xml")!.async("string");
+    expect(app).not.toMatch(/<AppVersion>/);
   });
 
   it("fixes the created and modified dates so rebuilds are stable", () => {

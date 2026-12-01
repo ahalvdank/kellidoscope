@@ -8,7 +8,8 @@
 //
 // Run: npm run workbook
 import ExcelJS from "exceljs";
-import { mkdirSync } from "node:fs";
+import JSZip from "jszip";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -222,7 +223,7 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   row += 1;
   header(asm, row++, ["Comparable peer (invented)", "EV ÷ revenue", ""]);
   const peerCells = inputs.comps.peers.map((p) => input(asm, row++, p.name, p.evToRevenue, FMT.multiple));
-  const revenueBaseCell = input(asm, row++, "Revenue base (illustrative forward net revenue)", dollars(inputs.comps.revenueBaseCents), FMT.money, "US dollars");
+  const revenueBaseCell = input(asm, row++, "Revenue base (illustrative forward twelve-month net revenue)", dollars(inputs.comps.revenueBaseCents), FMT.money, "US dollars");
   row += 1;
   header(asm, row++, ["DCF input (illustrative)", "Value", "Unit"]);
   const fcfCells = inputs.dcf.freeCashFlowCents.map((c, i) => input(asm, row++, `Free cash flow, Year ${i + 1}`, dollars(c), FMT.money, "US dollars"));
@@ -266,7 +267,7 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   cap.getCell("A10").value = "Discounted price less the cap (above zero: the cap binds)";
   formula(cap, "B10", "B7-Cap", dollars(discountedCents - inputs.note.capPreMoneyCents), FMT.money);
 
-  header(cap, 12, ["Cap table at conversion", "Value", "Ownership"]);
+  header(cap, 12, ["Cap table at conversion (before new-round money)", "Value", "Ownership"]);
   const postCents = note.conversionPreMoneyCents + note.accruedPrincipalCents;
   cap.getCell("A13").value = "Existing shareholders (conversion pre-money)";
   formula(cap, "B13", "B8", dollars(note.conversionPreMoneyCents), FMT.money);
@@ -274,12 +275,12 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   cap.getCell("A14").value = "Noteholders (accrued principal)";
   formula(cap, "B14", "B6", dollars(note.accruedPrincipalCents), FMT.money);
   formula(cap, "C14", "B14/B15", note.ownershipPct, FMT.pct);
-  cap.getCell("A15").value = "Post-money";
+  cap.getCell("A15").value = "Post-conversion value (before new-round money)";
   formula(cap, "B15", "B13+B14", dollars(postCents), FMT.money);
   formula(cap, "C15", "C13+C14", note.conversionPreMoneyCents / postCents + note.ownershipPct, FMT.pct);
 
   header(cap, 17, ["Ownership", "Value", ""]);
-  cap.getCell("A18").value = "Noteholder ownership at conversion";
+  cap.getCell("A18").value = "Noteholder ownership at conversion (before new-round money)";
   formula(cap, "B18", "C14", note.ownershipPct, FMT.pct);
   cap.getCell("A19").value = "Dilution from future rounds";
   formula(cap, "B19", "FutureDilution", inputs.futureDilutionPct, FMT.pct);
@@ -365,7 +366,7 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   const medianRow = lastPeer + 1;
   compsSheet.getCell(medianRow, 1).value = "Median multiple";
   formula(compsSheet, `B${medianRow}`, `MEDIAN(B5:B${lastPeer})`, comps.medianMultiple, FMT.multiple);
-  compsSheet.getCell(medianRow + 1, 1).value = "Revenue base (illustrative forward net revenue)";
+  compsSheet.getCell(medianRow + 1, 1).value = "Revenue base (illustrative forward twelve-month net revenue)";
   formula(compsSheet, `B${medianRow + 1}`, ref(asm, revenueBaseCell), dollars(inputs.comps.revenueBaseCents), FMT.money);
   compsSheet.getCell(medianRow + 2, 1).value = "Implied enterprise value (median × revenue base)";
   formula(compsSheet, `B${medianRow + 2}`, `ROUND(B${medianRow}*(B${medianRow + 1}*100),0)/100`, dollars(comps.impliedValueCents), FMT.money);
@@ -395,7 +396,7 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   formula(dcfSheet, `B${rateRow + 2}`, `B${lastYearRow}*(1+B${rateRow + 1})/(B${rateRow}-B${rateRow + 1})`, dollars(dcf.terminalValueCents), FMT.money);
   dcfSheet.getCell(rateRow + 3, 1).value = "Present value of the terminal value";
   formula(dcfSheet, `B${rateRow + 3}`, `B${rateRow + 2}/(1+B${rateRow})^A${lastYearRow}`, dollars(dcf.terminalPresentValueCents), FMT.money);
-  dcfSheet.getCell(rateRow + 4, 1).value = "Enterprise value (sum of present values)";
+  dcfSheet.getCell(rateRow + 4, 1).value = "Enterprise value (PV of Years 1–5 plus terminal value)";
   formula(dcfSheet, `B${rateRow + 4}`, `ROUND((SUM(C5:C${lastYearRow})+B${rateRow + 3})*100,0)/100`, dollars(dcf.enterpriseValueCents), FMT.money);
 
   // Revenue quality -------------------------------------------------------------------------------
@@ -472,10 +473,35 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   };
 }
 
+// exceljs always writes docProps/app.xml claiming Application "Microsoft Excel" and an Excel
+// AppVersion. Neither is true of this file, so both are replaced or removed after writing.
+const EXCEL_APPLICATION = "<Application>Microsoft Excel</Application>";
+const EXCEL_APP_VERSION = /<AppVersion>[^<]*<\/AppVersion>/;
+export const APPLICATION_NAME = "Example Crisps synthetic model generator";
+
+/**
+ * The finished .xlsx bytes: the exceljs output with truthful app properties and fixed zip entry dates.
+ * @throws Error when exceljs's app.xml no longer has the expected Application or AppVersion element,
+ *   so a library change cannot silently reintroduce the false claim.
+ */
+export async function buildWorkbookBuffer(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): Promise<Buffer> {
+  const raw = await buildWorkbook(inputs).workbook.xlsx.writeBuffer();
+  const zip = await JSZip.loadAsync(raw as ArrayBuffer);
+  const appFile = zip.file("docProps/app.xml");
+  if (!appFile) throw new Error("exceljs wrote no docProps/app.xml");
+  const app = await appFile.async("string");
+  if (!app.includes(EXCEL_APPLICATION) || !EXCEL_APP_VERSION.test(app)) {
+    throw new Error("docProps/app.xml changed shape; update the provenance rewrite");
+  }
+  zip.file("docProps/app.xml", app.replace(EXCEL_APPLICATION, `<Application>${APPLICATION_NAME}</Application>`).replace(EXCEL_APP_VERSION, ""));
+  for (const file of Object.values(zip.files)) file.date = FIXED_DATE;
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+}
+
 /** Build the workbook and write it to `path`. */
 export async function writeWorkbook(path: string = WORKBOOK_PATH): Promise<void> {
   mkdirSync(dirname(path), { recursive: true });
-  await buildWorkbook().workbook.xlsx.writeFile(path);
+  writeFileSync(path, await buildWorkbookBuffer());
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

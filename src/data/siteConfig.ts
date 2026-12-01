@@ -41,6 +41,10 @@ export interface SiteConfig {
   portfolioClipPoster: string | null;
   /** Site path of the synthetic Example Crisps workbook (built by `npm run workbook`); the VC diligence page links it as a download. */
   vcModelWorkbook: string;
+  /** Site path of the screen recording of the synthetic Example Crisps workbook; null until it exists, which hides the clip slot. */
+  vcModelClip: string | null;
+  /** Poster frame for the Example Crisps workbook clip; null when the clip has none. */
+  vcModelClipPoster: string | null;
 }
 
 export const siteConfig: SiteConfig = {
@@ -69,4 +73,6 @@ export const siteConfig: SiteConfig = {
   portfolioClipUrl: "/media/portfolio-demo-clip.mp4",
   portfolioClipPoster: "/media/portfolio-demo-clip-poster.jpg",
   vcModelWorkbook: "/media/example-crisps-model.xlsx",
+  vcModelClip: "/media/vc-model-clip.mp4",
+  vcModelClipPoster: "/media/vc-model-clip-poster.jpg",
 };

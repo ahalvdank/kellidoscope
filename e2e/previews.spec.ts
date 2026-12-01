@@ -100,6 +100,18 @@ test("the portfolio clip slot shows the demo recording with its caption", async 
   );
 });
 
+test("the VC diligence page shows the workbook clip with its caption", async ({ page }) => {
+  await page.goto(PAGE);
+  const slot = page.locator('[data-slot="vc-model-clip"]');
+  await expect(slot).toHaveCount(1);
+  await expect(slot.locator("video")).toHaveAttribute("src", "/media/vc-model-clip.mp4");
+  await expect(slot.locator("video")).toHaveAttribute("poster", "/media/vc-model-clip-poster.jpg");
+  await expect(slot.locator("figcaption")).toBeVisible();
+  await expect(slot.locator("figcaption")).toHaveText(
+    "Screen recording of the synthetic Example Crisps workbook: assumptions, VC method, IRR sensitivity and revenue quality. Every number is invented.",
+  );
+});
+
 test("the VC diligence page links the synthetic workbook, which downloads as a non-empty xlsx", async ({ page, request }) => {
   await page.goto(PAGE);
   const link = page.getByRole("link", { name: "Download the Example Crisps model (.xlsx, synthetic)", exact: true });

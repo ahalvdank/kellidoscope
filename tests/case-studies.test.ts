@@ -123,6 +123,13 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     expect(link).toContain("href={siteConfig.vcModelWorkbook}");
     expect(link).toMatch(/\sdownload[\s>]/);
     expect(link).toContain('data-goatcounter-click="vc-model-download"');
-    expect(page).toMatch(/assertPublicAssets\(siteConfig\.vcModelWorkbook\)/);
+    expect(page).toMatch(/assertPublicAssets\(siteConfig\.vcModelWorkbook, siteConfig\.vcModelClip, siteConfig\.vcModelClipPoster\)/);
+  });
+
+  it("VC diligence shows the workbook clip from siteConfig directly below the synthetic frame", () => {
+    const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
+    expect(page).toMatch(
+      /<VcFlowPreview \/>\s*<VcModelClip src=\{siteConfig\.vcModelClip\} poster=\{siteConfig\.vcModelClipPoster\} \/>\s*<VcArchDiagram \/>/,
+    );
   });
 });

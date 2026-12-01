@@ -109,6 +109,15 @@ describe("resolveClip", () => {
     expect(bytes).toBeLessThan(5_000_000);
     expect(jpegSize(join("public", siteConfig.classTastingPreview!))).toEqual({ width: 1280, height: 720 });
   });
+
+  it("ships the configured VC workbook clip and poster, the clip under 5,000,000 bytes", () => {
+    const clip = resolveClip("vcModelClip");
+    expect(clip).toEqual({ src: "/media/vc-model-clip.mp4", poster: "/media/vc-model-clip-poster.jpg" });
+    for (const path of [clip!.src, clip!.poster]) expect(publicAssetExists(path)).toBe(true);
+    const bytes = statSync(join("public", clip!.src)).size;
+    expect(bytes).toBeGreaterThan(0);
+    expect(bytes).toBeLessThan(5_000_000);
+  });
 });
 
 /** Width and height from a baseline or progressive JPEG's SOF marker. */

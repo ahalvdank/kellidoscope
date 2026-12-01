@@ -3,7 +3,7 @@ import react from "@astrojs/react";
 import tailwind from "@astrojs/tailwind";
 
 export default defineConfig({
-  site: "https://kellidoscope.com",
+  site: "https://portfolio.kellidoscope.com",
   output: "static",
   integrations: [
     react(),

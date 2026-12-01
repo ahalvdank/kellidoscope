@@ -111,6 +111,18 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
       ].join(" "),
     );
     const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
-    expect(page).toMatch(/<Prose html=\{html\.methods\}[^>]*\/>\s*<VcFlowPreview \/>/);
+    // The workbook download link is the only element between the Methods paragraph and the preview.
+    expect(page).toMatch(
+      /<Prose html=\{html\.methods\}[^>]*\/>\s*<p\b[^>]*>\s*<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>\s*<\/p>\s*<VcFlowPreview \/>/,
+    );
+  });
+
+  it("VC diligence links the synthetic workbook download from siteConfig, tracked and asset-checked", () => {
+    const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
+    const link = page.match(/<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>/)?.[0] ?? "";
+    expect(link).toContain("href={siteConfig.vcModelWorkbook}");
+    expect(link).toMatch(/\sdownload[\s>]/);
+    expect(link).toContain('data-goatcounter-click="vc-model-download"');
+    expect(page).toMatch(/assertPublicAssets\(siteConfig\.vcModelWorkbook\)/);
   });
 });

@@ -99,3 +99,19 @@ test("the portfolio clip slot shows the demo recording with its caption", async 
     "Demo mode on synthetic data. Personal research project; not investment advice.",
   );
 });
+
+test("the VC diligence page links the synthetic workbook, which downloads as a non-empty xlsx", async ({ page, request }) => {
+  await page.goto(PAGE);
+  const link = page.getByRole("link", { name: "Download the Example Crisps model (.xlsx, synthetic)", exact: true });
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "/media/example-crisps-model.xlsx");
+  await expect(link).toHaveAttribute("download", "");
+  await expect(link).toHaveAttribute("data-goatcounter-click", "vc-model-download");
+  // The link sits above the synthetic frame, not inside it.
+  await expect(page.getByRole("group", { name: FRAME }).getByRole("link", { name: /Example Crisps model/ })).toHaveCount(0);
+  const response = await request.get("/media/example-crisps-model.xlsx");
+  expect(response.status()).toBe(200);
+  const body = await response.body();
+  expect(body.length).toBeGreaterThan(1000);
+  expect(body.subarray(0, 2).toString("latin1")).toBe("PK");
+});

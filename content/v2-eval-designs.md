@@ -1,5 +1,7 @@
 # v2 Evaluation Designs (Methodology & Time Budget)
 
+> **Superseded (2026-12-01).** These designs and thresholds were proposed before measurement; the final design dropped them. The evals as run, and these proposals beside the measured numbers, are in the filings-kb README, section "v2 evals".
+
 All four v2 evals are designed to keep Andrew's total manual labeling time under **~3 hours**.
 
 ## 1. Retrieval Recall@k

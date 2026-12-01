@@ -50,8 +50,8 @@ const rows: EvalRow[] = [
   },
   {
     eval: "Retrieval recall@k (30 questions)",
-    tested: "Public sample: whether the retriever ranks the passages that answer a question near the top, against 68 passages I labelled relevant in a pooled set of 230",
-    result: "Recall@5 0.84 (57 of 68), @10 0.96, @20 1.00. The pool comes from the retriever plus a keyword search, so relevant passages neither found are not counted.",
+    tested: "Public sample: whether the retriever, searching only the filing section a question is about, ranks the passages that answer it near the top, against 68 passages I labelled relevant in a pooled set of 230",
+    result: "Recall@5 0.84 (57 of 68), @10 0.96, @20 1.00, in sections of 23 to 100 passages. The pool comes from the retriever plus a keyword search, so relevant passages neither found are not counted.",
   },
   {
     eval: "Citation faithfulness (126 sentences)",
@@ -61,12 +61,12 @@ const rows: EvalRow[] = [
   {
     eval: "Claim extraction audit (50 claims)",
     tested: "Private pipeline's extractions on the public sample: whether every field of a claim matches the filing, by my manual review",
-    result: "42 of 50 fully correct (84%; 95% interval 72% to 92%). Failures: 6 wrong attribute, 1 wrong fiscal year, 1 hallucinated (the disclosure is not in the text).",
+    result: "42 of 50 fully correct (84%; 95% Wilson interval 71.5% to 91.7%). Failures: 6 wrong attribute, 1 wrong fiscal year, 1 hallucinated (the disclosure is not in the text).",
   },
   {
     eval: "Cost per 10-K (extraction stage)",
     tested: "Private pipeline: 14 API-billed 10-Ks from three companies outside the public sample, Sonnet 4.6",
-    result: "Median $3.82 logged per 10-K, p90 $5.67. Billing shows the logs capture 87.1% of the cost; billed mean $4.11 per 10-K.",
+    result: "Median $3.82 logged per 10-K, p90 $5.67, over 14 filings. Billing was $61.70 against $53.71 logged, so the logs capture 87.1%, assuming all Sonnet 4.6 and Haiku 5.5 usage on that API key during the run was this run. Billed mean $4.11 per 10-K over 15 filings.",
   },
 ];
 ---

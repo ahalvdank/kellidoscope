@@ -27,20 +27,17 @@ describe("10-K case study copy", () => {
 });
 
 describe("EvalsLedger", () => {
-  it("renders the 8 measured rows in the table and the 4 v2 evals as one summary line", async () => {
+  it("renders the 12 measured rows, including the 4 v2 evals, and no planned line", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EvalsLedger);
     const tbody = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? "";
-    expect(tbody.match(/<tr[\s>]/g)).toHaveLength(8);
-    expect(tbody).not.toContain("Planned: v2");
-    const summaries = html.match(/<p[^>]*>[^<]*Planned for v2:[^<]*<\/p>/g) ?? [];
-    expect(summaries).toHaveLength(1);
-    expect(summaries[0]).toContain(
-      "Planned for v2: retrieval recall@k, citation faithfulness, a claim-extraction audit, and cost per 10-K ingested. They get numbers when they are measured.",
-    );
-    for (const name of ["Retrieval recall@k", "Citation faithfulness", "Claim extraction audit", "Cost per 10-K ingested"]) {
-      expect(tbody).not.toContain(name);
+    expect(tbody.match(/<tr[\s>]/g)).toHaveLength(12);
+    expect(html).not.toContain("Planned for v2");
+    expect(tbody.match(/>\s*Measured\s*</g)).toHaveLength(12);
+    for (const name of ["Retrieval recall@k", "Citation faithfulness", "Claim extraction audit", "Cost per 10-K"]) {
+      expect(tbody).toContain(name);
     }
+    expect(html).toContain("https://github.com/ahalvdank/filings-kb#v2-evals");
   });
 });
 

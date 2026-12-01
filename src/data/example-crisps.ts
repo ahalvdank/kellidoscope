@@ -25,6 +25,9 @@ export type JournalEntry = {
 
 export type ScenarioName = "Downside" | "Base" | "Upside";
 
+/** An invented comparable company and its enterprise value ÷ revenue multiple. */
+export type PeerComp = { name: string; evToRevenue: number };
+
 export type ExampleCrispsInputs = {
   company: "Example Crisps Co.";
   note: {
@@ -42,6 +45,21 @@ export type ExampleCrispsInputs = {
   revenueScenarios: { name: ScenarioName; exitRevenueCents: number }[];
   exitMultiples: number[];
   shipmentsByMonth: { month: string; shipmentsCents: number; scannerCents: number }[];
+  /** Revenue-multiple cross-check: invented peers (Peer A–E) and the revenue base their median multiple applies to. */
+  comps: {
+    /** Illustrative forward twelve-month net revenue, in cents. */
+    revenueBaseCents: number;
+    peers: PeerComp[];
+  };
+  /** Illustrative DCF cross-check. */
+  dcf: {
+    /** Free cash flow for Years 1–5, in integer cents; negative while the brand funds growth. */
+    freeCashFlowCents: number[];
+    /** Illustrative VC-adjusted discount rate, a fraction (0.4 = 40%). */
+    discountRatePct: number;
+    /** Illustrative perpetual growth after Year 5, a fraction; must be below discountRatePct. */
+    terminalGrowthPct: number;
+  };
   grossToNet: { grossCents: number; lines: { label: string; cents: number }[] };
   methods: { method: string; applies: boolean; reason: string }[];
   recommendedMethod: string;
@@ -78,6 +96,22 @@ export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
     { month: "Month 8", shipmentsCents: 8_100_000, scannerCents: 7_300_000 },
     { month: "Month 9", shipmentsCents: 8_400_000, scannerCents: 7_800_000 },
   ],
+  comps: {
+    revenueBaseCents: 120_000_000, // $1,200,000
+    peers: [
+      { name: "Peer A", evToRevenue: 2.8 },
+      { name: "Peer B", evToRevenue: 3.5 },
+      { name: "Peer C", evToRevenue: 4.2 },
+      { name: "Peer D", evToRevenue: 3.1 },
+      { name: "Peer E", evToRevenue: 5.0 },
+    ],
+  },
+  dcf: {
+    // $-600,000, $-300,000, $200,000, $900,000, $1,800,000
+    freeCashFlowCents: [-60_000_000, -30_000_000, 20_000_000, 90_000_000, 180_000_000],
+    discountRatePct: 0.4,
+    terminalGrowthPct: 0.03,
+  },
   grossToNet: {
     // Months 1–9 gross sales at shipment: equals the sum of shipmentsByMonth[].shipmentsCents ($604,000).
     // Deductions are 10%, 5%, 7.5%, 2% and 1.5% of gross: 26% in all, so net is 74% of gross.
@@ -209,6 +243,9 @@ export function ownershipAtExit(inputs: NoteInputs & Pick<ExampleCrispsInputs, "
   return noteAtCap(inputs).ownershipPct * (1 - inputs.futureDilutionPct);
 }
 
+/** Exit horizons, in years, of the IRR sensitivity tables (the page and the workbook). */
+export const IRR_HORIZONS_YEARS = [3, 5] as const;
+
 export type IrrRow = { scenario: string; byMultiple: { multiple: number; proceedsCents: number; irr: number }[] };
 
 /**
@@ -267,6 +304,60 @@ export function grossToNetBridge(inputs: Pick<ExampleCrispsInputs, "grossToNet">
   for (const line of lines) deductionsCents += line.cents;
   const netCents = grossCents - deductionsCents;
   return { netCents, netPctOfGross: netCents / grossCents };
+}
+
+/**
+ * Revenue-multiple value: the median peer EV/revenue multiple × the revenue base.
+ *
+ * median = middle multiple, or the mean of the two middle multiples for an even count.
+ * impliedValue = round(median × revenueBase) cents.
+ *
+ * @throws RangeError when there are no peers or a multiple is not positive.
+ */
+export function compsImpliedValue(inputs: Pick<ExampleCrispsInputs, "comps">): {
+  medianMultiple: number;
+  impliedValueCents: number;
+} {
+  const { peers, revenueBaseCents } = inputs.comps;
+  if (peers.length === 0) throw new RangeError("compsImpliedValue needs at least one peer");
+  if (peers.some((p) => !(p.evToRevenue > 0))) throw new RangeError("peer multiples must be positive");
+  const sorted = peers.map((p) => p.evToRevenue).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const medianMultiple = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  return { medianMultiple, impliedValueCents: Math.round(medianMultiple * revenueBaseCents) };
+}
+
+/**
+ * Five-year DCF with a growing terminal value, all in cents.
+ *
+ * presentValue[t] = fcf[t] ÷ (1 + rate)^t for t = 1…5 (unrounded).
+ * terminalValue = fcf[5] × (1 + growth) ÷ (rate − growth), valued at Year 5 (unrounded).
+ * terminalPresentValue = terminalValue ÷ (1 + rate)^5 (unrounded).
+ * enterpriseValue = round(sum of presentValues + terminalPresentValue): the one rounded output,
+ * positive for these inputs, so Math.round agrees with Excel ROUND.
+ *
+ * @throws RangeError when the series is not five years or the rate is not above growth.
+ */
+export function dcfValue(inputs: Pick<ExampleCrispsInputs, "dcf">): {
+  presentValuesCents: number[];
+  terminalValueCents: number;
+  terminalPresentValueCents: number;
+  enterpriseValueCents: number;
+} {
+  const { freeCashFlowCents, discountRatePct, terminalGrowthPct } = inputs.dcf;
+  if (freeCashFlowCents.length !== 5) throw new RangeError("dcfValue needs five years of free cash flow");
+  if (!(discountRatePct > terminalGrowthPct)) throw new RangeError("discount rate must exceed terminal growth");
+  const presentValuesCents = freeCashFlowCents.map((fcf, i) => fcf / (1 + discountRatePct) ** (i + 1));
+  const terminalValueCents = (freeCashFlowCents[4] * (1 + terminalGrowthPct)) / (discountRatePct - terminalGrowthPct);
+  const terminalPresentValueCents = terminalValueCents / (1 + discountRatePct) ** 5;
+  let sum = 0;
+  for (const pv of presentValuesCents) sum += pv;
+  return {
+    presentValuesCents,
+    terminalValueCents,
+    terminalPresentValueCents,
+    enterpriseValueCents: Math.round(sum + terminalPresentValueCents),
+  };
 }
 
 /**

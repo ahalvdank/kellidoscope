@@ -3,9 +3,12 @@ import { expect, test } from "@playwright/test";
 const PAGE = "/projects/vc-diligence/";
 const FRAME = "Synthetic CPG example · illustrative workflow (no real deal data)";
 const TABS = [
-  { label: "Structured fact basis", panel: "fact-basis" },
+  { label: "Fact basis", panel: "fact-basis" },
+  { label: "Method selection", panel: "method-selection" },
+  { label: "Valuation", panel: "valuation" },
+  { label: "Revenue quality", panel: "revenue-quality" },
   { label: "Committee review", panel: "committee" },
-  { label: "Reasoning journal → retrospective lesson", panel: "journal" },
+  { label: "Journal and lesson", panel: "journal" },
 ];
 
 test.describe("VC diligence workflow preview tabs without JavaScript", () => {
@@ -14,8 +17,9 @@ test.describe("VC diligence workflow preview tabs without JavaScript", () => {
   test("each tab label shows its panel and hides the others", async ({ page }) => {
     await page.goto(PAGE);
     const frame = page.getByRole("group", { name: FRAME });
+    await expect(frame.locator("[data-vc-panel]")).toHaveCount(TABS.length);
     for (const tab of TABS) {
-      await frame.locator("label", { hasText: tab.label }).click();
+      await frame.locator("label").getByText(tab.label, { exact: true }).click();
       for (const other of TABS) {
         const panel = frame.locator(`[data-vc-panel="${other.panel}"]`);
         if (other.panel === tab.panel) await expect(panel).toBeVisible();
@@ -24,12 +28,18 @@ test.describe("VC diligence workflow preview tabs without JavaScript", () => {
     }
   });
 
-  test("radios are keyboard-focusable and arrow keys switch tabs", async ({ page }) => {
+  test("radios are keyboard-focusable and ArrowRight moves through all six tabs", async ({ page }) => {
     await page.goto(PAGE);
     const frame = page.getByRole("group", { name: FRAME });
     await frame.getByRole("radio").first().focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(frame.locator('[data-vc-panel="committee"]')).toBeVisible();
+    await expect(frame.locator(`[data-vc-panel="${TABS[0].panel}"]`)).toBeVisible();
+    for (const tab of TABS.slice(1)) {
+      await page.keyboard.press("ArrowRight");
+      await expect(frame.locator(`[data-vc-panel="${tab.panel}"]`), tab.panel).toBeVisible();
+      for (const other of TABS.filter((t) => t !== tab)) {
+        await expect(frame.locator(`[data-vc-panel="${other.panel}"]`), other.panel).toBeHidden();
+      }
+    }
   });
 });
 
@@ -40,7 +50,7 @@ test.describe("VC diligence workflow preview at phone width", () => {
     await page.goto(PAGE);
     const frame = page.getByRole("group", { name: FRAME });
     for (const tab of TABS) {
-      await frame.locator("label", { hasText: tab.label }).click();
+      await frame.locator("label").getByText(tab.label, { exact: true }).click();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
     }
@@ -51,6 +61,20 @@ test.describe("VC diligence workflow preview at phone width", () => {
     const wrapper = page.getByRole("group", { name: FRAME }).locator('[data-vc-panel="fact-basis"] .overflow-x-auto');
     const { scroll, client } = await wrapper.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeGreaterThan(client);
+  });
+
+  test("each IRR table scrolls inside its own wrapper", async ({ page }) => {
+    await page.goto(PAGE);
+    const frame = page.getByRole("group", { name: FRAME });
+    await frame.locator("label").getByText("Valuation", { exact: true }).click();
+    for (const years of [3, 5]) {
+      const wrapper = frame.locator(`[data-vc-panel="valuation"] .overflow-x-auto:has(> table[data-irr-years="${years}"])`);
+      await expect(wrapper).toBeVisible();
+      const { scroll, client } = await wrapper.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+      expect(scroll, `${years}-year table`).toBeGreaterThan(client);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 

@@ -1,0 +1,40 @@
+---
+// Method selection tab: every candidate method, whether it applies, why, and the one recommended.
+import { EXAMPLE_CRISPS } from "../../data/example-crisps";
+
+const { methods, recommendedMethod } = EXAMPLE_CRISPS;
+---
+
+<p class="mb-3 text-sm text-slate-700">
+  It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a
+  justification rather than blending them.
+</p>
+<div class="overflow-x-auto rounded-md border border-slate-200">
+  <table class="w-full min-w-[34rem] border-collapse text-left text-xs">
+    <thead class="bg-slate-50 text-slate-600">
+      <tr>
+        <th scope="col" class="px-3 py-2 font-medium">Method</th>
+        <th scope="col" class="px-3 py-2 font-medium">Applies</th>
+        <th scope="col" class="px-3 py-2 font-medium">Reason</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200 align-top text-slate-800">
+      {
+        methods.map((m) => (
+          <tr data-method={m.method} class={m.method === recommendedMethod ? "bg-emerald-50" : undefined}>
+            <td class="px-3 py-2 font-medium">
+              <span class="whitespace-nowrap">{m.method}</span>
+              {m.method === recommendedMethod && (
+                <span class="ml-1 inline-block whitespace-nowrap rounded border border-emerald-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-emerald-900">
+                  Recommended
+                </span>
+              )}
+            </td>
+            <td class="px-3 py-2">{m.applies ? "Yes" : "No"}</td>
+            <td class="px-3 py-2">{m.reason}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

@@ -6,6 +6,10 @@ disclaimer: All deal data, company names and fund figures omitted.
 
 An agentic diligence platform for an early-stage CPG venture fund. It is still the fund's standard diligence process. Average diligence time fell from about 60 hours per deal to about 25, roughly 58% less. The sample is small: 4 deals before and 4 after.
 
+## Methods
+
+The platform selects valuation methods by company stage and the data available: revenue multiples, the VC method for convertible notes and SAFEs, DCF (CAPM, a VC-adjusted CAPM, or WACC when the company has debt), and a scorecard method for seed-stage companies with a benchmark. It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a justification rather than blending them. Its financial models are Excel workbooks with live formulas, so the numbers in the memo can be audited cell by cell.
+
 ## How it works
 
 - **Knowledge base.** Prior deal data, licensed market data and industry research, and the target company's own documents.

@@ -165,7 +165,7 @@ export function buildWorkbook(inputs: ExampleCrispsInputs = EXAMPLE_CRISPS): {
   const readme = newSheet(workbook, "README", "Example Crisps Co.: synthetic diligence model", [120]);
   const readmeLines: [string, boolean][] = [
     ["Every number in this workbook is invented. Example Crisps Co. is a fictional company, and this is not a real model.", false],
-    ["Inputs are on Assumptions, in blue. Every other number is a live formula. Money is in US dollars.", false],
+    ["Inputs are on Assumptions, in blue. Every calculated number is a live formula. Money is in US dollars.", false],
     ["", false],
     ["How the platform works", true],
     ...METHOD_SENTENCES.map((s): [string, boolean] => [s, false]),

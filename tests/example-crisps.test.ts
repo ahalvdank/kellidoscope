@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { copyViolations } from "../scripts/copy-rules.mjs";
 import {
+  compsImpliedValue,
+  dcfValue,
   EXAMPLE_CRISPS,
   formatUsd,
+  IRR_HORIZONS_YEARS,
   grossToNetBridge,
   irrTable,
   methodDivergenceFlag,
@@ -288,5 +291,99 @@ describe("formatUsd", () => {
   it("rejects non-finite input", () => {
     expect(() => formatUsd(Number.NaN)).toThrow(RangeError);
     expect(() => formatUsd(Number.POSITIVE_INFINITY)).toThrow(RangeError);
+  });
+});
+
+describe("comps and DCF inputs", () => {
+  it("names five invented peers, Peer A to Peer E, with positive EV/revenue multiples", () => {
+    expect(EXAMPLE_CRISPS.comps.peers.map((p) => p.name)).toEqual(["Peer A", "Peer B", "Peer C", "Peer D", "Peer E"]);
+    for (const peer of EXAMPLE_CRISPS.comps.peers) expect(peer.evToRevenue).toBeGreaterThan(0);
+  });
+
+  it("stores comps and DCF money as integer cents", () => {
+    const money = [EXAMPLE_CRISPS.comps.revenueBaseCents, ...EXAMPLE_CRISPS.dcf.freeCashFlowCents];
+    for (const cents of money) expect(Number.isInteger(cents)).toBe(true);
+  });
+
+  it("has five years of free cash flow and a discount rate above terminal growth", () => {
+    expect(EXAMPLE_CRISPS.dcf.freeCashFlowCents).toHaveLength(5);
+    expect(EXAMPLE_CRISPS.dcf.discountRatePct).toBeGreaterThan(EXAMPLE_CRISPS.dcf.terminalGrowthPct);
+  });
+
+  it("exports the IRR horizons the sensitivity tables use", () => {
+    expect(IRR_HORIZONS_YEARS).toEqual([3, 5]);
+  });
+});
+
+describe("compsImpliedValue", () => {
+  it("applies the median peer multiple to the revenue base", () => {
+    // Multiples 2.8, 3.5, 4.2, 3.1, 5.0 sort to 2.8, 3.1, 3.5, 4.2, 5.0: median 3.5; 3.5 × 120,000,000.
+    expect(compsImpliedValue(EXAMPLE_CRISPS)).toEqual({ medianMultiple: 3.5, impliedValueCents: 420_000_000 });
+  });
+
+  it("averages the two middle multiples for an even peer count and rounds to the cent", () => {
+    const inputs = {
+      comps: {
+        revenueBaseCents: 333,
+        peers: [
+          { name: "Peer A", evToRevenue: 4 },
+          { name: "Peer B", evToRevenue: 1 },
+          { name: "Peer C", evToRevenue: 2 },
+          { name: "Peer D", evToRevenue: 9 },
+        ],
+      },
+    };
+    // Median (2 + 4) / 2 = 3; 3 × 333 = 999.
+    expect(compsImpliedValue(inputs)).toEqual({ medianMultiple: 3, impliedValueCents: 999 });
+    const half = { comps: { ...inputs.comps, revenueBaseCents: 1, peers: [{ name: "Peer A", evToRevenue: 2.5 }] } };
+    // 2.5 × 1 = 2.5 rounds half away from zero to 3.
+    expect(compsImpliedValue(half).impliedValueCents).toBe(3);
+  });
+
+  it("does not reorder the caller's peers", () => {
+    const peers = [
+      { name: "Peer A", evToRevenue: 5 },
+      { name: "Peer B", evToRevenue: 1 },
+      { name: "Peer C", evToRevenue: 3 },
+    ];
+    compsImpliedValue({ comps: { revenueBaseCents: 100, peers } });
+    expect(peers.map((p) => p.evToRevenue)).toEqual([5, 1, 3]);
+  });
+
+  it("rejects no peers and non-positive multiples", () => {
+    expect(() => compsImpliedValue({ comps: { revenueBaseCents: 100, peers: [] } })).toThrow(RangeError);
+    expect(() =>
+      compsImpliedValue({ comps: { revenueBaseCents: 100, peers: [{ name: "Peer A", evToRevenue: 0 }] } }),
+    ).toThrow(RangeError);
+  });
+});
+
+describe("dcfValue", () => {
+  it("discounts five years of free cash flow plus a growing terminal value", () => {
+    const result = dcfValue(EXAMPLE_CRISPS);
+    // Exact rational arithmetic: -60,000,000/1.4, -30,000,000/1.4², 20,000,000/1.4³, 90,000,000/1.4⁴, 180,000,000/1.4⁵.
+    const expectedPvs = [-42_857_142.857142857, -15_306_122.448979592, 7_288_629.737609329, 23_427_738.442315696, 33_468_197.774736717];
+    expect(result.presentValuesCents).toHaveLength(5);
+    for (const [i, pv] of result.presentValuesCents.entries()) close(pv, expectedPvs[i], 1e-6);
+    // 180,000,000 × 1.03 ÷ (0.40 − 0.03)
+    close(result.terminalValueCents, 501_081_081.081081081, 1e-6);
+    close(result.terminalPresentValueCents, 93_168_226.237780590, 1e-6);
+    // Sum of the above is 99,189,526.886…
+    expect(result.enterpriseValueCents).toBe(99_189_527);
+  });
+
+  it("matches a hand-built one-year-at-a-time case", () => {
+    const inputs = { dcf: { freeCashFlowCents: [110, 121, 0, 0, 1_000], discountRatePct: 0.1, terminalGrowthPct: 0 } };
+    // 110/1.1 + 121/1.21 + 0 + 0 + 1000/1.1⁵ + (1000 × 1 ÷ 0.1)/1.1⁵ = 100 + 100 + 11000/1.61051
+    const result = dcfValue(inputs);
+    close(result.terminalValueCents, 10_000, 1e-9);
+    expect(result.enterpriseValueCents).toBe(Math.round(200 + 11_000 / 1.61051));
+    expect(result.enterpriseValueCents).toBe(7_030);
+  });
+
+  it("rejects a discount rate at or below terminal growth, and a series that is not five years", () => {
+    const base = EXAMPLE_CRISPS.dcf;
+    expect(() => dcfValue({ dcf: { ...base, terminalGrowthPct: base.discountRatePct } })).toThrow(RangeError);
+    expect(() => dcfValue({ dcf: { ...base, freeCashFlowCents: [1, 2, 3] } })).toThrow(RangeError);
   });
 });

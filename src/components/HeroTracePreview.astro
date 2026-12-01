@@ -4,7 +4,7 @@
 import type { HeroTraceView } from "../lib/heroTrace";
 
 type Props = HeroTraceView;
-const { question, tickers, filingCount, excerpts, href } = Astro.props;
+const { question, scope, scopeNote, tickers, filingCount, excerpts, href } = Astro.props;
 const years = excerpts.map((excerpt) => `FY${excerpt.fiscalYear}`);
 const traceTag = `Trace · ${tickers.join(" · ")} · ${years[0]} → ${years[years.length - 1]}`;
 ---
@@ -18,9 +18,11 @@ const traceTag = `Trace · ${tickers.join(" · ")} · ${years[0]} → ${years[ye
   </div>
 
   <div class="space-y-4 p-4">
-    <p class="text-sm leading-relaxed text-editorial-ink">
-      <span class="mr-1 font-mono text-xs font-semibold text-editorial-muted">QUERY:</span>{question}
-    </p>
+    <div>
+      <p class="font-mono text-xs font-semibold text-editorial-muted">QUERY:</p>
+      <p class="mt-1 text-sm leading-relaxed text-editorial-ink">{question}</p>
+    </div>
+    <p class="font-mono text-[11px] text-editorial-muted">Excerpts · {scope} ({scopeNote})</p>
 
     <ol class="space-y-3">
       {

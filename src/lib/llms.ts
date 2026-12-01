@@ -1,0 +1,146 @@
+import { plainText } from "./emphasis";
+
+/** Everything /llms.txt and /llms-full.txt say comes from these inputs, which are the pages' own copy. */
+export interface LlmsInputs {
+  site: string;
+  email: string | null;
+  linkedin: string;
+  github: string;
+  resumePath: string;
+  hero: { subhead: string; credentials: string[] };
+  flagships: {
+    name: string;
+    metric?: string;
+    status?: string;
+    summary: string;
+    schematic?: { stages: { title: string; detail?: string; nodes?: string[] }[]; footer?: string };
+    links: { label: string; href: string }[];
+  }[];
+  background: { roles: { org: string; title: string; dates: string; summary: string }[]; education: string };
+  howIBuild: { body: string; stack: string[] };
+  builds: { name: string; summary: string; status?: string; links: { label: string; href: string }[] }[];
+  contact: { body: string };
+  caseStudies: { path: string; title: string; description: string; disclaimer?: string; body: string }[];
+  traces: { slug: string; title: string; question: string }[];
+  /** siteConfig keys the copy's links may name (e.g. "cellarApp"), resolved to URLs. */
+  externalLinks: Record<string, string | null>;
+}
+
+/** A site URL in its canonical form: pages end in "/", files (with an extension) do not. */
+function abs(site: string, path: string): string {
+  const url = new URL(path, site);
+  const last = url.pathname.split("/").pop() ?? "";
+  if (last !== "" && !last.includes(".")) url.pathname += "/";
+  return url.href;
+}
+const heading = (title: string): string => title.split(" | ")[0];
+
+function link(input: LlmsInputs, href: string): string {
+  if (href.startsWith("/")) return abs(input.site, href);
+  const url = input.externalLinks[href];
+  if (!url) throw new Error(`llms: link "${href}" is neither a site path nor a set siteConfig key`);
+  return url;
+}
+
+const traceUrl = (input: LlmsInputs, slug: string): string => abs(input.site, `/demos/10k-kb/q/${slug}/`);
+
+/** The case studies' own headings, one level lower, with site links made absolute. */
+function caseStudyBody(input: LlmsInputs, body: string): string {
+  return body
+    .replace(/^(#{2,5}) /gm, (_, hashes: string) => `${hashes}# `)
+    .replace(/\]\(\//g, `](${abs(input.site, "/")}`)
+    .trim();
+}
+
+const stageLine = (stage: { title: string; detail?: string; nodes?: string[] }): string =>
+  [stage.title, stage.nodes?.length ? `(${stage.nodes.join(", ")})` : null, stage.detail ? `: ${stage.detail}` : null]
+    .filter(Boolean)
+    .join(" ")
+    .replace(" :", ":");
+
+/** /llms.txt: a short index of who this is, the three systems, and where the evidence lives. */
+export function buildLlmsTxt(input: LlmsInputs): string {
+  const lines: string[] = [
+    "# Andrew Kell",
+    "",
+    `> ${plainText(input.hero.subhead)}`,
+    "",
+    input.hero.credentials.join(" · "),
+    "",
+    "## Systems",
+    "",
+  ];
+  const caseStudyPath = (name: string) =>
+    input.flagships.find((card) => card.name === name)?.links.find((l) => l.href.startsWith("/projects/"))?.href;
+  for (const card of input.flagships) {
+    const path = caseStudyPath(card.name);
+    if (!path) throw new Error(`llms: system "${card.name}" has no case-study link`);
+    const facts = [card.metric, card.status].filter(Boolean).map((fact) => fact!.replace(/\.$/, "")).join("; ");
+    lines.push(`- [${card.name}](${abs(input.site, path)}): ${facts}. ${plainText(card.summary)}`);
+  }
+  lines.push("", "## Query traces", "", "Replayable answers over a public sample of SEC filings, each citing its filing and section.", "");
+  for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
+  lines.push("", "## Background", "");
+  for (const role of input.background.roles) lines.push(`- ${role.org}: ${role.title} (${role.dates})`);
+  lines.push(`- ${plainText(input.background.education)}`);
+  lines.push("", "## Links", "");
+  lines.push(`- [Full text of this site for language models](${abs(input.site, "/llms-full.txt")})`);
+  lines.push(`- [Résumé (PDF)](${abs(input.site, input.resumePath)})`);
+  lines.push(`- [LinkedIn](${input.linkedin})`, `- [GitHub](${input.github})`);
+  if (input.email) lines.push(`- Email: ${input.email}`);
+  return `${lines.join("\n")}\n`;
+}
+
+/** /llms-full.txt: the home page, the operating background and the three case studies as plain Markdown. */
+export function buildLlmsFullTxt(input: LlmsInputs): string {
+  const lines: string[] = [
+    "# Andrew Kell",
+    "",
+    `> ${plainText(input.hero.subhead)}`,
+    "",
+    input.hero.credentials.join(" · "),
+    "",
+    `Site: ${abs(input.site, "/")}`,
+    "",
+    "## Systems",
+    "",
+  ];
+  for (const card of input.flagships) {
+    lines.push(`### ${card.name}`, "");
+    if (card.metric) lines.push(`- Headline: ${card.metric}`);
+    if (card.status) lines.push(`- Status: ${card.status}`);
+    lines.push("", plainText(card.summary), "");
+    if (card.schematic) {
+      lines.push("Flow:", "");
+      card.schematic.stages.forEach((stage, index) => lines.push(`${index + 1}. ${stageLine(stage)}`));
+      if (card.schematic.footer) lines.push("", card.schematic.footer);
+      lines.push("");
+    }
+    for (const l of card.links) lines.push(`- [${l.label}](${link(input, l.href)})`);
+    lines.push("");
+  }
+  lines.push("## Operating background", "");
+  for (const role of input.background.roles) {
+    lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates}`, "", plainText(role.summary), "");
+  }
+  lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
+  lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", "## Interactive product builds", "");
+  for (const build of input.builds) {
+    lines.push(`### ${build.name}`, "", build.summary);
+    if (build.status) lines.push("", build.status);
+    lines.push("");
+    for (const l of build.links) lines.push(`- [${l.label}](${link(input, l.href)})`);
+    lines.push("");
+  }
+  lines.push("## Contact", "", plainText(input.contact.body), "");
+  if (input.email) lines.push(`- Email: ${input.email}`);
+  lines.push(`- [LinkedIn](${input.linkedin})`, `- [GitHub](${input.github})`, `- [Résumé (PDF)](${abs(input.site, input.resumePath)})`, "");
+  for (const study of input.caseStudies) {
+    lines.push(`## Case study: ${heading(study.title)}`, "", `Page: ${abs(input.site, study.path)}`, "");
+    if (study.disclaimer) lines.push(`_${study.disclaimer}_`, "");
+    lines.push(caseStudyBody(input, study.body), "");
+  }
+  lines.push("## Query traces", "", "Each trace is a replayable question over a public sample of SEC filings, with the answer's citations, the filing passages behind them and an audit note.", "");
+  for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
+  return `${lines.join("\n")}\n`;
+}

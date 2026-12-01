@@ -4,6 +4,7 @@ import Prose from "../../components/Prose.astro";
 import VcFlowPreview from "../../components/VcFlowPreview.astro";
 import VcArchDiagram from "../../components/diagrams/VcArchDiagram.astro";
 import { loadCopy } from "../../lib/copy";
+import { caseStudyJsonLd } from "../../lib/jsonld";
 
 const { data, sections } = await loadCopy("copy-vc-diligence");
 if (!data.disclaimer) throw new Error("content/copy-vc-diligence.md needs its disclaimer");
@@ -17,7 +18,11 @@ const html = {
 sections.assertAllUsed();
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  jsonLd={caseStudyJsonLd({ site: Astro.site!, path: "/projects/vc-diligence/", title: data.title, description: data.description })}
+>
   <article class="space-y-10">
     <header class="max-w-3xl space-y-4">
       <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>

@@ -56,7 +56,7 @@ const PM_DISCLAIMER = "Personal research project; not investment advice.";
 const PJ3 =
   "A phone-motion practice round for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, fill in the tasting sheet, and get a 25-point scored report.";
 const PJ3A =
-  "A journal of my own tastings with stock tracking, a 3D cellar of photo-labelled bottles and an atlas of wine regions.";
+  "A journal of my own tastings with stock tracking, a 3D cellar of photo-labeled bottles and an atlas of wine regions.";
 
 describe("copy-rules inputs", () => {
   it("finds every page, every rendered copy file and the components", () => {
@@ -179,7 +179,7 @@ describe("fixed copy", () => {
   });
 
   it("home background uses the résumé's titles and agreed figures (MC0, MC5, MC2, MC3, MC8, BK0, BK6i, XM1)", () => {
-    const home = read("content/copy-home.md");
+    const home = read("content/copy-home.md").replace(/\*\*/g, "");
     expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
     expect(home).toContain("Senior Associate (part-time)");
     expect(home).toContain("40–60% across 10 pilots");

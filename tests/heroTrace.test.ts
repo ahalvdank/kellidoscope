@@ -43,6 +43,12 @@ describe("buildHeroTrace on the real NVIDIA trace", () => {
     );
   });
 
+  it("says what the excerpts cover and that the full trace covers more", () => {
+    expect(view.scope).toBe("Export controls");
+    expect(view.scopeNote).toContain("customer concentration");
+    expect(getTrace(HERO_TRACE.slug).question).toContain("customer concentration");
+  });
+
   it("uses the trace's own question and counts two filings", () => {
     expect(view.question).toBe(getTrace(HERO_TRACE.slug).question);
     expect(view.filingCount).toBe(2);

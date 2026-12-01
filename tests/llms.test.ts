@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { copyViolations } from "../scripts/copy-rules.mjs";
+import { buildLlmsFullTxt, buildLlmsTxt, type LlmsInputs } from "../src/lib/llms";
+
+const INPUT: LlmsInputs = {
+  site: "https://example.test",
+  email: "me@example.test",
+  linkedin: "https://www.linkedin.com/in/example",
+  github: "https://github.com/example",
+  resumePath: "/resume.pdf",
+  hero: { subhead: "Builder of **auditable** systems.", credentials: ["MBA '26", "Ex-Acme"] },
+  flagships: [
+    {
+      name: "System One",
+      metric: "973 filings",
+      status: "In daily use.",
+      summary: "Does a thing with **bold** figures.",
+      schematic: { stages: [{ title: "In" }, { title: "Agents", nodes: ["A", "B"], detail: "run in parallel" }, { title: "Out" }], footer: "Footer line" },
+      links: [{ label: "Case study", href: "/projects/one" }, { label: "Code", href: "repoKey" }],
+    },
+  ],
+  background: { roles: [{ org: "Acme", title: "Manager", dates: "2020 – 2022", summary: "Cut time **40%**." }], education: "BS, **Tech** (2018)" },
+  howIBuild: { body: "I own **design**.", stack: ["Python", "SQL"] },
+  builds: [{ name: "App", summary: "An app.", status: "Pilot not yet run.", links: [{ label: "Open", href: "repoKey" }] }],
+  contact: { body: "Open to **roles**." },
+  caseStudies: [
+    {
+      path: "/projects/one/",
+      title: "System One | Andrew Kell",
+      description: "d",
+      disclaimer: "Figures omitted.",
+      body: "Intro [link](/demos/x/) text.\n\n## How it works\n\n- point\n\n### Detail\n",
+    },
+  ],
+  traces: [{ slug: "trace-a", title: "Trace A", question: "What changed?" }],
+  externalLinks: { repoKey: "https://github.com/example/repo" },
+};
+
+describe("buildLlmsTxt", () => {
+  const text = buildLlmsTxt(INPUT);
+
+  it("opens with the name and the subhead as plain text", () => {
+    expect(text.startsWith("# Andrew Kell\n\n> Builder of auditable systems.\n")).toBe(true);
+  });
+
+  it("lists each system with its case-study URL in canonical form and no doubled periods", () => {
+    expect(text).toContain("- [System One](https://example.test/projects/one/): 973 filings; In daily use. Does a thing with bold figures.");
+    expect(text).not.toContain("..");
+  });
+
+  it("lists every trace with its question and its canonical URL", () => {
+    expect(text).toContain("- [Trace A](https://example.test/demos/10k-kb/q/trace-a/): What changed?");
+  });
+
+  it("links the full text, the résumé, LinkedIn, GitHub and the email", () => {
+    for (const expected of ["https://example.test/llms-full.txt", "https://example.test/resume.pdf", "https://www.linkedin.com/in/example", "https://github.com/example", "Email: me@example.test"]) {
+      expect(text).toContain(expected);
+    }
+  });
+
+  it("leaves out the email line when no email is set", () => {
+    expect(buildLlmsTxt({ ...INPUT, email: null })).not.toContain("Email:");
+  });
+
+  it("contains no ** markers", () => {
+    expect(text).not.toContain("**");
+  });
+
+  it("throws for a system with no case-study link", () => {
+    const bad = { ...INPUT, flagships: [{ ...INPUT.flagships[0], links: [{ label: "Code", href: "repoKey" }] }] };
+    expect(() => buildLlmsTxt(bad)).toThrow('system "System One" has no case-study link');
+  });
+});
+
+describe("buildLlmsFullTxt", () => {
+  const text = buildLlmsFullTxt(INPUT);
+
+  it("numbers each system's flow stages in order, with parallel nodes and details", () => {
+    expect(text).toContain("1. In\n2. Agents (A, B): run in parallel\n3. Out");
+    expect(text).toContain("Footer line");
+  });
+
+  it("resolves a siteConfig link key to its URL", () => {
+    expect(text).toContain("- [Code](https://github.com/example/repo)");
+  });
+
+  it("includes the background, how-I-build text and the stack", () => {
+    expect(text).toContain("### Acme\n\nManager, 2020 – 2022\n\nCut time 40%.");
+    expect(text).toContain("I own design.");
+    expect(text).toContain("Stack: Python, SQL");
+    expect(text).toContain("BS, Tech (2018)");
+  });
+
+  it("puts the case study under its own heading, demotes its headings one level and makes links absolute", () => {
+    expect(text).toContain("## Case study: System One");
+    expect(text).toContain("Page: https://example.test/projects/one/");
+    expect(text).toContain("_Figures omitted._");
+    expect(text).toContain("### How it works");
+    expect(text).toContain("#### Detail");
+    expect(text).toContain("[link](https://example.test/demos/x/)");
+  });
+
+  it("carries the build's pilot status", () => {
+    expect(text).toContain("Pilot not yet run.");
+  });
+
+  it("throws on a link key that is not set", () => {
+    const bad = { ...INPUT, builds: [{ ...INPUT.builds[0], links: [{ label: "Open", href: "missingKey" }] }] };
+    expect(() => buildLlmsFullTxt(bad)).toThrow('link "missingKey"');
+  });
+
+  it("passes the site's banned-copy rules for clean input", () => {
+    expect(copyViolations(text, { rendered: true })).toEqual([]);
+  });
+});

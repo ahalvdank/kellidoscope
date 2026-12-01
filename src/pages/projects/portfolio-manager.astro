@@ -6,6 +6,7 @@ import TelegramApprovalPreview from "../../components/TelegramApprovalPreview.as
 import { siteConfig } from "../../data/siteConfig";
 import { assertPublicAssets } from "../../lib/assets";
 import { loadCopy } from "../../lib/copy";
+import { caseStudyJsonLd } from "../../lib/jsonld";
 
 const { data, sections } = await loadCopy("copy-portfolio-manager");
 if (!data.disclaimer) throw new Error("content/copy-portfolio-manager.md needs its disclaimer");
@@ -22,7 +23,11 @@ sections.assertAllUsed();
 assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  jsonLd={caseStudyJsonLd({ site: Astro.site!, path: "/projects/portfolio-manager/", title: data.title, description: data.description })}
+>
   <article class="max-w-3xl space-y-10">
     <header class="space-y-4">
       <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>

@@ -7,7 +7,9 @@ import SystemCard from "../components/SystemCard.astro";
 import { getTrace } from "../data/traces";
 import { siteConfig } from "../data/siteConfig";
 import { loadCopy } from "../lib/copy";
+import { emphasize } from "../lib/emphasis";
 import { buildHeroTrace, HERO_TRACE } from "../lib/heroTrace";
+import { homeJsonLd } from "../lib/jsonld";
 import { resolveHref } from "../lib/links";
 import { assertPublicAssets, resolveClip, resolvePreview } from "../lib/assets";
 
@@ -37,6 +39,18 @@ assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.recordi
 
 const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
 
+const jsonLd = homeJsonLd({
+  site: Astro.site!,
+  pageTitle: data.title,
+  description: hero.subhead,
+  jobTitle: "AI systems builder",
+  graduatedFrom: "Georgia Institute of Technology",
+  enrolledAt: "Northwestern University Kellogg School of Management",
+  resumePath: siteConfig.resumePath,
+  linkedin: siteConfig.linkedin,
+  github: siteConfig.github,
+});
+
 const emailHref = siteConfig.contactEmail ? `mailto:${siteConfig.contactEmail}` : null;
 const contactLinks = [
   { label: "LinkedIn", href: siteConfig.linkedin, event: undefined },
@@ -50,7 +64,7 @@ const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
 
-<BaseLayout title={data.title} description={data.description}>
+<BaseLayout title={data.title} description={data.description} jsonLd={jsonLd}>
   <section class="grid items-start gap-10 lg:grid-cols-12">
     <div class="lg:col-span-7">
       <p class="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-xs font-medium text-editorial-accent">
@@ -111,7 +125,7 @@ const SECONDARY_BUTTON =
                 <span class="font-mono text-xs text-editorial-muted">{role.dates}</span>
               </p>
               <p class="text-sm italic text-editorial-muted">{role.title}</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{role.summary}</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
             </li>
           ))
         }
@@ -147,7 +161,7 @@ const SECONDARY_BUTTON =
 
   <section id="contact" class={`mt-16 rounded-xl border border-editorial-border bg-white p-6 sm:p-8 ${ANCHOR}`} aria-labelledby="contact-heading">
     <h2 id="contact-heading" class="text-2xl font-semibold tracking-tight">{contact.heading}</h2>
-    <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{contact.body}</p>
+    <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{emphasize(contact.body).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
       {
         emailHref && (

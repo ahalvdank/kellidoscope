@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Seo from "../components/Seo.astro";
+import JsonLd from "../components/JsonLd.astro";
 import TopBar from "../components/TopBar.astro";
 import { siteConfig } from "../data/siteConfig";
 
@@ -9,9 +10,11 @@ interface Props {
   description: string;
   ogImage?: string;
   tier?: "editorial" | "workspace";
+  /** Structured data (schema.org) for this page, rendered as JSON-LD in the head. */
+  jsonLd?: object;
 }
 
-const { title, description, ogImage, tier = "editorial" } = Astro.props;
+const { title, description, ogImage, tier = "editorial", jsonLd } = Astro.props;
 const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
 ---
 
@@ -27,6 +30,7 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
       rel="stylesheet"
     />
     <Seo title={title} description={description} ogImage={ogImage} />
+    {jsonLd && <JsonLd data={jsonLd} />}
     <script
       is:inline
       data-goatcounter={`${siteConfig.goatcounter}/count`}

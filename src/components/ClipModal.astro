@@ -1,0 +1,72 @@
+---
+// One shared lightbox for every "Watch demo" trigger (a[data-clip-open]) on the page. The video
+// source is set only when the dialog opens, and removed when it closes, so no clip loads until a
+// visitor asks for it. A native modal <dialog> makes the page behind it inert and closes on Escape;
+// the script adds backdrop-click close, pause-and-reset, and focus return to the trigger.
+---
+
+<dialog
+  id="clip-modal"
+  aria-labelledby="clip-modal-title"
+  class="w-[min(64rem,calc(100vw-2rem))] max-w-none rounded-lg bg-transparent p-0 backdrop:bg-slate-900/70"
+>
+  <div class="overflow-hidden rounded-lg bg-white shadow-xl">
+    <div class="flex items-center justify-between gap-3 border-b border-editorial-border px-4 py-2.5">
+      <h2 id="clip-modal-title" class="text-sm font-semibold text-editorial-ink"></h2>
+      <button
+        type="button"
+        data-clip-close
+        autofocus
+        class="rounded border border-editorial-border px-2.5 py-1 text-xs font-medium text-editorial-ink hover:border-editorial-accent"
+      >
+        Close<span class="sr-only"> video</span>
+      </button>
+    </div>
+    <div class="bg-slate-950">
+      <video
+        controls
+        muted
+        playsinline
+        preload="none"
+        aria-describedby="clip-modal-caption"
+        class="mx-auto block max-h-[70vh] w-auto max-w-full"></video>
+    </div>
+    <p id="clip-modal-caption" class="px-4 py-3 text-xs italic text-editorial-muted"></p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("clip-modal");
+  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === "function") {
+    const video = dialog.querySelector("video") as HTMLVideoElement;
+    const title = dialog.querySelector("#clip-modal-title") as HTMLElement;
+    const caption = dialog.querySelector("#clip-modal-caption") as HTMLElement;
+    let opener: HTMLElement | null = null;
+
+    document.addEventListener("click", (event) => {
+      const trigger = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[data-clip-open]");
+      if (!trigger) return;
+      event.preventDefault();
+      opener = trigger;
+      title.textContent = trigger.dataset.clipTitle ?? "";
+      caption.textContent = trigger.dataset.clipCaption ?? "";
+      if (trigger.dataset.clipPoster) video.poster = trigger.dataset.clipPoster;
+      video.src = trigger.getAttribute("href") ?? "";
+      dialog.showModal();
+    });
+
+    dialog.querySelector("[data-clip-close]")?.addEventListener("click", () => dialog.close());
+    // A click on the dialog element itself (not its content) is a click on the backdrop.
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.removeAttribute("poster");
+      video.load();
+      opener?.focus();
+      opener = null;
+    });
+  }
+</script>

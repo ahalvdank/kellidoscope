@@ -1,4 +1,6 @@
 export interface SiteConfig {
+  /** Public contact address, as printed on the résumé PDF; null hides the email link. */
+  contactEmail: string | null;
   linkedin: string;
   resumePath: string;
   github: string;
@@ -40,6 +42,7 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
+  contactEmail: "andrew@kellidoscope.com",
   linkedin: "https://www.linkedin.com/in/andrewhkell",
   resumePath: "/andrew-kell-resume.pdf",
   github: "https://github.com/ahalvdank",

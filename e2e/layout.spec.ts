@@ -9,7 +9,7 @@ const TRACE = "/demos/10k-kb/q/ba-liquidity-and-debt-fy24-fy25/";
 const OVERFLOW_PAGES = [
   "/",
   "/projects/10k-kb/",
-  "/projects/beckett-diligence/",
+  "/projects/vc-diligence/",
   "/projects/portfolio-manager/",
   "/demos/10k-kb/",
   TRACE,
@@ -30,11 +30,10 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
     await menu.locator("summary").click();
     await expect(menu).toHaveAttribute("open", "");
     for (const [name, href] of [
-      ["10-K KB", "/projects/10k-kb"],
-      ["Beckett", "/projects/beckett-diligence"],
-      ["Portfolio Manager", "/projects/portfolio-manager"],
-      ["Wine apps", "/#wine-apps"],
+      ["Systems", "/#systems"],
       ["Query Traces", "/demos/10k-kb"],
+      ["Background", "/#background"],
+      ["Builds", "/#builds"],
       ["LinkedIn", siteConfig.linkedin],
       ["GitHub", siteConfig.github],
     ] as const) {
@@ -59,28 +58,28 @@ for (const size of [
   { width: 640, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`Wine apps scrolls to a clear wine heading on Home at ${size.width}px`, async ({ page }) => {
+  test(`Builds scrolls to a clear heading on Home at ${size.width}px`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/projects/10k-kb/");
     const bar = page.locator("header.site-topbar");
     if (size.width < 640) await bar.locator("summary").click();
-    await bar.getByRole("link", { name: "Wine apps", exact: true }).click();
-    await expect(page).toHaveURL(/\/#wine-apps$/);
-    await expect(page.locator("#wine-apps")).toBeInViewport();
-    const heading = page.locator("#wine-apps h2").first();
+    await bar.getByRole("link", { name: "Builds", exact: true }).click();
+    await expect(page).toHaveURL(/\/#builds$/);
+    await expect(page.locator("#builds")).toBeInViewport();
+    const heading = page.locator("#builds h2").first();
     await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
       await bar.evaluate((el) => el.getBoundingClientRect().bottom),
     );
   });
 }
 
-test("phone: tapping Wine apps on Home with the menu open leaves the heading uncovered", async ({ page }) => {
+test("phone: tapping Builds on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");
   const bar = page.locator("header.site-topbar");
   await bar.locator("summary").click();
-  await bar.getByRole("link", { name: "Wine apps", exact: true }).click();
-  await expect(page).toHaveURL(/\/#wine-apps$/);
-  const heading = page.locator("#wine-apps h2").first();
+  await bar.getByRole("link", { name: "Builds", exact: true }).click();
+  await expect(page).toHaveURL(/\/#builds$/);
+  const heading = page.locator("#builds h2").first();
   await expect(heading).toBeVisible();
   await expect
     .poll(() =>
@@ -113,7 +112,7 @@ const MAX_MOBILE_LABEL = 36;
 
 for (const [path, arrows, name] of [
   ["/projects/10k-kb/", 3, "10-K"],
-  ["/projects/beckett-diligence/", 4, "Beckett"],
+  ["/projects/vc-diligence/", 4, "VC Diligence"],
 ] as const) {
   test(`${name} diagram has a stacked variant with connector arrows below 640px (C2.9)`, async ({ page }) => {
     await page.goto(path);

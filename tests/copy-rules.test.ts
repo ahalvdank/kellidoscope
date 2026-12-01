@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { copyViolations, PJ4_FULL } from "../scripts/copy-rules.mjs";
 
 // Every public sentence must trace to an agreed fact. These rules catch the known ways copy drifts:
-// wrong role wording, scrubbed Beckett data, stale sample numbers, a parity figure, missing
+// wrong role wording, scrubbed VC deal data, stale sample numbers, a parity figure, missing
 // disclaimers and a missing sentiment-truncation disclosure. The banned patterns live in
 // scripts/copy-rules.mjs, which scripts/check-rendered-copy.mjs also runs over the built pages.
 
@@ -27,7 +27,7 @@ const CONTENT_MD = readdirSync(join(ROOT, "content"))
 const PAGE_COPY = [
   "content/copy-home.md",
   "content/copy-10k-kb.md",
-  "content/copy-beckett-diligence.md",
+  "content/copy-vc-diligence.md",
   "content/copy-portfolio-manager.md",
   "content/architecture-matrix.md",
 ];
@@ -35,7 +35,7 @@ const PAGE_COPY = [
 const PAGES = [
   "src/pages/index.astro",
   "src/pages/projects/10k-kb.astro",
-  "src/pages/projects/beckett-diligence.astro",
+  "src/pages/projects/vc-diligence.astro",
   "src/pages/projects/portfolio-manager.astro",
   "src/pages/404.astro",
 ];
@@ -50,8 +50,8 @@ const ASTRO_SOURCES = [
 /** Everything the global rules apply to. */
 const ALL_COPY = [...CONTENT_MD, ...ASTRO_SOURCES];
 
-const BECKETT_ROLE = "designed, directed and approved";
-const BECKETT_DISCLAIMER = "All deal data, company names and fund figures omitted.";
+const VC_ROLE = "designed, directed and approved";
+const VC_DISCLAIMER = "All deal data, company names and fund figures omitted.";
 const PM_DISCLAIMER = "Personal research project; not investment advice.";
 const PJ3 =
   "A phone-motion practice round for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, fill in the tasting sheet, and get a 25-point scored report.";
@@ -113,7 +113,9 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "src/pages/projects/10k-kb.astro",
     "src/pages/projects/portfolio-manager.astro",
     "src/components/EvalsLedger.astro",
-    "src/components/LiveFinding.astro",
+    "src/components/HeroTracePreview.astro",
+    "src/components/SystemCard.astro",
+    "src/components/SystemSchematic.astro",
     "src/components/TelegramApprovalPreview.astro",
     "src/components/PortfolioClip.astro",
   ])("%s", (rel) => {
@@ -122,21 +124,21 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
 });
 
 describe("role wording", () => {
-  it.each(["content/copy-10k-kb.md", "content/copy-portfolio-manager.md", "content/copy-home.md"])(
+  it.each(["content/copy-10k-kb.md", "content/copy-portfolio-manager.md"])(
     "%s carries the full PJ4 sentence",
     (rel) => {
       expect(read(rel)).toContain(PJ4_FULL);
     },
   );
 
-  it("Beckett is designed, directed and approved", () => {
-    expect(read("content/copy-beckett-diligence.md")).toContain(BECKETT_ROLE);
+  it("VC diligence is designed, directed and approved", () => {
+    expect(read("content/copy-vc-diligence.md")).toContain(VC_ROLE);
   });
 });
 
 describe("fixed copy", () => {
-  it("Beckett carries its disclaimer", () => {
-    expect(read("content/copy-beckett-diligence.md")).toContain(BECKETT_DISCLAIMER);
+  it("VC diligence carries its disclaimer", () => {
+    expect(read("content/copy-vc-diligence.md")).toContain(VC_DISCLAIMER);
   });
 
   it("the portfolio manager carries its disclaimer and the PJ2 facts", () => {
@@ -160,7 +162,7 @@ describe("fixed copy", () => {
   it("home carries the class-tasting card from PJ3b", () => {
     const home = read("content/copy-home.md");
     expect(home).toContain(
-      "A shared tasting sheet for a wine class: the instructor reveals each wine, every student's Wine Professional 25-point sheet is scored against the answer key, each student sees why they gained or lost each point, and the class sees an anonymous comparison. Students can never read the answer key.",
+      "A shared Wine Professional 25-point tasting sheet for a wine class. Each student's sheet is scored against the instructor's answer key, with point-by-point feedback. Students can never read the answer key.",
     );
     expect(home).toContain("Built for a Level III class; first pilot not yet run.");
     expect(home).toContain("label: See how it works");
@@ -173,9 +175,25 @@ describe("fixed copy", () => {
   });
 
   it("home hero uses the agreed headline", () => {
-    expect(read("content/copy-home.md")).toContain(
-      "I design and ship AI systems for financial research, venture diligence, and investing.",
-    );
+    expect(read("content/copy-home.md")).toContain("I architect and ship auditable AI systems for high-stakes decisions.");
+  });
+
+  it("home background uses the résumé's titles and agreed figures (MC0, MC5, MC2, MC3, MC8, BK0, BK6i, XM1)", () => {
+    const home = read("content/copy-home.md");
+    expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
+    expect(home).toContain("Senior Associate (part-time)");
+    expect(home).toContain("40–60% across 10 pilots");
+    expect(home).toContain("throughput rose about 33%");
+    expect(home).toContain("copy effort per product page about 75%");
+    expect(home).toContain("Designed, directed and approved the fund's multi-agent diligence platform");
+    expect(home).toContain("help capture $7M margin");
+    expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+/);
+  });
+
+  it("home keeps the PJ4 staff-engineer sentence off the page; the case studies keep it", () => {
+    expect(read("content/copy-home.md")).not.toContain("staff engineers");
+    expect(read("content/copy-10k-kb.md")).toContain(PJ4_FULL);
+    expect(read("content/copy-portfolio-manager.md")).toContain(PJ4_FULL);
   });
 
   it("home carries the agreed card metrics", () => {
@@ -185,14 +203,20 @@ describe("fixed copy", () => {
     expect(home).toContain("Daily use since spring 2025");
   });
 
-  it("the Beckett card keeps its sample size", () => {
+  it("the VC diligence card keeps its sample size", () => {
     expect(read("content/copy-home.md")).toContain("4 deals before and 4 after");
   });
 
-  it("the top bar links Wine apps to the home section", () => {
+  it("the top bar lists the four home sections and Query Traces", () => {
     const topBar = read("src/components/TopBar.astro");
-    expect(topBar.split('href="/#wine-apps"')).toHaveLength(3); // desktop and phone nav
-    expect(topBar).toContain("Wine apps");
+    for (const [label, href] of [
+      ["Systems", "/#systems"],
+      ["Query Traces", "/demos/10k-kb"],
+      ["Background", "/#background"],
+      ["Builds", "/#builds"],
+    ]) {
+      expect(topBar).toContain(`{ label: "${label}", href: "${href}"`);
+    }
   });
 
   it("the top bar says Résumé", () => {

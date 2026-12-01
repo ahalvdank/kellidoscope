@@ -1,5 +1,5 @@
 ---
-title: Beckett deal-diligence platform | Andrew Kell
+title: VC deal-diligence platform | Andrew Kell
 description: An agentic diligence platform for an early-stage CPG venture fund, still its standard diligence process. Average diligence time fell from about 60 hours per deal to about 25.
 disclaimer: All deal data, company names and fund figures omitted.
 ---

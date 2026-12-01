@@ -1,0 +1,54 @@
+---
+// A flagship system drawn as stacked stages joined by arrows. Plain HTML text, not an image, so it
+// reads aloud in order, reflows at any width and prints. The highlighted stage marks where the
+// output is checked (a cited answer, a human approval).
+interface Stage {
+  title: string;
+  detail?: string;
+  nodes?: string[];
+  highlight?: boolean;
+}
+interface Props {
+  label: string;
+  stages: Stage[];
+  footer?: string;
+}
+const { label, stages, footer } = Astro.props;
+---
+
+<figure aria-label={label} class="flex h-full flex-col justify-center">
+  <ol class="flex flex-col items-stretch">
+    {
+      stages.map((stage, index) => (
+        <li class="flex flex-col items-center">
+          {index > 0 && (
+            <span aria-hidden="true" class="py-1 font-mono text-sm leading-none text-slate-400">
+              ↓
+            </span>
+          )}
+          <div
+            class:list={[
+              "w-full rounded-md border px-3 py-2",
+              stage.highlight ? "border-editorial-accent bg-indigo-50" : "border-slate-300 bg-white",
+            ]}
+          >
+            <p class:list={["font-mono text-xs font-semibold", stage.highlight ? "text-editorial-accent" : "text-editorial-ink"]}>
+              {stage.title}
+            </p>
+            {stage.detail && <p class="mt-0.5 text-xs text-editorial-muted">{stage.detail}</p>}
+            {stage.nodes && (
+              <ul class="mt-2 grid grid-cols-2 gap-1.5">
+                {stage.nodes.map((node) => (
+                  <li class="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-center font-mono text-[11px] text-editorial-ink">
+                    {node}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  {footer && <figcaption class="mt-3 font-mono text-[11px] text-editorial-muted">{footer}</figcaption>}
+</figure>

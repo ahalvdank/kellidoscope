@@ -83,7 +83,7 @@ test.describe("page titles for home and case studies", () => {
   const pages: [string, RegExp][] = [
     ["/", /Auditable AI decision systems/],
     ["/projects/10k-kb/", /10-K .*knowledge base/i],
-    ["/projects/beckett-diligence/", /Beckett/],
+    ["/projects/vc-diligence/", /VC deal-diligence/],
     ["/projects/portfolio-manager/", /Portfolio manager/],
     ["/demos/10k-kb/", /Query Traces/],
   ];

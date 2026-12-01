@@ -12,7 +12,7 @@ const featured = manifest.traces.filter((t) => t.featured);
 const readTrace = (slug: string): { answer_md: string } =>
   JSON.parse(readFileSync(join(DATA, `${slug}.json`), "utf8"));
 
-const SITE = "https://kellidoscope.com";
+const SITE = "https://portfolio.kellidoscope.com";
 const decode = (s: string) =>
   s
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))

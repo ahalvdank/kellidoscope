@@ -1,0 +1,282 @@
+/**
+ * Example Crisps Co.: an invented seed-stage snack brand used by the VC diligence walkthrough.
+ *
+ * This module is the single source of truth for the page tabs and the downloadable workbook.
+ * Every value is synthetic. Pure constants and pure functions; no I/O.
+ *
+ * Units and rounding contract (the workbook must reproduce it to the cent):
+ * - Money is integer cents. Every money output is rounded with Math.round; all money values are
+ *   positive, so Math.round agrees with Excel ROUND (half away from zero).
+ * - Fields ending in `Pct` are fractions: 0.2 means 20%.
+ * - Ratios (ownership, sell-through, net % of gross) and IRR are unrounded floats.
+ * - IRR is computed from the rounded proceeds in cents over the invested (not accrued) principal.
+ */
+
+export type JournalEntry = {
+  stage: string;
+  hypotheses_considered: string[];
+  dead_ends: string[];
+  resolution: string;
+  principle: string;
+  generalization: string;
+  confidence: "low" | "medium" | "high";
+  andrewReply: string;
+};
+
+export type ScenarioName = "Downside" | "Base" | "Upside";
+
+export type ExampleCrispsInputs = {
+  company: "Example Crisps Co.";
+  note: {
+    principalCents: number;
+    capPreMoneyCents: number;
+    /** Fraction, e.g. 0.2 for a 20% discount. */
+    discountPct: number;
+    /** Fraction, annual payment-in-kind interest compounded once a year. */
+    pikRatePct: number;
+    termYears: number;
+  };
+  nextRoundPreMoneyCents: number;
+  /** Fraction of the post-conversion stake diluted away before exit. */
+  futureDilutionPct: number;
+  revenueScenarios: { name: ScenarioName; exitRevenueCents: number }[];
+  exitMultiples: number[];
+  shipmentsByMonth: { month: string; shipmentsCents: number; scannerCents: number }[];
+  grossToNet: { grossCents: number; lines: { label: string; cents: number }[] };
+  methods: { method: string; applies: boolean; reason: string }[];
+  recommendedMethod: string;
+  journal: JournalEntry[];
+};
+
+export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
+  company: "Example Crisps Co.",
+  note: {
+    principalCents: 75_000_000, // $750,000
+    capPreMoneyCents: 800_000_000, // $8,000,000
+    discountPct: 0.2,
+    pikRatePct: 0.06,
+    termYears: 2,
+  },
+  nextRoundPreMoneyCents: 1_200_000_000, // $12,000,000
+  futureDilutionPct: 0.2,
+  revenueScenarios: [
+    { name: "Downside", exitRevenueCents: 600_000_000 }, // $6,000,000
+    { name: "Base", exitRevenueCents: 1_500_000_000 }, // $15,000,000
+    { name: "Upside", exitRevenueCents: 3_000_000_000 }, // $30,000,000
+  ],
+  exitMultiples: [1.5, 2, 3, 4],
+  // Shipments are the brand's invoices to distributors; scanner is retail point-of-sale.
+  // Scanner trails shipments early while distributor and store inventory fills.
+  shipmentsByMonth: [
+    { month: "Month 1", shipmentsCents: 4_000_000, scannerCents: 1_800_000 },
+    { month: "Month 2", shipmentsCents: 5_200_000, scannerCents: 2_700_000 },
+    { month: "Month 3", shipmentsCents: 6_000_000, scannerCents: 3_600_000 },
+    { month: "Month 4", shipmentsCents: 6_500_000, scannerCents: 4_400_000 },
+    { month: "Month 5", shipmentsCents: 7_000_000, scannerCents: 5_250_000 },
+    { month: "Month 6", shipmentsCents: 7_400_000, scannerCents: 6_000_000 },
+    { month: "Month 7", shipmentsCents: 7_800_000, scannerCents: 6_700_000 },
+    { month: "Month 8", shipmentsCents: 8_100_000, scannerCents: 7_300_000 },
+    { month: "Month 9", shipmentsCents: 8_400_000, scannerCents: 7_800_000 },
+  ],
+  grossToNet: {
+    grossCents: 120_000_000, // $1,200,000 trailing-twelve-month gross sales
+    lines: [
+      { label: "Trade spend", cents: 12_000_000 },
+      { label: "Slotting fees", cents: 6_000_000 },
+      { label: "Promotions and temporary price reductions", cents: 9_000_000 },
+      { label: "Spoils and returns", cents: 2_400_000 },
+      { label: "Early-payment discounts", cents: 1_800_000 },
+    ],
+  },
+  methods: [
+    {
+      method: "Revenue multiple",
+      applies: true,
+      reason: "The company has a year of net revenue, so comparable snack-brand revenue multiples give an anchor.",
+    },
+    {
+      method: "VC method",
+      applies: true,
+      reason: "The investment is a convertible note into a priced round; exit value discounted at a target return sets the entry price.",
+    },
+    {
+      method: "DCF (VC-adjusted CAPM)",
+      applies: true,
+      reason: "Cash flows are negative for several years; useful only as a cross-check with a venture-adjusted discount rate.",
+    },
+    {
+      method: "DCF (WACC)",
+      applies: false,
+      reason: "The company carries no debt, so a weighted cost of capital adds nothing over the equity rate.",
+    },
+    {
+      method: "Scorecard",
+      applies: false,
+      reason: "Built for pre-revenue companies against a regional benchmark set; this company already has revenue.",
+    },
+  ],
+  recommendedMethod: "VC method",
+  journal: [
+    {
+      stage: "Note conversion terms",
+      hypotheses_considered: [
+        "The 20% discount sets the conversion price at a $12,000,000 next round",
+        "The $8,000,000 cap sets the conversion price",
+        "Accrued PIK interest converts along with principal",
+      ],
+      dead_ends: ["Converting principal only understated the stake by about 10%"],
+      resolution:
+        "The cap binds: $12,000,000 × 0.8 = $9,600,000 is above the $8,000,000 cap. Principal plus two years of 6% PIK converts at the cap, about 9.5% at conversion.",
+      principle: "Convert accrued principal at the lower of the cap and the discounted round price.",
+      generalization: "Show the breakeven pre-money (cap ÷ (1 − discount)) so the reader sees which term binds.",
+      confidence: "high",
+      andrewReply: "Agreed. Add the breakeven line to the note tab so the cap-versus-discount call is visible.",
+    },
+    {
+      stage: "Revenue quality",
+      hypotheses_considered: [
+        "Shipments overstate consumer demand while distributors stock up",
+        "Scanner sales are the better base for the revenue multiple",
+      ],
+      dead_ends: ["Annualising Month 9 shipments assumed the pipeline was already full"],
+      resolution:
+        "Sell-through rose from 45% in Month 1 to about 93% in Month 9. Early shipments were pipeline fill, so the base case uses scanner trends.",
+      principle: "Value a consumer brand on retail sell-through, not on shipments into the channel.",
+      generalization: "Flag any month where scanner sales run well below shipments before using shipments as revenue.",
+      confidence: "medium",
+      andrewReply: "Fair. Keep the shipments column next to scanner so the gap is visible, not hidden.",
+    },
+    {
+      stage: "Gross-to-net",
+      hypotheses_considered: [
+        "Gross sales are the right revenue base",
+        "Trade spend, slotting, promotions and spoils come off before revenue",
+      ],
+      dead_ends: ["Treating slotting fees as a marketing expense left net revenue overstated"],
+      resolution: "Deductions total 26% of gross, leaving net revenue at 74% of gross. Multiples apply to net.",
+      principle: "Apply revenue multiples to net revenue after all trade deductions.",
+      generalization: "Bridge gross to net line by line before any multiple touches the number.",
+      confidence: "high",
+      andrewReply: "Good. 26% is in range for a young snack brand buying shelf space; watch whether slotting falls next year.",
+    },
+  ],
+};
+
+type NoteInputs = Pick<ExampleCrispsInputs, "note" | "nextRoundPreMoneyCents">;
+
+export type NoteAtCap = {
+  accruedPrincipalCents: number;
+  conversionPreMoneyCents: number;
+  /** True only when the cap is strictly below the discounted round price. */
+  capBinds: boolean;
+  discountBreakevenPreMoneyCents: number;
+  ownershipPct: number;
+};
+
+/**
+ * Convert the note at the next priced round.
+ *
+ * accrued = round(principal × (1 + pik)^termYears), annual compounding, rounded once to cents.
+ * conversion pre-money = min(cap, round(nextRound × (1 − discount))).
+ * breakeven = round(cap ÷ (1 − discount)): the next-round pre-money at which cap and discount tie.
+ * ownership = accrued ÷ (conversion pre-money + accrued).
+ *
+ * @throws RangeError when the discount is not in [0, 1).
+ */
+export function noteAtCap(inputs: NoteInputs): NoteAtCap {
+  const { principalCents, capPreMoneyCents, discountPct, pikRatePct, termYears } = inputs.note;
+  if (!(discountPct >= 0 && discountPct < 1)) {
+    throw new RangeError(`discountPct must be in [0, 1), got ${discountPct}`);
+  }
+  const accruedPrincipalCents = Math.round(principalCents * (1 + pikRatePct) ** termYears);
+  const discountedPreMoneyCents = Math.round(inputs.nextRoundPreMoneyCents * (1 - discountPct));
+  const capBinds = capPreMoneyCents < discountedPreMoneyCents;
+  const conversionPreMoneyCents = Math.min(capPreMoneyCents, discountedPreMoneyCents);
+  return {
+    accruedPrincipalCents,
+    conversionPreMoneyCents,
+    capBinds,
+    discountBreakevenPreMoneyCents: Math.round(capPreMoneyCents / (1 - discountPct)),
+    ownershipPct: accruedPrincipalCents / (conversionPreMoneyCents + accruedPrincipalCents),
+  };
+}
+
+/** Ownership at exit: conversion ownership × (1 − futureDilutionPct). */
+export function ownershipAtExit(inputs: NoteInputs & Pick<ExampleCrispsInputs, "futureDilutionPct">): number {
+  return noteAtCap(inputs).ownershipPct * (1 - inputs.futureDilutionPct);
+}
+
+export type IrrRow = { scenario: string; byMultiple: { multiple: number; proceedsCents: number; irr: number }[] };
+
+/**
+ * IRR for each revenue scenario × exit multiple, one cash in (principal) and one cash out (proceeds).
+ *
+ * proceeds = round(ownershipAtExit × exitRevenue × multiple) cents.
+ * irr = (proceeds ÷ principal)^(1 / years) − 1.
+ */
+export function irrTable(inputs: ExampleCrispsInputs, years: 3 | 5): IrrRow[] {
+  const ownership = ownershipAtExit(inputs);
+  const { principalCents } = inputs.note;
+  return inputs.revenueScenarios.map((scenario) => ({
+    scenario: scenario.name,
+    byMultiple: inputs.exitMultiples.map((multiple) => {
+      const proceedsCents = Math.round(ownership * scenario.exitRevenueCents * multiple);
+      return { multiple, proceedsCents, irr: (proceedsCents / principalCents) ** (1 / years) - 1 };
+    }),
+  }));
+}
+
+/**
+ * True when valuation results differ by more than 50%: max ÷ min > 1.5 (exactly 1.5 is false).
+ *
+ * @throws RangeError for an empty list or a non-positive result.
+ */
+export function methodDivergenceFlag(results: number[]): boolean {
+  if (results.length === 0) throw new RangeError("methodDivergenceFlag needs at least one result");
+  if (results.some((r) => !(r > 0))) throw new RangeError("methodDivergenceFlag needs positive results");
+  return Math.max(...results) / Math.min(...results) > 1.5;
+}
+
+/**
+ * Monthly sell-through: scanner ÷ shipments.
+ *
+ * @throws RangeError when a month has no shipments.
+ */
+export function sellThrough(inputs: Pick<ExampleCrispsInputs, "shipmentsByMonth">): { month: string; ratio: number }[] {
+  return inputs.shipmentsByMonth.map(({ month, shipmentsCents, scannerCents }) => {
+    if (shipmentsCents <= 0) throw new RangeError(`${month} has no shipments`);
+    return { month, ratio: scannerCents / shipmentsCents };
+  });
+}
+
+/**
+ * Net revenue after the gross-to-net deduction lines.
+ *
+ * @throws RangeError when gross is not positive.
+ */
+export function grossToNetBridge(inputs: Pick<ExampleCrispsInputs, "grossToNet">): {
+  netCents: number;
+  netPctOfGross: number;
+} {
+  const { grossCents, lines } = inputs.grossToNet;
+  if (grossCents <= 0) throw new RangeError("gross sales must be positive");
+  let deductionsCents = 0;
+  for (const line of lines) deductionsCents += line.cents;
+  const netCents = grossCents - deductionsCents;
+  return { netCents, netPctOfGross: netCents / grossCents };
+}
+
+/**
+ * Format cents as whole US dollars, e.g. "$1,234".
+ *
+ * Rounds half away from zero (half-up on the magnitude), matching Excel ROUND. Negatives use an
+ * ASCII hyphen-minus prefix ("-$1,234"); an amount that rounds to zero prints "$0".
+ *
+ * @throws RangeError for a non-finite input.
+ */
+export function formatUsd(cents: number): string {
+  if (!Number.isFinite(cents)) throw new RangeError(`formatUsd needs a finite number, got ${cents}`);
+  const dollars = Math.floor((Math.abs(cents) + 50) / 100);
+  const grouped = String(dollars).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return cents < 0 && dollars > 0 ? `-$${grouped}` : `$${grouped}`;
+}

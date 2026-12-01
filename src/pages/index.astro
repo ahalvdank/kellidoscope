@@ -1,65 +1,176 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ClipModal from "../components/ClipModal.astro";
+import HeroTracePreview from "../components/HeroTracePreview.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import LiveFinding from "../components/LiveFinding.astro";
+import SystemCard from "../components/SystemCard.astro";
 import { getTrace } from "../data/traces";
+import { siteConfig } from "../data/siteConfig";
 import { loadCopy } from "../lib/copy";
-import { extractFinding, LIVE_FINDING } from "../lib/liveFinding";
+import { buildHeroTrace, HERO_TRACE } from "../lib/heroTrace";
 import { resolveHref } from "../lib/links";
 import { assertPublicAssets, resolveClip, resolvePreview } from "../lib/assets";
 
 const { data, sections } = await loadCopy("copy-home");
-const { hero, flagships, personal } = data;
-if (!hero || !flagships || !personal) throw new Error("content/copy-home.md needs hero, flagships and personal");
+const { hero, flagships, background, howIBuild, builds, contact } = data;
+if (!hero || !flagships || !background || !howIBuild || !builds || !contact) {
+  throw new Error("content/copy-home.md needs hero, flagships, background, howIBuild, builds and contact");
+}
 sections.assertAllUsed();
 
 // A card's preview and clip keys must be siteConfig *Preview / *Clip keys, and set paths must exist:
-// all fail the build. A clip needs its caption, so a recording never ships unexplained.
-const wineCards = personal.cards.map(({ preview, previewAlt, clip, clipCaption, ...card }) => {
+// all fail the build. A clip needs its caption, so a recording never ships unexplained. A card's
+// status (a staging or pilot note) moves into the clip caption, next to the footage it qualifies.
+const buildCards = builds.cards.map(({ preview, previewAlt, clip, clipCaption, status, ...card }) => {
   const recording = clip ? resolveClip(clip) : null;
-  if (recording && !clipCaption) throw new Error(`Wine card "${card.name}" has a clip but no clipCaption`);
+  if (recording && !clipCaption) throw new Error(`Build card "${card.name}" has a clip but no clipCaption`);
+  const caption = [clipCaption, status].filter(Boolean).join(" ");
   return {
     ...card,
+    status: recording ? undefined : status,
     thumbnail: preview ? resolvePreview(preview) : null,
     thumbnailAlt: previewAlt,
-    recording: recording ? { ...recording, caption: clipCaption as string } : null,
+    recording: recording ? { ...recording, caption } : null,
   };
 });
-assertPublicAssets(...wineCards.flatMap((card) => [card.thumbnail, card.recording?.src ?? null, card.recording?.poster ?? null]));
+assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
-const trace = getTrace(LIVE_FINDING.slug);
-const finding = extractFinding(trace, LIVE_FINDING.needle);
-const findingSource = "Live finding · NVIDIA 10-K, FY2022 → FY2026 trace";
+const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
+
+const emailHref = siteConfig.contactEmail ? `mailto:${siteConfig.contactEmail}` : null;
+const contactLinks = [
+  { label: "LinkedIn", href: siteConfig.linkedin, event: undefined },
+  { label: "GitHub", href: siteConfig.github, event: "repo" },
+  { label: "Résumé (PDF)", href: siteConfig.resumePath, event: "resume" },
+];
+
+// Sticky-header offset for in-page anchors, and a deeper one while the phone menu is open.
+const ANCHOR = "scroll-mt-20 sm:scroll-mt-24 [body:has(.site-topbar_details[open])_&]:scroll-mt-[22rem]";
+const SECONDARY_BUTTON =
+  "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
 
 <BaseLayout title={data.title} description={data.description}>
-  <section class="grid items-start gap-8 md:grid-cols-2">
-    <div>
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{hero.headline}</h1>
+  <section class="grid items-start gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <p class="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-xs font-medium text-editorial-accent">
+        {hero.eyebrow}
+      </p>
+      <h1 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.6rem] lg:leading-tight">{hero.headline}</h1>
       <p class="mt-4 text-lg leading-relaxed text-editorial-muted">{hero.subhead}</p>
+      <ul class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-editorial-ink" aria-label="Credentials">
+        {
+          hero.credentials.map((credential, index) => (
+            <li class="flex items-center gap-2">
+              {credential}
+              {index < hero.credentials.length - 1 && <span aria-hidden="true" class="text-slate-400">·</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a
+          href={resolveHref(hero.cta.href)}
+          data-goatcounter-click="hero-cta"
+          class="inline-block rounded-md bg-editorial-accent px-5 py-3 text-base font-medium text-white hover:opacity-90"
+        >
+          {hero.cta.label} →
+        </a>
+        <a
+          href={resolveHref(hero.secondaryCta.href)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-goatcounter-click="hero-resume"
+          class={SECONDARY_BUTTON}
+        >
+          {hero.secondaryCta.label}
+        </a>
+      </div>
+    </div>
+    <div class="lg:col-span-5">
+      <HeroTracePreview {...heroTrace} />
+    </div>
+  </section>
+
+  <section id="systems" class={`mt-16 ${ANCHOR}`} aria-labelledby="systems-heading">
+    <h2 id="systems-heading" class="text-2xl font-semibold tracking-tight">Systems</h2>
+    <div class="mt-6 space-y-8">
+      {flagships.map((card) => <SystemCard {...card} />)}
+    </div>
+  </section>
+
+  <section id="background" class={`mt-16 grid gap-6 lg:grid-cols-12 ${ANCHOR}`} aria-labelledby="background-heading">
+    <div class="lg:col-span-8">
+      <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
+      <ol class="mt-5 space-y-5">
+        {
+          background.roles.map((role) => (
+            <li class="border-l-2 border-editorial-border pl-4">
+              <p class="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span class="font-semibold text-editorial-ink">{role.org}</span>
+                <span class="font-mono text-xs text-editorial-muted">{role.dates}</span>
+              </p>
+              <p class="text-sm italic text-editorial-muted">{role.title}</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{role.summary}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-5 text-sm text-editorial-muted">{background.education}</p>
       <a
-        href={resolveHref(hero.cta.href)}
-        data-goatcounter-click="hero-cta"
-        class="mt-6 inline-block rounded-md bg-editorial-accent px-5 py-3 text-base font-medium text-white hover:opacity-90"
+        href={resolveHref(background.link.href)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-goatcounter-click="resume"
+        class="mt-3 inline-block text-sm font-medium text-editorial-accent hover:underline"
       >
-        {hero.cta.label} →
+        {background.link.label} ↗
       </a>
     </div>
-    <LiveFinding {...finding} source={findingSource} />
+    <aside class="self-start rounded-lg border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
+      <h3 id="how-i-build" class="text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
+      <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
+      <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+        {howIBuild.stack.map((tag) => <li class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-ink">{tag}</li>)}
+      </ul>
+    </aside>
   </section>
 
-  <section class="mt-10" aria-labelledby="systems">
-    <h2 id="systems" class="sr-only">Systems</h2>
-    <div class="grid gap-4 md:grid-cols-3">
-      {flagships.map((card) => <ProjectCard {...card} />)}
+  <section id="builds" class={`mt-16 ${ANCHOR}`} aria-labelledby="builds-heading">
+    <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
+    <h2 id="builds-heading" class="text-xl font-semibold tracking-tight">{builds.heading}</h2>
+    <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{builds.subtitle}</p>
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {buildCards.map((card) => <ProjectCard {...card} size="secondary" />)}
     </div>
   </section>
 
-  <section id="wine-apps" class="mt-14 scroll-mt-20 sm:scroll-mt-24 [body:has(.site-topbar_details[open])_&]:scroll-mt-[22rem]" aria-labelledby="personal">
-    <h2 id="personal" class="text-xl font-semibold tracking-tight">{personal.heading}</h2>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      {wineCards.map((card) => <ProjectCard {...card} size="secondary" />)}
+  <section id="contact" class={`mt-16 rounded-xl border border-editorial-border bg-white p-6 sm:p-8 ${ANCHOR}`} aria-labelledby="contact-heading">
+    <h2 id="contact-heading" class="text-2xl font-semibold tracking-tight">{contact.heading}</h2>
+    <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{contact.body}</p>
+    <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
+      {
+        emailHref && (
+          <a href={emailHref} data-goatcounter-click="email" class="rounded-md bg-editorial-accent px-4 py-2 text-white hover:opacity-90">
+            {siteConfig.contactEmail}
+          </a>
+        )
+      }
+      {
+        contactLinks.map((link) => (
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-goatcounter-click={link.event}
+            class="text-editorial-accent hover:underline"
+          >
+            {link.label} ↗
+          </a>
+        ))
+      }
     </div>
-    <p class="mt-3 max-w-3xl text-xs text-editorial-muted">{personal.role}</p>
   </section>
+
+  <ClipModal />
 </BaseLayout>

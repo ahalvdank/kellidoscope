@@ -11,52 +11,48 @@ const BASE = {
 const render = async (props: Record<string, unknown>) =>
   (await AstroContainer.create()).renderToString(ProjectCard, { props: { ...BASE, ...props } });
 
-describe("ProjectCard clip", () => {
-  it("renders no clip disclosure when the card has no clip", async () => {
-    const html = await render({});
-    expect(html).not.toContain("<details");
+describe("ProjectCard clip trigger", () => {
+  const THUMB = "/media/blind-tasting-thumb.jpg";
+  const triggers = (html: string) => html.match(/<a\b[^>]*data-clip-open[^>]*>/g) ?? [];
+
+  it("renders no trigger and no video when the card has no clip", async () => {
+    const html = await render({ thumbnail: THUMB });
+    expect(triggers(html)).toHaveLength(0);
     expect(html).not.toContain("<video");
   });
 
-  it("renders a closed 'Watch the clip' disclosure with a framed, non-autoplaying video and its caption", async () => {
+  it("puts a 'Watch demo' trigger on the thumbnail that links to the clip file and carries its caption", async () => {
     const html = await render({
+      thumbnail: THUMB,
       recording: { src: "/media/x.mp4", poster: "/media/x-poster.jpg", caption: "Screen recording of the thing." },
     });
-    expect(html).toMatch(/<details(?![^>]*\bopen\b)[^>]*data-slot="card-clip"/);
-    expect(html).toMatch(
-      /<summary[^>]*>\s*Watch the clip<span class="sr-only"[^>]*>: Blind-tasting game<\/span>\s*<\/summary>/,
-    );
-    expect(html).toMatch(/role="group"[^>]*aria-label="Blind-tasting game screen recording"/);
-    expect(html).toContain('src="/media/x.mp4"');
-    expect(html).toContain('poster="/media/x-poster.jpg"');
-    for (const attr of ["controls", "muted", "playsinline", 'preload="metadata"']) expect(html).toContain(attr);
-    expect(html).not.toMatch(/autoplay|\bloop\b/);
-    expect(html).toContain("Screen recording of the thing.");
-    expect(html.indexOf("<summary")).toBeLessThan(html.indexOf('role="group"'));
-    expect(html.indexOf('role="group"')).toBeLessThan(html.indexOf("<video"));
-    expect(html.indexOf("<video")).toBeLessThan(html.indexOf("</details>"));
+    const [trigger] = triggers(html);
+    expect(triggers(html)).toHaveLength(1);
+    expect(trigger).toContain('href="/media/x.mp4"');
+    expect(trigger).toContain('aria-haspopup="dialog"');
+    expect(trigger).toContain('data-clip-title="Blind-tasting game screen recording"');
+    expect(trigger).toContain('data-clip-poster="/media/x-poster.jpg"');
+    expect(trigger).toContain('data-clip-caption="Screen recording of the thing."');
+    // No video element on the card: the clip loads only inside the modal.
+    expect(html).not.toContain("<video");
+    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("data-clip-open"));
+    expect(html.indexOf("data-clip-open")).toBeLessThan(html.indexOf("<h3"));
   });
 
-  it("describes the video by its figcaption instead of repeating the caption as an aria-label", async () => {
-    const html = await render({ recording: { src: "/media/x.mp4", poster: null, caption: "Screen recording of the thing." } });
-    const video = html.match(/<video[^>]*>/)![0];
-    expect(video).not.toContain("aria-label");
-    const id = video.match(/aria-describedby="([^"]+)"/)![1];
-    expect(html).toMatch(new RegExp(`<figcaption[^>]*id="${id}"[^>]*>\\s*Screen recording of the thing\\.\\s*</figcaption>`));
-    expect(html.match(/Screen recording of the thing\./g)).toHaveLength(1);
+  it("gives each card's trigger a distinct accessible name", async () => {
+    const name = (html: string) => html.match(/<a\b[^>]*data-clip-open[^>]*>([\s\S]*?)<\/a>/)![1].replace(/<span[^>]*aria-hidden[^>]*>[^<]*<\/span>/, "").replace(/<[^>]+>/g, "").trim();
+    const a = await render({ name: "Blind-tasting game", thumbnail: THUMB, recording: { src: "/a.mp4", poster: null, caption: "a" } });
+    const b = await render({ name: "Wine journal", thumbnail: THUMB, recording: { src: "/b.mp4", poster: null, caption: "b" } });
+    expect(name(a)).toBe("Watch demo: Blind-tasting game");
+    expect(name(b)).toBe("Watch demo: Wine journal");
   });
 
-  it("gives each card's clip summary a distinct accessible name", async () => {
-    const a = await render({ name: "Blind-tasting game", recording: { src: "/a.mp4", poster: null, caption: "a" } });
-    const b = await render({ name: "Wine journal", recording: { src: "/b.mp4", poster: null, caption: "b" } });
-    const summaryText = (html: string) => html.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)![1].replace(/<[^>]+>/g, "");
-    expect(summaryText(a)).toBe("Watch the clip: Blind-tasting game");
-    expect(summaryText(b)).toBe("Watch the clip: Wine journal");
-  });
-
-  it("omits the poster attribute when the clip has none", async () => {
-    const html = await render({ recording: { src: "/media/x.mp4", poster: null, caption: "c" } });
-    expect(html).not.toContain("poster=");
+  it("falls back to a text trigger when the card has a clip but no thumbnail", async () => {
+    const html = await render({ thumbnail: null, recording: { src: "/media/x.mp4", poster: null, caption: "c" } });
+    expect(html).not.toContain("<img");
+    expect(triggers(html)).toHaveLength(1);
+    // An empty poster renders as a bare attribute, which the modal script reads as "no poster".
+    expect(triggers(html)[0]).toMatch(/\sdata-clip-poster(\s|>|="")/);
   });
 });
 

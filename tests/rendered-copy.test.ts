@@ -48,8 +48,8 @@ describe("checkRenderedCopy", () => {
   });
 
   it("fails on a planted violation in visible text", () => {
-    write("projects/beckett-diligence/index.html", page("<p>I wrote the orchestrator.</p>"));
-    expect(checkRenderedCopy(dist)).toEqual(["projects/beckett-diligence/index.html:wrote-or-coded"]);
+    write("projects/vc-diligence/index.html", page("<p>I wrote the orchestrator.</p>"));
+    expect(checkRenderedCopy(dist)).toEqual(["projects/vc-diligence/index.html:wrote-or-coded"]);
   });
 
   it("fails on a violation that only appears in the meta description", () => {
@@ -68,11 +68,16 @@ describe("checkRenderedCopy", () => {
   it("bans 'production' on the KB, portfolio-manager and home pages only", () => {
     write("index.html", page("<p>in production</p>"));
     write("projects/portfolio-manager/index.html", page("<p>production</p>"));
-    write("projects/beckett-diligence/index.html", page("<p>production diligence</p>"));
+    write("projects/vc-diligence/index.html", page("<p>production diligence</p>"));
     expect(checkRenderedCopy(dist)).toEqual([
       "index.html:production",
       "projects/portfolio-manager/index.html:production",
     ]);
+  });
+
+  it("bans the fund's name on rendered pages", () => {
+    write("projects/vc-diligence/index.html", page("<p>Built at Beckett Industries.</p>"));
+    expect(checkRenderedCopy(dist)).toEqual(["projects/vc-diligence/index.html:fund-name"]);
   });
 
   it("skips trace pages under demos/, which quote SEC filings", () => {

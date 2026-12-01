@@ -1,11 +1,11 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import BeckettFlowPreview from "../src/components/BeckettFlowPreview.astro";
+import VcFlowPreview from "../src/components/VcFlowPreview.astro";
 import { copyViolations } from "../scripts/copy-rules.mjs";
 
 const LABEL = "Synthetic CPG example · illustrative workflow (no real deal data)";
 
-const render = async () => (await AstroContainer.create()).renderToString(BeckettFlowPreview);
+const render = async () => (await AstroContainer.create()).renderToString(VcFlowPreview);
 const text = (html: string) =>
   html
     .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
@@ -14,8 +14,8 @@ const text = (html: string) =>
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, " ");
 
-describe("BeckettFlowPreview", () => {
-  it("uses the Beckett frame label verbatim", async () => {
+describe("VcFlowPreview", () => {
+  it("uses the VC frame label verbatim", async () => {
     const html = await render();
     expect(html).toContain(`aria-label="${LABEL}"`);
     expect(text(html)).toContain(LABEL);

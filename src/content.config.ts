@@ -24,8 +24,28 @@ const card = z.object({
   clip: z.string().optional(),
   clipCaption: z.string().optional(),
   status: z.string().optional(),
+  // A flagship's stage-by-stage diagram, drawn by SystemSchematic. Its labels are copy like any other.
+  schematic: z
+    .object({
+      label: z.string(),
+      stages: z
+        .array(
+          z.object({
+            title: z.string(),
+            detail: z.string().optional(),
+            // Parallel steps inside one stage, drawn side by side.
+            nodes: z.array(z.string()).optional(),
+            highlight: z.boolean().optional(),
+          }),
+        )
+        .min(2),
+      footer: z.string().optional(),
+    })
+    .optional(),
   links: z.array(link).min(1),
 });
+
+const textLink = link.pick({ label: true, href: true });
 
 const copy = defineCollection({
   loader: glob({ pattern: ["copy-*.md", "architecture-matrix.md"], base: "./content" }),
@@ -33,9 +53,28 @@ const copy = defineCollection({
     title: z.string(),
     description: z.string(),
     disclaimer: z.string().optional(),
-    hero: z.object({ headline: z.string(), subhead: z.string(), cta: link.pick({ label: true, href: true }) }).optional(),
+    hero: z
+      .object({
+        eyebrow: z.string(),
+        headline: z.string(),
+        subhead: z.string(),
+        credentials: z.array(z.string()).min(1),
+        cta: textLink,
+        secondaryCta: textLink,
+      })
+      .optional(),
     flagships: z.array(card).optional(),
-    personal: z.object({ heading: z.string(), role: z.string(), cards: z.array(card) }).optional(),
+    background: z
+      .object({
+        heading: z.string(),
+        roles: z.array(z.object({ org: z.string(), title: z.string(), dates: z.string(), summary: z.string() })).min(1),
+        education: z.string(),
+        link: textLink,
+      })
+      .optional(),
+    howIBuild: z.object({ heading: z.string(), body: z.string(), stack: z.array(z.string()).min(1) }).optional(),
+    builds: z.object({ heading: z.string(), subtitle: z.string(), cards: z.array(card) }).optional(),
+    contact: z.object({ heading: z.string(), body: z.string() }).optional(),
   }),
 });
 

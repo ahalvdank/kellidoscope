@@ -50,10 +50,10 @@ describe("resolvePreview", () => {
     expect(() => resolvePreview("cellarApp")).toThrow('"cellarApp"');
   });
 
-  it("every wine card in copy-home.md names a preview key that resolves", () => {
+  it("every build card in copy-home.md names a preview key that resolves", () => {
     const home = readFileSync("content/copy-home.md", "utf8");
     const keys = [...home.matchAll(/^\s+preview: (\S+)$/gm)].map((m) => m[1]);
-    expect(keys).toEqual(["blindTastingPreview", "cellarPreview", "classTastingPreview"]);
+    expect(keys).toEqual(["cellarPreview", "classTastingPreview", "blindTastingPreview"]);
     for (const key of keys) expect(() => resolvePreview(key)).not.toThrow();
     expect([...home.matchAll(/^\s+previewAlt: /gm)]).toHaveLength(3);
   });
@@ -75,7 +75,7 @@ describe("resolveClip", () => {
   it("every clip key in copy-home.md resolves and has a caption", () => {
     const home = readFileSync("content/copy-home.md", "utf8");
     const keys = [...home.matchAll(/^\s+clip: (\S+)$/gm)].map((m) => m[1]);
-    expect(keys).toEqual(["blindTastingClip", "cellarClip", "classTastingClip"]);
+    expect(keys).toEqual(["cellarClip", "classTastingClip", "blindTastingClip"]);
     for (const key of keys) expect(() => resolveClip(key)).not.toThrow();
     expect([...home.matchAll(/^\s+clipCaption: /gm)]).toHaveLength(3);
   });

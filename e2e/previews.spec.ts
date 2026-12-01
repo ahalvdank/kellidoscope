@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PAGE = "/projects/beckett-diligence/";
+const PAGE = "/projects/vc-diligence/";
 const FRAME = "Synthetic CPG example · illustrative workflow (no real deal data)";
 const TABS = [
   { label: "Structured fact basis", panel: "fact-basis" },
@@ -8,7 +8,7 @@ const TABS = [
   { label: "Reasoning journal → retrospective lesson", panel: "journal" },
 ];
 
-test.describe("Beckett workflow preview tabs without JavaScript", () => {
+test.describe("VC diligence workflow preview tabs without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("each tab label shows its panel and hides the others", async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("Beckett workflow preview tabs without JavaScript", () => {
     for (const tab of TABS) {
       await frame.locator("label", { hasText: tab.label }).click();
       for (const other of TABS) {
-        const panel = frame.locator(`[data-beckett-panel="${other.panel}"]`);
+        const panel = frame.locator(`[data-vc-panel="${other.panel}"]`);
         if (other.panel === tab.panel) await expect(panel).toBeVisible();
         else await expect(panel).toBeHidden();
       }
@@ -29,11 +29,11 @@ test.describe("Beckett workflow preview tabs without JavaScript", () => {
     const frame = page.getByRole("group", { name: FRAME });
     await frame.getByRole("radio").first().focus();
     await page.keyboard.press("ArrowRight");
-    await expect(frame.locator('[data-beckett-panel="committee"]')).toBeVisible();
+    await expect(frame.locator('[data-vc-panel="committee"]')).toBeVisible();
   });
 });
 
-test.describe("Beckett workflow preview at phone width", () => {
+test.describe("VC diligence workflow preview at phone width", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test("the page does not overflow horizontally on any tab", async ({ page }) => {
@@ -48,7 +48,7 @@ test.describe("Beckett workflow preview at phone width", () => {
 
   test("the fact table scrolls inside its frame wrapper", async ({ page }) => {
     await page.goto(PAGE);
-    const wrapper = page.getByRole("group", { name: FRAME }).locator('[data-beckett-panel="fact-basis"] .overflow-x-auto');
+    const wrapper = page.getByRole("group", { name: FRAME }).locator('[data-vc-panel="fact-basis"] .overflow-x-auto');
     const { scroll, client } = await wrapper.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeGreaterThan(client);
   });

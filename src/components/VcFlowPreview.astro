@@ -1,5 +1,5 @@
 ---
-// Synthetic, clearly labelled illustration of the Beckett diligence workflow for an invented
+// Synthetic, clearly labelled illustration of the VC diligence workflow for an invented
 // company. No real deal data. CSS-only tabs (radio + label, no script): the radios stay in the
 // tab order via `sr-only`, and the checked tab's panel is shown with Tailwind named peers.
 import ProductFrame from "./ProductFrame.astro";
@@ -86,24 +86,24 @@ const tabs = [
 
 <ProductFrame label={FRAME_LABEL} title="Example Crisps Co." badge="Synthetic" class="my-8">
   <div role="radiogroup" aria-label="Preview sections" class="relative flex flex-wrap gap-x-2 gap-y-2 px-3 pt-3 sm:px-4">
-    <input type="radio" name="beckett-tab" id="beckett-tab-fact-basis" checked class="sr-only peer/a" />
-    <input type="radio" name="beckett-tab" id="beckett-tab-committee" class="sr-only peer/b" />
-    <input type="radio" name="beckett-tab" id="beckett-tab-journal" class="sr-only peer/c" />
+    <input type="radio" name="vc-tab" id="vc-tab-fact-basis" checked class="sr-only peer/a" />
+    <input type="radio" name="vc-tab" id="vc-tab-committee" class="sr-only peer/b" />
+    <input type="radio" name="vc-tab" id="vc-tab-journal" class="sr-only peer/c" />
 
     <label
-      for="beckett-tab-fact-basis"
+      for="vc-tab-fact-basis"
       class="cursor-pointer rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 peer-checked/a:border-slate-900 peer-checked/a:bg-slate-900 peer-checked/a:text-white peer-focus-visible/a:ring-2 peer-focus-visible/a:ring-offset-2 peer-focus-visible/a:ring-slate-900"
     >{tabs[0].title}</label>
     <label
-      for="beckett-tab-committee"
+      for="vc-tab-committee"
       class="cursor-pointer rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 peer-checked/b:border-slate-900 peer-checked/b:bg-slate-900 peer-checked/b:text-white peer-focus-visible/b:ring-2 peer-focus-visible/b:ring-offset-2 peer-focus-visible/b:ring-slate-900"
     >{tabs[1].title}</label>
     <label
-      for="beckett-tab-journal"
+      for="vc-tab-journal"
       class="cursor-pointer rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 peer-checked/c:border-slate-900 peer-checked/c:bg-slate-900 peer-checked/c:text-white peer-focus-visible/c:ring-2 peer-focus-visible/c:ring-offset-2 peer-focus-visible/c:ring-slate-900"
     >{tabs[2].title}</label>
 
-    <div data-beckett-panel="fact-basis" class="hidden w-full pb-4 pt-2 peer-checked/a:block print:block">
+    <div data-vc-panel="fact-basis" class="hidden w-full pb-4 pt-2 peer-checked/a:block print:block">
       <p class="mb-3 text-sm text-slate-700">
         Every fact carries its source document, page, date and the exact original wording. Where no document
         supports a claim, it says so.
@@ -142,7 +142,7 @@ const tabs = [
       </div>
     </div>
 
-    <div data-beckett-panel="committee" class="hidden w-full pb-4 pt-2 peer-checked/b:block print:block">
+    <div data-vc-panel="committee" class="hidden w-full pb-4 pt-2 peer-checked/b:block print:block">
       <p class="mb-3 text-sm text-slate-700">
         Specialists work from the fact basis, then the committee reviews their findings. A custom Python orchestrator
         runs the stages.
@@ -167,7 +167,7 @@ const tabs = [
       </p>
     </div>
 
-    <div data-beckett-panel="journal" class="hidden w-full pb-4 pt-2 peer-checked/c:block print:block">
+    <div data-vc-panel="journal" class="hidden w-full pb-4 pt-2 peer-checked/c:block print:block">
       <p class="mb-3 text-sm text-slate-700">
         The model writes its reasoning to a separate journal, with my responses.
       </p>

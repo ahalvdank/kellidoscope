@@ -112,9 +112,9 @@ test("top bar uses siteConfig links, counts resume/repo clicks, and has no email
 });
 
 const CONTENT_PAGES: [string, string][] = [
-  ["/", "I design and ship AI systems for financial research, venture diligence, and investing."],
+  ["/", "I architect and ship auditable AI systems for high-stakes decisions."],
   ["/projects/10k-kb/", "10-K / 10-Q research knowledge base"],
-  ["/projects/beckett-diligence/", "Beckett deal-diligence platform"],
+  ["/projects/vc-diligence/", "VC deal-diligence platform"],
   ["/projects/portfolio-manager/", "Portfolio manager"],
   ["/404.html", "Page not found"],
 ];

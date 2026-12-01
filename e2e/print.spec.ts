@@ -72,13 +72,13 @@ test("10-K case study prints the closed Known limits disclosure", async ({ page 
   expect(await details.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
 });
 
-test("Beckett case study prints all three preview panels", async ({ page }) => {
-  await page.goto("/projects/beckett-diligence/");
-  await expect(page.locator("[data-beckett-panel]")).toHaveCount(3);
-  await expect(page.locator('[data-beckett-panel="committee"]')).toBeHidden();
+test("VC diligence case study prints all three preview panels", async ({ page }) => {
+  await page.goto("/projects/vc-diligence/");
+  await expect(page.locator("[data-vc-panel]")).toHaveCount(3);
+  await expect(page.locator('[data-vc-panel="committee"]')).toBeHidden();
   await page.emulateMedia({ media: "print" });
   for (const panel of ["fact-basis", "committee", "journal"]) {
-    await expect(page.locator(`[data-beckett-panel="${panel}"]`), panel).toBeVisible();
+    await expect(page.locator(`[data-vc-panel="${panel}"]`), panel).toBeVisible();
   }
   const printed = compact(await printedText(page));
   for (const marker of ["DOC-SOURCED", "Combined verdict", "hypotheses_considered"]) {

@@ -26,9 +26,11 @@ const GLOBAL_RULES = [
 const RENDERED_RULES = [
   ["stale-8-company-sample", (t) => /8[- ]compan|16[- ]filing|16 10-Ks/i.test(t)],
   ["blind-tasting-repo-stats", (t) => /68 test files/i.test(t)],
+  // The site calls the fund platform "VC diligence"; the employer name appears only on the résumé PDF.
+  ["fund-name", (t) => /beckett/i.test(t)],
 ];
 
-/** "production" is banned for the 10-K KB and the portfolio manager (Beckett may use it). */
+/** "production" is banned for the 10-K KB and the portfolio manager (the VC diligence case study may use it). */
 const PRODUCTION_RULE = ["production", (t) => /production/i.test(t)];
 
 /**

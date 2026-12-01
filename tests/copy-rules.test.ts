@@ -80,6 +80,17 @@ describe("rendered copy rules (sample size, repo statistics)", () => {
   });
 });
 
+describe("the fund stays unnamed", () => {
+  it("no page or component source names the fund", () => {
+    // Every file under src/ and content/; binary files (images, .DS_Store) hold NUL bytes and are skipped.
+    const offending = [...walk("src", ""), ...walk("content", "")].filter((rel) => {
+      const bytes = readFileSync(join(ROOT, rel));
+      return !bytes.includes(0) && /beckett/i.test(bytes.toString("utf8"));
+    });
+    expect(offending, `these files name the fund: ${offending.join(", ")}`).toEqual([]);
+  });
+});
+
 describe("sentiment truncation is disclosed where signals are described", () => {
   // Ruling T5 r1 (minor 11): on the 10-K page the disclosure lives in Signals and Known limits
   // only. The matrix and the diagram render on that same page, so they are exempt.

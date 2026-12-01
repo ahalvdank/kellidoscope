@@ -56,6 +56,17 @@ test.describe("VC diligence workflow preview at phone width", () => {
     }
   });
 
+  test("the Method selection table wraps its reasons instead of scrolling sideways", async ({ page }) => {
+    await page.goto(PAGE);
+    const frame = page.getByRole("group", { name: FRAME });
+    await frame.locator("label").getByText("Method selection", { exact: true }).click();
+    const wrapper = frame.locator('[data-vc-panel="method-selection"] .overflow-x-auto');
+    const { scroll, client } = await wrapper.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(scroll).toBeLessThanOrEqual(client);
+    await expect(frame.locator('[data-vc-panel="method-selection"] td').last()).toBeVisible();
+    await page.screenshot({ path: "/tmp/vc-method-selection-390.png", fullPage: false });
+  });
+
   test("the fact table scrolls inside its frame wrapper", async ({ page }) => {
     await page.goto(PAGE);
     const wrapper = page.getByRole("group", { name: FRAME }).locator('[data-vc-panel="fact-basis"] .overflow-x-auto');

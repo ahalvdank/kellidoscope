@@ -23,7 +23,7 @@ const { methods, recommendedMethod } = EXAMPLE_CRISPS;
         methods.map((m) => (
           <tr data-method={m.method} class={m.method === recommendedMethod ? "bg-emerald-50" : undefined}>
             <td class="px-3 py-2 font-medium">
-              <span class="whitespace-nowrap">{m.method}</span>
+              <span class="sm:whitespace-nowrap">{m.method}</span>
               {m.method === recommendedMethod && (
                 <span class="ml-1 inline-block whitespace-nowrap rounded border border-emerald-300 bg-white px-1.5 py-0.5 font-mono text-[11px] text-emerald-900">
                   Recommended

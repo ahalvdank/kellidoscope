@@ -61,6 +61,13 @@ createServer((req, res) => {
     if (!rule.pattern.test(pathname)) continue;
     for (const { key, value } of rule.headers) res.setHeader(key, value);
   }
+  // Vercel serves its Web Analytics script from this path on its own platform; it is not part of
+  // dist/, so without a stand-in the e2e pages log a 404 that is an artefact of this local server.
+  if (pathname === "/_vercel/insights/script.js") {
+    res.writeHead(200, { "Content-Type": MIME[".js"] });
+    res.end("");
+    return;
+  }
   const file = resolveFile(pathname);
   if (!file) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

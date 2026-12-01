@@ -64,6 +64,25 @@ describe("EXAMPLE_CRISPS inputs", () => {
     expect(months[0].scannerCents).toBeLessThan(months[0].shipmentsCents);
   });
 
+  it("bridges the same period as the monthly table: gross equals the sum of monthly shipments", () => {
+    const shipped = EXAMPLE_CRISPS.shipmentsByMonth.reduce((sum, m) => sum + m.shipmentsCents, 0);
+    expect(EXAMPLE_CRISPS.grossToNet.grossCents).toBe(shipped);
+    const { netPctOfGross } = grossToNetBridge(EXAMPLE_CRISPS);
+    expect(netPctOfGross).toBeGreaterThanOrEqual(0.7);
+    expect(netPctOfGross).toBeLessThanOrEqual(0.8);
+  });
+
+  it("the gross-to-net journal entry quotes the bridge's own deduction and net percentages", () => {
+    const { netPctOfGross } = grossToNetBridge(EXAMPLE_CRISPS);
+    const entry = EXAMPLE_CRISPS.journal.find((e) => e.stage === "Gross-to-net");
+    expect(entry?.resolution).toContain(`Deductions total ${Math.round((1 - netPctOfGross) * 100)}% of gross`);
+    expect(entry?.resolution).toContain(`net revenue at ${Math.round(netPctOfGross * 100)}% of gross`);
+  });
+
+  it("journal text carries no dollar figures", () => {
+    expect(JSON.stringify(EXAMPLE_CRISPS.journal)).not.toMatch(/\$\s?\d/);
+  });
+
   it("lists exactly the five methods and recommends one that applies", () => {
     expect(EXAMPLE_CRISPS.methods.map((m) => m.method)).toEqual([
       "Revenue multiple",

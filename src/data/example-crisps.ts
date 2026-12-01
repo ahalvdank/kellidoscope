@@ -79,13 +79,15 @@ export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
     { month: "Month 9", shipmentsCents: 8_400_000, scannerCents: 7_800_000 },
   ],
   grossToNet: {
-    grossCents: 120_000_000, // $1,200,000 trailing-twelve-month gross sales
+    // Months 1–9 gross sales at shipment: equals the sum of shipmentsByMonth[].shipmentsCents ($604,000).
+    // Deductions are 10%, 5%, 7.5%, 2% and 1.5% of gross: 26% in all, so net is 74% of gross.
+    grossCents: 60_400_000,
     lines: [
-      { label: "Trade spend", cents: 12_000_000 },
-      { label: "Slotting fees", cents: 6_000_000 },
-      { label: "Promotions and temporary price reductions", cents: 9_000_000 },
-      { label: "Spoils and returns", cents: 2_400_000 },
-      { label: "Early-payment discounts", cents: 1_800_000 },
+      { label: "Trade spend", cents: 6_040_000 },
+      { label: "Slotting fees", cents: 3_020_000 },
+      { label: "Promotions and temporary price reductions", cents: 4_530_000 },
+      { label: "Spoils and returns", cents: 1_208_000 },
+      { label: "Early-payment discounts", cents: 906_000 },
     ],
   },
   methods: [
@@ -121,13 +123,13 @@ export const EXAMPLE_CRISPS: ExampleCrispsInputs = {
     {
       stage: "Note conversion terms",
       hypotheses_considered: [
-        "The 20% discount sets the conversion price at a $12,000,000 next round",
-        "The $8,000,000 cap sets the conversion price",
+        "The 20% discount to the next-round price sets the conversion price",
+        "The valuation cap sets the conversion price",
         "Accrued PIK interest converts along with principal",
       ],
       dead_ends: ["Converting principal only understated the stake by about 10%"],
       resolution:
-        "The cap binds: $12,000,000 × 0.8 = $9,600,000 is above the $8,000,000 cap. Principal plus two years of 6% PIK converts at the cap, about 9.5% at conversion.",
+        "The discounted next-round price is above the cap, so the cap binds. Principal plus two years of 6% PIK converts at the cap, about 9.5% at conversion.",
       principle: "Convert accrued principal at the lower of the cap and the discounted round price.",
       generalization: "Show the breakeven pre-money (cap ÷ (1 − discount)) so the reader sees which term binds.",
       confidence: "high",

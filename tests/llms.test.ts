@@ -66,6 +66,14 @@ describe("buildLlmsTxt", () => {
     expect(text).not.toContain("**");
   });
 
+  it("lists a case study that no system card links to, and does not repeat one that a card links to", () => {
+    const extra = { path: "/projects/two/", title: "Pipelines Two | Andrew Kell", description: "Two pipelines in one system.", body: "" };
+    const withExtra = buildLlmsTxt({ ...INPUT, caseStudies: [...INPUT.caseStudies, extra] });
+    expect(withExtra).toContain("## More case studies\n\n- [Pipelines Two](https://example.test/projects/two/): Two pipelines in one system.");
+    expect(withExtra.match(/projects\/one\//g)).toHaveLength(1);
+    expect(text).not.toContain("More case studies");
+  });
+
   it("throws for a system with no case-study link", () => {
     const bad = { ...INPUT, flagships: [{ ...INPUT.flagships[0], links: [{ label: "Code", href: "repoKey" }] }] };
     expect(() => buildLlmsTxt(bad)).toThrow('system "System One" has no case-study link');

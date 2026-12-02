@@ -99,3 +99,44 @@ test("VC diligence case study prints all six preview panels", async ({ page }) =
     expect(printed, marker).toContain(compact(marker));
   }
 });
+
+test("catalog pipelines case study prints all three diagrams with every step", async ({ page }) => {
+  const labels = [
+    "Copy generation pipeline",
+    "Attribute discovery pipeline, high-level flow",
+    "Attribute discovery pipeline, detailed flow",
+  ];
+  await page.goto("/projects/catalog-pipelines/");
+  await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
+  await page.emulateMedia({ media: "print" });
+  // Each text line of a step is checked on its own: pdftotext places a step's tag (LLM, SQL) after its body.
+  const lines: string[] = [];
+  for (const label of labels) {
+    const figure = page.getByRole("figure", { name: label });
+    await expect(figure, label).toBeVisible();
+    const nodes = figure.locator("[data-node]");
+    expect(await nodes.count(), label).toBeGreaterThanOrEqual(8);
+    for (const node of await nodes.all()) {
+      await expect(node, label).toBeVisible();
+      lines.push(...(await node.innerText()).split("\n").filter((line) => compact(line).length > 4));
+    }
+  }
+  const printed = compact(await printedText(page));
+  expect(lines.length).toBeGreaterThan(30);
+  for (const line of lines) expect(printed, `diagram step text ${line}`).toContain(compact(line));
+});
+
+test("segmentation dashboard case study prints its synthetic-data badge and disclaimer", async ({ page }) => {
+  await page.goto("/projects/segmentation-dashboard/");
+  await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
+  await page.emulateMedia({ media: "print" });
+  const badge = page.locator('[data-frame-slot="badge"]');
+  await expect(badge).toBeVisible();
+  await expect(badge).toHaveText("Synthetic data");
+  const disclaimer = await page.locator("article header p.italic").innerText();
+  const printed = await printedText(page);
+  expect(printed).toContain("Synthetic data");
+  expect(compact(printed), "disclaimer").toContain(compact(disclaimer));
+  const last = (await page.locator("article section p").allInnerTexts()).filter((p) => compact(p).length > EDGE * 2).at(-1)!;
+  expectEndsPrinted(printed, last, "last paragraph");
+});

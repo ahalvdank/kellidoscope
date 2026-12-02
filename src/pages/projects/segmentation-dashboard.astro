@@ -9,7 +9,14 @@ import { caseStudyJsonLd } from "../../lib/jsonld";
 const { data, sections } = await loadCopy("copy-segmentation-dashboard");
 if (!data.disclaimer) throw new Error("content/copy-segmentation-dashboard.md needs its disclaimer");
 
-const html = { placeholder: sections.get("placeholder") };
+const html = {
+  intro: sections.get("intro"),
+  questions: sections.get("the-questions-it-answers"),
+  howToRead: sections.get("how-to-read"),
+  design: sections.get("design-decisions"),
+  role: sections.get("my-role"),
+  limits: sections.get("what-this-page-leaves-out"),
+};
 sections.assertAllUsed();
 ---
 
@@ -23,13 +30,22 @@ sections.assertAllUsed();
       <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>
       <h1 class="text-3xl font-semibold tracking-tight">Segmentation dashboard</h1>
       <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
+      <Prose html={html.intro} />
     </header>
+    <section class="max-w-3xl space-y-10">
+      <Prose html={html.questions} />
+      <Prose html={html.howToRead} />
+    </section>
     <ProductFrame label="Interactive dashboard on synthetic data" badge="Synthetic data">
       <noscript>
         <p class="p-4 text-sm text-slate-700">The interactive dashboard needs JavaScript. It shows synthetic data only.</p>
       </noscript>
       <SegmentationDashboard client:load />
     </ProductFrame>
-    <Prose html={html.placeholder} class="max-w-3xl" />
+    <section class="max-w-3xl space-y-10">
+      <Prose html={html.design} />
+      <Prose html={html.role} />
+      <Prose html={html.limits} />
+    </section>
   </article>
 </BaseLayout>

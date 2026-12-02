@@ -6,6 +6,7 @@ const PAGE = "/projects/segmentation-dashboard/";
 const PHONE = { width: 390, height: 844 };
 const NOSCRIPT = "The interactive dashboard needs JavaScript. It shows synthetic data only.";
 const DISCLAIMER = /Rebuilt on synthetic data/;
+const QUESTIONS_PROSE = /how do the performance measures \(revenue, orders, lines per order and profit\) vary/;
 
 declare global {
   interface Window {
@@ -159,7 +160,7 @@ test.describe("phone layout at 390 px (Review Focus 3)", () => {
 test.describe("without JavaScript (Review Focus 5)", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the noscript notice, the disclaimer and the server-rendered table are visible", async ({ page }) => {
+  test("the noscript notice, the disclaimer, the questions text and the server-rendered table are visible", async ({ page }) => {
     await page.goto(PAGE);
     // getByText skips <noscript> content, so locate the rendered paragraph directly.
     const notice = frame(page).locator("noscript p");
@@ -167,6 +168,8 @@ test.describe("without JavaScript (Review Focus 5)", () => {
     await expect(notice).toBeVisible();
     expect((await notice.boundingBox())?.height).toBeGreaterThan(0);
     await expect(page.getByText(DISCLAIMER)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "The questions it answers" })).toBeVisible();
+    await expect(page.getByText(QUESTIONS_PROSE)).toBeVisible();
     await expect(frame(page).locator("tbody tr").first()).toBeVisible();
   });
 });

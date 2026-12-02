@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
+import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
 import { PJ4_FULL } from "../scripts/copy-rules.mjs";
 
 const copy = readFileSync("content/copy-10k-kb.md", "utf8");
@@ -143,5 +144,85 @@ describe("McMaster case-study shells", () => {
     const text = readFileSync(`content/${id}.md`, "utf8");
     expect(text).toMatch(/^disclaimer:.*synthetic/im);
     expect(llmsInputs).toContain(`id: "${id}", path: "${path}"`);
+  });
+});
+
+describe("Segmentation dashboard case study copy", () => {
+  const seg = readFileSync("content/copy-segmentation-dashboard.md", "utf8");
+  const segBody = seg.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const headings = {
+    questions: "The questions it answers",
+    howToRead: "How to read",
+    design: "Design decisions",
+    role: "My role",
+    limits: "What this page leaves out",
+  };
+  const at = (h: string) => segBody.indexOf(`\n## ${h}\n`);
+  /** Body text of one `## ` section, without its heading. */
+  const section = (h: string) => {
+    const start = at(h);
+    expect(start, h).toBeGreaterThan(-1);
+    const after = segBody.slice(start + `\n## ${h}\n`.length);
+    const next = after.indexOf("\n## ");
+    return next === -1 ? after : after.slice(0, next);
+  };
+
+  it("has an intro, then questions, how to read, design decisions, my role and what this page leaves out, in order", () => {
+    const intro = segBody.slice(0, segBody.indexOf("\n## ")).trim();
+    expect(intro.length).toBeGreaterThan(0);
+    const order = Object.values(headings).map(at);
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(segBody.match(/^## /gm)).toHaveLength(5);
+  });
+
+  it("the questions section names the four measures and the five-year CAGR", () => {
+    const q = section(headings.questions).toLowerCase();
+    for (const measure of ["revenue", "orders", "lines per order", "profit", "five-year compound annual growth rate (cagr)"]) {
+      expect(q).toContain(measure);
+    }
+  });
+
+  it("my role says he built the dashboard himself and that it was one view of a larger segmentation project", () => {
+    const role = section(headings.role);
+    expect(role).toContain("I built");
+    expect(role).toContain("myself");
+    expect(role).toContain("one view of a larger segmentation project");
+  });
+
+  it("what this page leaves out names the other views not shown and the rebuild on synthetic data", () => {
+    const limits = section(headings.limits);
+    expect(limits).toContain("other views");
+    expect(limits).toContain("not shown");
+    expect(limits).toContain("rebuilt on synthetic data");
+  });
+
+  it("the copy names neither the employer nor the map vendor and never says wrote or coded", () => {
+    for (const banned of [/McMaster/i, /\bwrote\b/i, /\bcoded\b/i, /my team/i]) {
+      expect(seg).not.toMatch(banned);
+    }
+    // The map vendor's name is a local denylist term, so it is checked from there, not named here.
+    const sections = loadDenylistSections();
+    if (sections === null) {
+      console.log("leak denylist absent: segmentation copy check skipped");
+      return;
+    }
+    // Assert on the count only: a failure must never print a denylist term.
+    expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
+  });
+
+  it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {
+    const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/three-digit ZIP code/);
+    expect(description).toMatch(/synthetic data/);
+    expect(description).not.toMatch(/county/i);
+  });
+
+  it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
+    const page = readFileSync("src/pages/projects/segmentation-dashboard.astro", "utf8");
+    expect(page).toMatch(
+      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+    );
+    expect(page).not.toContain("placeholder");
   });
 });

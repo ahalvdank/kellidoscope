@@ -4,6 +4,107 @@ description: Two pipelines that turn product catalog source data into structured
 disclaimer: Sanitized for portfolio use. Names, tables and data are omitted or synthetic.
 ---
 
-## Placeholder
+Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product presentation; the other drafts the presentation copy. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
 
-Content for this case study is added in a later task.
+## Two pipelines, one system
+
+- **Attribute discovery** searches the catalog for presentations that share a primary feature, gathers their attributes, and uses an LLM to keep the ones that matter and label each one's role.
+- **Copy generation** extracts features, turns them into customer benefits, then drafts, scores and revises copy against a quality rubric until it clears the bar.
+- **The hand-off:** discovered attributes and similar-presentation copy become the raw input for feature identification in the copy pipeline.
+
+**Stack:** Python, SQL Server, Elasticsearch, TF-IDF pre-filtering, LLM chat completions, prompt engineering with a role/task/context/output structure in XML sections, and HTML QA dashboards.
+
+In a time study of about 100 product pages, the LLM copy workflow cut total copy effort per page by about 75%: from 4–8 hours, counting everyone involved in drafting, review and rewriting, to about 1–2 hours.
+
+The two pipelines are one part of a wider agentic product-development system, built by the team I led. Across 10 pilot projects, that wider system cut new-product launch time 40–60%; the result belongs to the wider system, not to these two pipelines alone.
+
+## Copy generation
+
+How product data becomes finished presentation copy. The first row is upstream preparation, drawn faded. The third row is the draft, score and revise cycle: two drafts are scored against a copy-quality rubric, and the reviewer's feedback goes back to the drafting steps until the quality bar is met. A final polish always runs once at the end.
+
+## Attribute discovery
+
+How a new presentation gets its distinguishing attributes. Running example: a new presentation has the primary feature "Cordless". Other families that share that feature, such as saws, grinders and impact wrenches, show which attributes matter for cordless products (battery voltage, runtime, charger type).
+
+The first diagram is the plain-language view, made for a non-technical audience. The second is the same pipeline with the mechanics: what is loaded, how candidates are assembled, and where the LLM is used.
+
+## QA view
+
+Each presentation is run several times through attribute discovery. In the view below, the run dots show how many attributes each run kept, and the stability badge shows how many of the 5 runs agreed on an attribute. Attributes are kept or excluded by a per-role confidence floor; the floors shown are settings in this synthetic view.
+
+The families, presentations and attributes are invented. The layout, role scheme and stability mechanics mirror the original QA dashboards. The summary table rolls the same synthetic data up by family, for a leadership audience.
+
+## Prompt refactor
+
+After the pipelines worked, the prompts had grown organically: long inline strings, duplicate copies of the same execution helper, and domain guidance buried in code. I planned and ran a structured cleanup.
+
+### Goals
+
+1. **Model migration.** Move the remaining prompts from the older model to the current one, so every stage runs on the same model generation.
+2. **Structured prompts.** Convert every prompt to a role, task, context and output layout with XML sections and an explicit JSON output contract.
+3. **Consolidate utilities.** The duplicate copies of the LLM execution helper became one shared function with a response-mode parameter, and the duplicate product formatters became one.
+4. **Externalize guidance.** Style guides, rubrics and exemplar copy moved out of code into reference files that are loaded into prompts and that non-developers can review.
+
+### Execution order
+
+1. **Shared infrastructure:** the unified execution helper and formatter first, so later changes build on one path.
+2. **Upstream pipeline:** the feature extraction and normalization prompts.
+3. **Copywriter:** the largest prompts, split into focused sessions.
+4. **Orchestrator:** wire it up, verify end to end, and clean out dead code.
+
+### Before and after
+
+Before, an unstructured prompt:
+
+```text
+Extract the features worth highlighting
+from the supplier text. Skip setup specs
+and plain table data. Prefer features that
+help a customer decide. Return JSON.
+```
+
+After, structured (abridged):
+
+```xml
+<role>Product feature analyst</role>
+<constraints>Quality over quantity; let
+category complexity set feature count</constraints>
+<validation_tests>
+  customer_problem, purchase_decision,
+  job_to_be_done
+</validation_tests>
+<exclusion_framework>setup data, bare
+selection specs</exclusion_framework>
+<examples>good and bad, per category</examples>
+<output_contract>JSON only</output_contract>
+```
+
+### Prompt inventory
+
+| Stage | Role in pipeline | Notes |
+| --- | --- | --- |
+| Feature extraction | Lists features from specs and reference copy | Validation tests plus exclusion framework |
+| Normalize and differentiate | Merges wording, flags what sets a presentation apart | Shared formatter |
+| Benefit writing | Turns features into customer benefits | Compact style checklist injected |
+| Brief assembly | Builds the structured writing brief | No LLM; template only |
+| Copy steps 1 to 5 | Read brief, lead, narrative, score, polish | Long guidance moved out to reference files |
+| Attribute selection passes | Relevance, family fit, role | Used as the reference pattern for the rest |
+
+### Outcomes
+
+- Every prompt builder converted, with system and user prompts separated.
+- Domain guidance lives in editable reference files instead of code.
+- AI-writing anti-patterns handled by placement: I put the full reference where drafts are shaped (the narrative step) and a compact checklist where they are scored and polished.
+- Legacy code deleted rather than commented out.
+
+## My role
+
+I owned and designed the two pipelines shown here end to end: retrieval, candidate assembly, multi-pass LLM selection, and the draft, score and revise loop for copy. I also led the team that built the wider agentic product-development system, which did more work than these two pipelines; the two pipelines are part of that larger system.
+
+- **The QA loop:** run a test batch, audit the output, find the stage that needs work, fix it, and repeat. The QA dashboards compare repeated runs to measure stability.
+- **The prompt refactor:** system and user prompts separated, structured XML, domain guidance moved into editable reference files, and a shared execution path.
+- **The diagrams:** I made the process diagrams for non-technical readers, with light technical detail where it helps.
+
+## Known limits
+
+This page is sanitized: company, table and product names are removed, and the QA view runs on synthetic data, with no real names or data. The wider system's other parts and the detailed project files are not shown. The time-study and pilot figures are reported results; the studies behind them are not shown here.

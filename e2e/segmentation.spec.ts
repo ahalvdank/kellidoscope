@@ -48,7 +48,7 @@ test("hydrates under the production CSP with no console errors or violations", a
   const problems = await watchProblems(page);
   await openHydrated(page);
   await expect(frame(page)).toContainText("Synthetic data");
-  await expect(frame(page)).toContainText("Periods are fictional: Q1 Y6 is the latest quarter");
+  await expect(frame(page)).toContainText("Periods are fictional: Q4 Y6 is the latest quarter");
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
   expect(problems).toEqual([]);
 });

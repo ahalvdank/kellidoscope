@@ -79,7 +79,7 @@ describe("industryRows", () => {
     expect(rows).toHaveLength(INDUSTRIES.length);
     expect(rows.every((r) => r.cells.changePrior === null && r.cells.value !== null)).toBe(true);
   });
-  it("has null five-year cells before Y6 and non-null from Q1 Y6", () => {
+  it("has null five-year cells before Y6 and non-null at the latest period (Q4 Y6)", () => {
     const early = industryRows(base({ period: "Q1 Y5", measure: "revenue" }));
     expect(early.every((r) => r.cells.changeFive === null && r.cells.cagr === null)).toBe(true);
     const latest = industryRows(base({ period: LATEST, measure: "revenue" }));
@@ -159,7 +159,7 @@ describe("caption", () => {
   });
   it("value column does not repeat the measure", () => {
     const c = caption(base({ measure: "linesPerOrder", column: "value", stateId: "oh" }));
-    expect(c).toContain("This is the distribution of the lines per order in Ohio in Q1 Y6");
+    expect(c).toContain("This is the distribution of the lines per order in Ohio in Q4 Y6");
     expect(c).toContain("greater lines per order.");
   });
   it("other columns use their phrase before the measure", () => {

@@ -37,7 +37,7 @@ describe("SegmentationDashboard", () => {
     const live = screen.getByText(caption(initialState()));
     expect(live.closest("[aria-live='polite']")).not.toBeNull();
     expect(screen.getAllByText(/Synthetic data/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Periods are fictional: Q1 Y6 is the latest quarter/)).toBeTruthy();
+    expect(screen.getByText(/Periods are fictional: Q4 Y6 is the latest quarter/)).toBeTruthy();
   });
 
   it("renders one table row per industry and one map region per ZIP3 of the first state", () => {

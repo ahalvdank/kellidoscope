@@ -8,8 +8,8 @@ const YEARS = 6;
 
 export const PERIODS: PeriodId[] = Array.from({ length: YEARS * 4 }, (_, i) => `Q${(i % 4) + 1} Y${Math.floor(i / 4) + 1}`);
 
-/** The reference period: Q1 of the last year, so a prior year and a five-years-ago period both exist. */
-export const LATEST: PeriodId = "Q1 Y6";
+/** The reference period: the last quarter listed (Q4 Y6), which has both a prior year and a five-years-ago period. */
+export const LATEST: PeriodId = PERIODS[PERIODS.length - 1];
 
 const PERIOD_RE = /^Q([1-4]) Y([1-9]\d*)$/;
 

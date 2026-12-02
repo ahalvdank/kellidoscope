@@ -26,6 +26,11 @@ describe("periods", () => {
     expect(PERIODS).toContain(LATEST);
   });
 
+  it("LATEST is the last period listed, Q4 Y6", () => {
+    expect(LATEST).toBe(PERIODS[PERIODS.length - 1]);
+    expect(LATEST).toBe("Q4 Y6");
+  });
+
   it("priorYear steps back four quarters and is null in Y1", () => {
     expect(priorYear("Q1 Y1")).toBeNull();
     expect(priorYear("Q4 Y1")).toBeNull();

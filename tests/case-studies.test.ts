@@ -195,6 +195,8 @@ describe("Segmentation dashboard case study copy", () => {
     expect(limits).toContain("other views");
     expect(limits).toContain("not shown");
     expect(limits).toContain("rebuilt on synthetic data");
+    // Matches LATEST in lib/segmentation/generate.ts and the dashboard chrome.
+    expect(limits).toContain("Q4 Y6 is the latest quarter");
   });
 
   it("the copy names neither the employer nor the map vendor and never says wrote or coded", () => {

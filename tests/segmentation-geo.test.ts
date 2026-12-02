@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -93,11 +94,53 @@ describe("check-bundle-budget", () => {
     const dir = tmp();
     try {
       mkdirSync(join(dir, "_astro"));
-      for (const n of ["oh.AbC123.json", "SegmentationDashboard.xyz.js", "other.js", "styles.css"]) {
-        writeFileSync(join(dir, "_astro", n), "{}");
-      }
+      // Names as Vite emits them (hashes may contain - and _), plus real neighbours that must not count.
+      const files = [
+        "oh.AbC123.json",
+        "pa.B1_x-9.js",
+        "SegmentationDashboard.L6CLggN-.js",
+        "TraceViewer.Mn06sZhs.js",
+        "client.Bz692-Ao.js",
+        "index.DMvID2K4.css",
+        "other.js",
+      ];
+      for (const n of files) writeFileSync(join(dir, "_astro", n), "{}");
       const names = find(dir).map((p) => p.split("/").pop()).sort();
-      expect(names).toEqual(["SegmentationDashboard.xyz.js", "oh.AbC123.json"]);
+      expect(names).toEqual(["SegmentationDashboard.L6CLggN-.js", "oh.AbC123.json", "pa.B1_x-9.js"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("findBudgetedFiles only looks inside _astro", () => {
+    const dir = tmp();
+    try {
+      mkdirSync(join(dir, "data"));
+      writeFileSync(join(dir, "data", "oh.AbC123.json"), "{}");
+      writeFileSync(join(dir, "SegmentationDashboard.xyz.js"), "{}");
+      expect(find(dir)).toEqual([]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("the CLI fails when no island chunk is found and passes with one under budget", () => {
+    const dir = tmp();
+    const script = join(__dirname, "..", "scripts", "check-bundle-budget.mjs");
+    try {
+      mkdirSync(join(dir, "_astro"));
+      writeFileSync(join(dir, "_astro", "oh.AbC123.json"), "{}");
+      const missing = spawnSync(process.execPath, [script, dir, "250000"], { encoding: "utf8" });
+      expect(missing.status).toBe(1);
+      expect(missing.stderr).toMatch(/no SegmentationDashboard island chunk/);
+
+      writeFileSync(join(dir, "_astro", "SegmentationDashboard.xyz.js"), "export {};");
+      const ok = spawnSync(process.execPath, [script, dir, "250000"], { encoding: "utf8" });
+      expect(ok.status).toBe(0);
+      expect(ok.stdout).toMatch(/across 2 file\(s\)/);
+
+      const over = spawnSync(process.execPath, [script, dir, "1"], { encoding: "utf8" });
+      expect(over.status).toBe(1);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

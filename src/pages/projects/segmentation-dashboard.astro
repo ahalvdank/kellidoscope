@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import ProductFrame from "../../components/ProductFrame.astro";
+import SegmentationDashboard from "../../components/segmentation/SegmentationDashboard";
 import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
 
@@ -22,6 +24,12 @@ sections.assertAllUsed();
       <h1 class="text-3xl font-semibold tracking-tight">Segmentation dashboard</h1>
       <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
     </header>
+    <ProductFrame label="Interactive dashboard on synthetic data" badge="Synthetic data">
+      <noscript>
+        <p class="p-4 text-sm text-slate-700">The interactive dashboard needs JavaScript. It shows synthetic data only.</p>
+      </noscript>
+      <SegmentationDashboard client:load />
+    </ProductFrame>
     <Prose html={html.placeholder} class="max-w-3xl" />
   </article>
 </BaseLayout>

@@ -1,0 +1,31 @@
+import type { ColumnId } from "../../lib/segmentation/dashboard";
+import type { MeasureId } from "../../lib/segmentation/metrics";
+
+// Locale is pinned: the island is server-rendered in Node and hydrated in the browser, so a
+// browser-default locale would cause a hydration mismatch.
+const LOCALE = "en-US";
+
+const MEASURE_FORMATS: Record<MeasureId, Intl.NumberFormatOptions> = {
+  linesPerOrder: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  orders: { maximumFractionDigits: 0 },
+  revenue: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+  profit: { style: "currency", currency: "USD", maximumFractionDigits: 0 },
+};
+
+const PERCENT: Intl.NumberFormatOptions = { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" };
+
+/**
+ * Formats one table or legend value. Nulls (undefined ratios, missing or non-positive bases)
+ * render as "n/a".
+ * @param value The cell value.
+ * @param column Which column it belongs to: changes are signed, rates are percentages.
+ * @param measure The measure, which sets the unit of value and change columns.
+ * @returns Display text.
+ */
+export function formatCell(value: number | null, column: ColumnId, measure: MeasureId): string {
+  if (value === null) return "n/a";
+  if (column === "pctPrior" || column === "cagr") return new Intl.NumberFormat(LOCALE, PERCENT).format(value);
+  const options = MEASURE_FORMATS[measure];
+  if (column === "value") return new Intl.NumberFormat(LOCALE, options).format(value);
+  return new Intl.NumberFormat(LOCALE, { ...options, signDisplay: "exceptZero" }).format(value);
+}

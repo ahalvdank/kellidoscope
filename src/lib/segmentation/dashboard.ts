@@ -126,6 +126,20 @@ function cellsAt(
 }
 
 /**
+ * Comparator for sorting nullable numbers: nulls go last in both directions.
+ * @param x First value.
+ * @param y Second value.
+ * @param dir Sort direction applied to non-null values.
+ * @returns Negative, zero or positive, as for Array.prototype.sort.
+ */
+export function compareNullsLast(x: number | null, y: number | null, dir: "asc" | "desc"): number {
+  if (x === null && y === null) return 0;
+  if (x === null) return 1;
+  if (y === null) return -1;
+  return dir === "asc" ? x - y : y - x;
+}
+
+/**
  * One table row per industry for the selected state, with all five cells, sorted by
  * `sortKey`/`sortDir`. Null cells sort last in both directions.
  * @param s Dashboard state.
@@ -138,15 +152,7 @@ export function industryRows(s: DashboardState): { id: string; name: string; cel
     name: ind.name,
     cells: cellsAt(s, (p) => sumFacts(s.stateId, zips, ind.id, p)),
   }));
-  const dir = s.sortDir === "asc" ? 1 : -1;
-  return rows.sort((a, b) => {
-    const x = a.cells[s.sortKey];
-    const y = b.cells[s.sortKey];
-    if (x === null && y === null) return 0;
-    if (x === null) return 1;
-    if (y === null) return -1;
-    return (x - y) * dir;
-  });
+  return rows.sort((a, b) => compareNullsLast(a.cells[s.sortKey], b.cells[s.sortKey], s.sortDir));
 }
 
 /**
@@ -177,6 +183,15 @@ export function series(s: DashboardState, industryId: string): { period: PeriodI
   }));
 }
 
+/** Mid-sentence phrase per non-value column; keeps the CAGR acronym capitalised. */
+const CAPTION_PHRASES: Record<ColumnId, string> = {
+  value: "value",
+  changePrior: "change from prior year",
+  pctPrior: "percent change from prior year",
+  changeFive: "change from five years ago",
+  cagr: "5-year CAGR",
+};
+
 /**
  * The sentence under the map, following the redesign template.
  * @param s Dashboard state.
@@ -184,13 +199,14 @@ export function series(s: DashboardState, industryId: string): { period: PeriodI
  */
 export function caption(s: DashboardState): string {
   const measure = MEASURE_LABELS[s.measure].toLowerCase();
-  const column = s.column === "value" ? measure : COLUMN_LABELS[s.column].toLowerCase();
   const stateName = STATES.find((st) => st.id === s.stateId)?.name ?? s.stateId;
   const industry = s.industry === null ? "all industries" : (INDUSTRIES.find((i) => i.id === s.industry)?.name ?? s.industry);
+  const subject = s.column === "value" ? measure : `${CAPTION_PHRASES[s.column]} in ${measure}`;
+  const greater = s.column === "value" ? measure : CAPTION_PHRASES[s.column];
   return (
-    `This is the distribution of the ${column} in ${measure} in ${stateName} in ${s.period} ` +
+    `This is the distribution of the ${subject} in ${stateName} in ${s.period} ` +
     `based on three-digit ZIP codes across ${industry}. ` +
-    `Darker greens correspond with greater ${column}. ` +
+    `Darker greens correspond with greater ${greater}. ` +
     `Click a column header to sort the table and colour the map by it. ` +
     `Hovering over an industry shows a line chart of the measure.`
   );

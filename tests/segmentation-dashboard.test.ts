@@ -3,6 +3,7 @@ import {
   COLUMN_LABELS,
   MEASURE_LABELS,
   caption,
+  compareNullsLast,
   industryRows,
   initialState,
   reduce,
@@ -60,24 +61,22 @@ describe("industryRows", () => {
     expect(rows).toHaveLength(INDUSTRIES.length);
     for (const c of cols) expect(rows[0].cells).toHaveProperty(c);
   });
-  it("desc is non-increasing on a non-null column and keeps null cells last", () => {
+  it("desc is non-increasing on a non-null column", () => {
     for (const measure of ["revenue", "linesPerOrder"] as const) {
       const rows = industryRows(base({ measure, column: "pctPrior", sortKey: "pctPrior", sortDir: "desc" }));
       const vals = rows.map((r) => r.cells.pctPrior);
-      const firstNull = vals.indexOf(null);
-      const nonNull = (firstNull === -1 ? vals : vals.slice(0, firstNull)) as number[];
-      for (let i = 1; i < nonNull.length; i++) expect(nonNull[i]).toBeLessThanOrEqual(nonNull[i - 1]);
-      if (firstNull !== -1) expect(vals.slice(firstNull).every((v) => v === null)).toBe(true);
+      expect(vals.every((v) => v !== null)).toBe(true);
+      for (let i = 1; i < vals.length; i++) expect(vals[i]!).toBeLessThanOrEqual(vals[i - 1]!);
     }
   });
-  it("asc is non-decreasing and still puts nulls last", () => {
+  it("asc is non-decreasing", () => {
     const rows = industryRows(base({ measure: "orders", sortKey: "value", sortDir: "asc" }));
     const vals = rows.map((r) => r.cells.value as number);
     for (let i = 1; i < vals.length; i++) expect(vals[i]).toBeGreaterThanOrEqual(vals[i - 1]);
   });
-  it("sorts nulls last in both directions when some cells are null", () => {
-    // Y1 has no prior year, so every change cell is null; value stays non-null.
+  it("keeps every row when the sort column is entirely null (nulls-last is pinned by compareNullsLast)", () => {
     const rows = industryRows(base({ period: "Q1 Y1", sortKey: "changePrior", sortDir: "asc" }));
+    expect(rows).toHaveLength(INDUSTRIES.length);
     expect(rows.every((r) => r.cells.changePrior === null && r.cells.value !== null)).toBe(true);
   });
   it("has null five-year cells before Y6 and non-null from Q1 Y6", () => {
@@ -139,6 +138,16 @@ describe("labels", () => {
   });
 });
 
+describe("compareNullsLast", () => {
+  const sorted = (dir: "asc" | "desc") => [3, null, 1, null, 2].sort((a, b) => compareNullsLast(a, b, dir));
+  it("puts nulls last when ascending", () => {
+    expect(sorted("asc")).toEqual([1, 2, 3, null, null]);
+  });
+  it("puts nulls last when descending", () => {
+    expect(sorted("desc")).toEqual([3, 2, 1, null, null]);
+  });
+});
+
 describe("caption", () => {
   it("names state, measure, period and all industries when none is selected", () => {
     const c = caption(base({ stateId: "oh", measure: "revenue", period: "Q2 Y3" }));
@@ -146,15 +155,22 @@ describe("caption", () => {
     expect(c).toContain("revenue");
     expect(c).toContain("Q2 Y3");
     expect(c).toContain("all industries");
-    expect(c).toContain("Darker greens correspond with greater");
+    expect(c).toContain("Darker greens correspond with greater revenue.");
   });
-  it("uses the measure label for the value column and the lowercase column label otherwise", () => {
-    expect(caption(base({ measure: "linesPerOrder", column: "value" }))).toContain(
-      "distribution of the lines per order in lines per order",
-    );
+  it("value column does not repeat the measure", () => {
+    const c = caption(base({ measure: "linesPerOrder", column: "value", stateId: "oh" }));
+    expect(c).toContain("This is the distribution of the lines per order in Ohio in Q1 Y6");
+    expect(c).toContain("greater lines per order.");
+  });
+  it("other columns use their phrase before the measure", () => {
     expect(caption(base({ measure: "orders", column: "changeFive" }))).toContain(
-      "distribution of the change from five years ago in orders",
+      "distribution of the change from five years ago in orders in",
     );
+  });
+  it("keeps CAGR capitalised", () => {
+    const c = caption(base({ measure: "revenue", column: "cagr" }));
+    expect(c).toContain("distribution of the 5-year CAGR in revenue in");
+    expect(c).toContain("greater 5-year CAGR.");
   });
   it("names the selected industry", () => {
     expect(caption(base({ industry: "health-care" }))).toContain("across Health Care.");

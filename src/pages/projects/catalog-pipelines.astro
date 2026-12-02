@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Prose from "../../components/Prose.astro";
+import { loadCopy } from "../../lib/copy";
+import { caseStudyJsonLd } from "../../lib/jsonld";
+
+const { data, sections } = await loadCopy("copy-catalog-pipelines");
+if (!data.disclaimer) throw new Error("content/copy-catalog-pipelines.md needs its disclaimer");
+
+const html = { placeholder: sections.get("placeholder") };
+sections.assertAllUsed();
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  jsonLd={caseStudyJsonLd({ site: Astro.site!, path: "/projects/catalog-pipelines/", title: data.title, description: data.description })}
+>
+  <article class="space-y-10">
+    <header class="max-w-3xl space-y-4">
+      <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>
+      <h1 class="text-3xl font-semibold tracking-tight">Catalog content pipelines</h1>
+      <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
+    </header>
+    <Prose html={html.placeholder} class="max-w-3xl" />
+  </article>
+</BaseLayout>

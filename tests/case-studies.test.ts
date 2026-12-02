@@ -133,3 +133,15 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     );
   });
 });
+
+describe("McMaster case-study shells", () => {
+  const llmsInputs = readFileSync("src/lib/llmsInputs.ts", "utf8");
+  it.each([
+    ["copy-segmentation-dashboard", "/projects/segmentation-dashboard/"],
+    ["copy-catalog-pipelines", "/projects/catalog-pipelines/"],
+  ])("both McMaster copy files carry a disclaimer and appear in llms inputs: %s", (id, path) => {
+    const text = readFileSync(`content/${id}.md`, "utf8");
+    expect(text).toMatch(/^disclaimer:.*synthetic/im);
+    expect(llmsInputs).toContain(`id: "${id}", path: "${path}"`);
+  });
+});

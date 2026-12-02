@@ -11,6 +11,8 @@ const OVERFLOW_PAGES = [
   "/projects/10k-kb/",
   "/projects/vc-diligence/",
   "/projects/portfolio-manager/",
+  "/projects/catalog-pipelines/",
+  "/projects/segmentation-dashboard/",
   "/demos/10k-kb/",
   TRACE,
 ];
@@ -31,6 +33,7 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
     await expect(menu).toHaveAttribute("open", "");
     for (const [name, href] of [
       ["Systems", "/#systems"],
+      ["Work", "/#work"],
       ["Query Traces", "/demos/10k-kb"],
       ["Background", "/#background"],
       ["Builds", "/#builds"],
@@ -72,6 +75,47 @@ for (const size of [
     );
   });
 }
+
+for (const size of [
+  { width: 1280, height: 900 },
+  { width: 640, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`Work scrolls to a clear heading on Home at ${size.width}px, and the top bar fits`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/projects/10k-kb/");
+    const bar = page.locator("header.site-topbar");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+    expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    if (size.width < 640) await bar.locator("summary").click();
+    await bar.getByRole("link", { name: "Work", exact: true }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    const heading = page.locator("#work h2").first();
+    await expect(heading).toBeInViewport();
+    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
+      await bar.evaluate((el) => el.getBoundingClientRect().bottom),
+    );
+  });
+}
+
+test("phone: tapping Work on Home with the menu open leaves the heading uncovered", async ({ page }) => {
+  await page.goto("/");
+  const bar = page.locator("header.site-topbar");
+  await bar.locator("summary").click();
+  await bar.getByRole("link", { name: "Work", exact: true }).click();
+  await expect(page).toHaveURL(/\/#work$/);
+  const heading = page.locator("#work h2").first();
+  await expect(heading).toBeVisible();
+  await expect
+    .poll(() =>
+      heading.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + 8, r.top + r.height / 2);
+        return !!hit && (hit === el || el.contains(hit));
+      }),
+    )
+    .toBe(true);
+});
 
 test("phone: tapping Builds on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");

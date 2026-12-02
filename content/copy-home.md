@@ -35,7 +35,7 @@ flagships:
     links:
       - label: Inspect the query traces
         href: /demos/10k-kb
-      - label: Case study
+      - label: How the knowledge base works
         href: /projects/10k-kb
   - name: VC deal-diligence platform
     metric: ~60h → ~25h per deal
@@ -55,7 +55,7 @@ flagships:
           highlight: true
       footer: ~60h → ~25h per deal, on 4 deals before and 4 after
     links:
-      - label: Case study
+      - label: How the diligence platform works
         href: /projects/vc-diligence
   - name: Portfolio manager
     metric: Daily use since spring 2025
@@ -74,20 +74,20 @@ flagships:
           highlight: true
       footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
     links:
-      - label: Case study
+      - label: How the portfolio manager works
         href: /projects/portfolio-manager
 moreWork:
-  heading: More work
+  heading: Enterprise work
   cards:
     - name: Catalog content pipelines
       summary: "Two connected LLM pipelines for an industrial supplier's product catalog: one discovers which attributes define a new product presentation, the other drafts the presentation copy."
       links:
-        - label: Case study
+        - label: See the pipelines
           href: /projects/catalog-pipelines
     - name: Segmentation dashboard
       summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau: a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."
       links:
-        - label: Case study
+        - label: Try the dashboard
           href: /projects/segmentation-dashboard
 background:
   heading: Operating background
@@ -100,6 +100,9 @@ background:
       title: Senior Associate (part-time)
       dates: Mar 2025 – present
       summary: Led diligence and IC memos with partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, which cut average diligence time from **about 60 hours per deal to about 25**.
+      links:
+        - label: VC deal-diligence platform
+          href: /projects/vc-diligence
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: 2023 – 2026

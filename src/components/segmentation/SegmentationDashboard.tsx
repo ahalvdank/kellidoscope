@@ -8,6 +8,7 @@ import { STATES, getGeo } from "../../data/segmentation/states";
 import {
   MEASURE_LABELS,
   caption,
+  industryLabel,
   industryRows,
   initialState,
   reduce,
@@ -16,9 +17,11 @@ import {
 } from "../../lib/segmentation/dashboard";
 import { LATEST, PERIODS } from "../../lib/segmentation/generate";
 import type { MeasureId } from "../../lib/segmentation/metrics";
+import LoadingHint from "../LoadingHint";
 import IndustryTable, { columnLabel } from "./IndustryTable";
 import MapView from "./MapView";
 import Sparkline from "./Sparkline";
+import ZipValuesTable from "./ZipValuesTable";
 import { formatCell } from "./format";
 
 const MEASURES = Object.keys(MEASURE_LABELS) as MeasureId[];
@@ -62,6 +65,8 @@ export default function SegmentationDashboard(): JSX.Element {
   const measureLower = MEASURE_LABELS[state.measure].toLowerCase();
   const legendTitle =
     state.column === "value" ? MEASURE_LABELS[state.measure] : `${columnLabel(state.column, state)}, ${measureLower}`;
+  const formatMapValue = (v: number): string => formatCell(v, state.column, state.measure);
+  const mapValues = zipValues(state);
 
   return (
     <div className="space-y-4 p-4 text-sm text-slate-900">
@@ -69,6 +74,7 @@ export default function SegmentationDashboard(): JSX.Element {
         <span className="rounded-full border border-green-700 px-2 py-0.5 font-medium text-green-800">Synthetic data</span>
         <span>Periods are fictional: {LATEST} is the latest quarter.</span>
       </p>
+      <LoadingHint />
 
       <div className="flex flex-wrap items-end gap-3">
         <Field
@@ -127,8 +133,8 @@ export default function SegmentationDashboard(): JSX.Element {
           <MapView
             geo={getGeo(state.stateId)}
             stateName={stateName}
-            values={zipValues(state)}
-            format={(v) => formatCell(v, state.column, state.measure)}
+            values={mapValues}
+            format={formatMapValue}
             legendTitle={legendTitle}
           />
         </div>
@@ -157,6 +163,13 @@ export default function SegmentationDashboard(): JSX.Element {
           />
         </div>
       </div>
+
+      <ZipValuesTable
+        values={mapValues}
+        format={formatMapValue}
+        valueLabel={legendTitle}
+        caption={`${legendTitle} by three-digit ZIP code in ${stateName}, ${state.period}, ${industryLabel(state)}`}
+      />
     </div>
   );
 }

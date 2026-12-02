@@ -6,6 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGE = "/projects/catalog-pipelines/";
 const PHONE = { width: 390, height: 844 };
 const NOSCRIPT = "The interactive QA view needs JavaScript. It shows synthetic data only.";
+const LOADING_HINT = "The interactive controls are loading. If they do not respond, the table shows the default view.";
 const DIAGRAMS = [
   "Copy generation pipeline",
   "Attribute discovery pipeline, high-level flow",
@@ -38,6 +39,7 @@ test("hydrates under the production CSP with no console errors; visible text car
   await expect(island).toHaveCount(1);
   await expect(island).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
   await expect(page.getByRole("group", { name: "Interactive QA view on synthetic data" })).toContainText("Synthetic data");
+  await expect(page.getByText(LOADING_HINT)).toHaveCount(0);
 
   const text = await page.locator("body").innerText();
   for (const banned of [/2\.5 minutes/, /pass rate/i, /embedding/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
@@ -66,6 +68,7 @@ test.describe("without JavaScript", () => {
     const notice = page.getByRole("group", { name: "Interactive QA view on synthetic data" }).locator("noscript p");
     await expect(notice).toHaveText(NOSCRIPT);
     await expect(notice).toBeVisible();
+    await expect(page.getByText(LOADING_HINT)).toBeVisible();
     for (const name of SECTIONS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page.getByText("led the team that built the wider")).toBeVisible();
     await expectDiagramsVisible(page);

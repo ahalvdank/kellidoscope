@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import { LOADING_HINT } from "../src/components/LoadingHint";
 import QaExplorer from "../src/components/catalog/QaExplorer";
 import { QA_FAMILIES } from "../src/data/catalog/qaDataset";
 import { familyRollup, isKept, summary } from "../src/lib/catalog/qaStats";
@@ -126,6 +128,25 @@ describe("QaExplorer", () => {
     expect(document.getElementById(bodyId!)).not.toBeNull();
     fireEvent.click(header);
     expect(header.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("aria-controls always points at an existing element, hidden while the card is collapsed", () => {
+    render(<QaExplorer />);
+    for (const header of cardHeaders()) {
+      const body = document.getElementById(header.getAttribute("aria-controls")!);
+      expect(body).not.toBeNull();
+      expect(body!.hidden).toBe(true);
+      expect(body!.querySelector("[data-attribute]")).toBeNull();
+    }
+    const first = cardHeaders()[0];
+    fireEvent.click(first);
+    expect(document.getElementById(first.getAttribute("aria-controls")!)!.hidden).toBe(false);
+  });
+
+  it("server markup carries the loading hint, and it is gone once the island has mounted", () => {
+    expect(renderToString(<QaExplorer />)).toContain(LOADING_HINT);
+    render(<QaExplorer />);
+    expect(screen.queryByText(LOADING_HINT)).toBeNull();
   });
 
   it("summary tiles equal summary() for all families, and follow the family filter", () => {

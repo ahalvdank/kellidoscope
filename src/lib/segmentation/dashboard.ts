@@ -193,6 +193,15 @@ const CAPTION_PHRASES: Record<ColumnId, string> = {
 };
 
 /**
+ * The selected industry's name, or "all industries" when none is selected.
+ * @param s Dashboard state.
+ * @returns Display text.
+ */
+export function industryLabel(s: DashboardState): string {
+  return s.industry === null ? "all industries" : (INDUSTRIES.find((i) => i.id === s.industry)?.name ?? s.industry);
+}
+
+/**
  * The sentence under the map, following the redesign template.
  * @param s Dashboard state.
  * @returns Caption text.
@@ -200,7 +209,7 @@ const CAPTION_PHRASES: Record<ColumnId, string> = {
 export function caption(s: DashboardState): string {
   const measure = MEASURE_LABELS[s.measure].toLowerCase();
   const stateName = STATES.find((st) => st.id === s.stateId)?.name ?? s.stateId;
-  const industry = s.industry === null ? "all industries" : (INDUSTRIES.find((i) => i.id === s.industry)?.name ?? s.industry);
+  const industry = industryLabel(s);
   const subject = s.column === "value" ? measure : `${CAPTION_PHRASES[s.column]} in ${measure}`;
   const greater = s.column === "value" ? measure : CAPTION_PHRASES[s.column];
   return (

@@ -3,13 +3,13 @@
 // see each candidate attribute's role, confidence and run-to-run stability. All data is synthetic.
 import { useId, useState } from "react";
 import { FLOORS, QA_FAMILIES, type QaAttribute, type QaPresentation, type Role } from "../../data/catalog/qaDataset";
-import { familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
+import { STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
+import LoadingHint from "../LoadingHint";
 
 type Show = "all" | "kept" | "excluded";
 
 const ALL_FAMILIES = "all";
 const RUNS = 5;
-const STABLE_RUNS = 4;
 
 const SHOW_OPTIONS: { value: Show; label: string }[] = [
   { value: "all", label: "All attributes" },
@@ -155,9 +155,10 @@ function PresentationCard(props: {
         </span>
         <span className="sr-only">{`Attributes kept in each of the ${RUNS} runs: ${p.runCounts.join(", ")}`}</span>
       </div>
-      {expanded && (
-        <div id={bodyId} role="region" aria-labelledby={nameId} className="border-t border-slate-200 px-3 py-1">
-          {visible.length === 0 ? (
+      {/* Always rendered so aria-controls never points at a missing id; filled only when expanded. */}
+      <div id={bodyId} role="region" aria-labelledby={nameId} hidden={!expanded} className="border-t border-slate-200 px-3 py-1">
+        {expanded &&
+          (visible.length === 0 ? (
             <p className="py-2 text-xs text-slate-700">No attributes match this filter.</p>
           ) : (
             <ul>
@@ -165,9 +166,8 @@ function PresentationCard(props: {
                 <AttributeRow key={a.name} attribute={a} />
               ))}
             </ul>
-          )}
-        </div>
-      )}
+          ))}
+      </div>
     </li>
   );
 }
@@ -216,6 +216,7 @@ export default function QaExplorer(): JSX.Element {
         <span className="rounded-full border border-green-700 px-2 py-0.5 font-medium text-green-800">Synthetic data</span>
         <span>Invented families, presentations and attributes.</span>
       </p>
+      <LoadingHint />
 
       <div className="flex flex-wrap items-end gap-3">
         <Field

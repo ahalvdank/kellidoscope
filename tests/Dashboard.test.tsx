@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import { LOADING_HINT } from "../src/components/LoadingHint";
 import SegmentationDashboard from "../src/components/segmentation/SegmentationDashboard";
+import { formatCell } from "../src/components/segmentation/format";
 import { INDUSTRIES } from "../src/data/segmentation/industries";
 import { STATES, getGeo } from "../src/data/segmentation/states";
 import { caption, initialState, industryRows, reduce, zipValues, type DashboardState } from "../src/lib/segmentation/dashboard";
@@ -14,9 +17,25 @@ function mapPaths(): SVGPathElement[] {
   return [...screen.getByRole("img", { name: /map of/i }).querySelectorAll<SVGPathElement>("path[data-zip3]")];
 }
 
+/** The industry table (the ZIP3 values table inside the <details> is separate). */
+function industryTable(): HTMLTableElement {
+  return screen.getByTestId("table-scroll").querySelector("table")!;
+}
+
 function bodyRows(): HTMLTableRowElement[] {
-  const table = screen.getByRole("table");
-  return [...table.querySelectorAll<HTMLTableRowElement>("tbody tr")];
+  return [...industryTable().querySelectorAll<HTMLTableRowElement>("tbody tr")];
+}
+
+function zipTable(): HTMLTableElement {
+  return document.querySelector<HTMLTableElement>("details table")!;
+}
+
+/** [ZIP3, shown value] for each row of the ZIP3 values table. */
+function zipTableRows(): [string, string][] {
+  return [...zipTable().querySelectorAll("tbody tr")].map((r) => [
+    r.querySelector("th")!.textContent ?? "",
+    r.querySelector("td")!.textContent ?? "",
+  ]);
 }
 
 function firstCellNames(): string[] {
@@ -203,6 +222,54 @@ describe("SegmentationDashboard", () => {
     for (const th of screen.getAllByRole("columnheader")) {
       expect(th.getAttribute("scope")).toBe("col");
       if (th.querySelector("button")) expect(["ascending", "descending", "none"]).toContain(th.getAttribute("aria-sort"));
+    }
+  });
+
+  it("server markup carries the loading hint, and it is gone once the island has mounted (Review Focus 5)", () => {
+    expect(renderToString(<SegmentationDashboard />)).toContain(LOADING_HINT);
+    render(<SegmentationDashboard />);
+    expect(screen.queryByText(LOADING_HINT)).toBeNull();
+  });
+
+  it("a collapsed 'Map values by ZIP3' table lists every region, sorted by ZIP3, formatted like the legend (Review Focus 4)", () => {
+    render(<SegmentationDashboard />);
+    const details = document.querySelector("details")!;
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")!.textContent).toBe("Map values by ZIP3");
+    expect(zipTable().querySelector("caption")!.textContent).toMatch(/Revenue by three-digit ZIP code in Ohio, Q4 Y6/);
+    const s = initialState();
+    const expected = zipValues(s)
+      .map((z): [string, string] => [z.zip3, formatCell(z.value, s.column, s.measure)])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    expect(zipTableRows()).toEqual(expected);
+    expect(zipTableRows()).toHaveLength(getGeo(s.stateId).regions.length);
+  });
+
+  it("the ZIP3 table shows 'no data' for a null region and follows the selections", () => {
+    // Same search as the map test: lines per order is 0/0 where an industry has no orders in a ZIP3.
+    let found: { state: DashboardState; zip3: string } | null = null;
+    outer: for (const st of STATES) {
+      for (const ind of INDUSTRIES) {
+        const s: DashboardState = { ...initialState(), stateId: st.id, measure: "linesPerOrder", industry: ind.id };
+        const hit = zipValues(s).find((z) => z.value === null);
+        if (hit) {
+          found = { state: s, zip3: hit.zip3 };
+          break outer;
+        }
+      }
+    }
+    expect(found).not.toBeNull();
+    const { state, zip3 } = found!;
+    render(<SegmentationDashboard />);
+    select("State", state.stateId);
+    select("Measure", "linesPerOrder");
+    select("Industry", state.industry!);
+    const rows = zipTableRows();
+    expect(rows).toHaveLength(getGeo(state.stateId).regions.length);
+    expect(rows.find(([z]) => z === zip3)).toEqual([zip3, "no data"]);
+    for (const [z, shown] of rows) {
+      const v = zipValues(state).find((x) => x.zip3 === z)!.value;
+      expect(shown).toBe(v === null ? "no data" : formatCell(v, state.column, state.measure));
     }
   });
 

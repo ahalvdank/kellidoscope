@@ -7,7 +7,7 @@ export interface QaFamily {
 }
 
 /** An attribute counts as stable when at least this many of the 5 runs agreed on it. */
-const STABLE_RUNS = 4;
+export const STABLE_RUNS = 4;
 
 /**
  * Whether the per-role confidence floor keeps an attribute. The floor is inclusive.

@@ -76,6 +76,19 @@ flagships:
     links:
       - label: Case study
         href: /projects/portfolio-manager
+moreWork:
+  heading: More work
+  cards:
+    - name: Catalog content pipelines
+      summary: "Two connected LLM pipelines for an industrial supplier's product catalog: one discovers which attributes define a new product presentation, the other drafts the presentation copy."
+      links:
+        - label: Case study
+          href: /projects/catalog-pipelines
+    - name: Segmentation dashboard
+      summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau: a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."
+      links:
+        - label: Case study
+          href: /projects/segmentation-dashboard
 background:
   heading: Operating background
   roles:
@@ -91,6 +104,11 @@ background:
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: 2023 – 2026
       summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60%** across 10 pilots. Managed the 6-person analytics team as its throughput rose **about 33%**, and cut copy effort per product page **about 75%** with an LLM copy workflow.
+      links:
+        - label: Catalog content pipelines
+          href: /projects/catalog-pipelines
+        - label: Segmentation dashboard
+          href: /projects/segmentation-dashboard
     - org: ExxonMobil
       title: Commercial Scheduler (Ethane & Ethylene) · Strategic Business Analyst · Process Engineer
       dates: 2018 – 2023

@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Prose from "../../components/Prose.astro";
+import ProductFrame from "../../components/ProductFrame.astro";
+import FlowDiagram from "../../components/catalog/FlowDiagram.astro";
+import QaExplorer from "../../components/catalog/QaExplorer";
+import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH } from "../../data/catalog/flows";
+import { loadCopy } from "../../lib/copy";
+import { caseStudyJsonLd } from "../../lib/jsonld";
+
+const { data, sections } = await loadCopy("copy-catalog-pipelines");
+if (!data.disclaimer) throw new Error("content/copy-catalog-pipelines.md needs its disclaimer");
+
+const html = {
+  intro: sections.get("intro"),
+  overview: sections.get("two-connected-pipelines"),
+  copyFlow: sections.get("copy-generation"),
+  discovery: sections.get("attribute-discovery"),
+  qa: sections.get("qa-view"),
+  refactor: sections.get("prompt-refactor"),
+  role: sections.get("my-role"),
+  limits: sections.get("known-limits"),
+};
+sections.assertAllUsed();
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  jsonLd={caseStudyJsonLd({ site: Astro.site!, path: "/projects/catalog-pipelines/", title: data.title, description: data.description })}
+>
+  <article class="space-y-10">
+    <header class="max-w-3xl space-y-4">
+      <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>
+      <h1 class="text-3xl font-semibold tracking-tight">Catalog content pipelines</h1>
+      <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
+      <Prose html={html.intro} />
+    </header>
+    <section class="space-y-10">
+      <Prose html={html.overview} class="max-w-3xl" />
+      <Prose html={html.copyFlow} class="max-w-3xl" />
+      <FlowDiagram rows={COPY_FLOW} label="Copy generation pipeline" />
+      <Prose html={html.discovery} class="max-w-3xl" />
+      <h3 class="text-lg font-semibold tracking-tight">High-level flow</h3>
+      <FlowDiagram rows={DISCOVERY_HIGH} label="Attribute discovery pipeline, high-level flow" />
+      <h3 class="text-lg font-semibold tracking-tight">Detailed flow</h3>
+      <FlowDiagram rows={DISCOVERY_DETAILED} label="Attribute discovery pipeline, detailed flow" />
+      <Prose html={html.qa} class="max-w-3xl" />
+    </section>
+    <ProductFrame label="Interactive QA view on synthetic data">
+      <noscript>
+        <p class="p-4 text-sm text-slate-700">The interactive QA view needs JavaScript. It shows synthetic data only.</p>
+      </noscript>
+      <QaExplorer client:load />
+    </ProductFrame>
+    <section class="max-w-3xl space-y-10">
+      <Prose html={html.refactor} />
+      <Prose html={html.role} />
+      <Prose html={html.limits} />
+    </section>
+  </article>
+</BaseLayout>

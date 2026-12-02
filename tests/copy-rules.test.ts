@@ -29,6 +29,8 @@ const PAGE_COPY = [
   "content/copy-10k-kb.md",
   "content/copy-vc-diligence.md",
   "content/copy-portfolio-manager.md",
+  "content/copy-segmentation-dashboard.md",
+  "content/copy-catalog-pipelines.md",
   "content/architecture-matrix.md",
 ];
 
@@ -37,6 +39,8 @@ const PAGES = [
   "src/pages/projects/10k-kb.astro",
   "src/pages/projects/vc-diligence.astro",
   "src/pages/projects/portfolio-manager.astro",
+  "src/pages/projects/segmentation-dashboard.astro",
+  "src/pages/projects/catalog-pipelines.astro",
   "src/pages/404.astro",
 ];
 
@@ -119,10 +123,14 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "content/copy-home.md",
     "content/copy-10k-kb.md",
     "content/copy-portfolio-manager.md",
+    "content/copy-segmentation-dashboard.md",
+    "content/copy-catalog-pipelines.md",
     "content/architecture-matrix.md",
     "src/pages/index.astro",
     "src/pages/projects/10k-kb.astro",
     "src/pages/projects/portfolio-manager.astro",
+    "src/pages/projects/segmentation-dashboard.astro",
+    "src/pages/projects/catalog-pipelines.astro",
     "src/components/EvalsLedger.astro",
     "src/components/HeroTracePreview.astro",
     "src/components/SystemCard.astro",

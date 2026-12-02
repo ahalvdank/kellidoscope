@@ -1,0 +1,162 @@
+---
+// A process flow drawn as a "snake" of rows. Each row is an ordered list whose nodes stay in step
+// order in the markup, so screen readers, narrow screens and print read steps 1 to N. At 820 px and
+// up a row lays out left to right or, for `direction: "rtl"`, right to left (flex-row-reverse, a
+// layout-only change); below that every row stacks into one column. Arrows, and the turn connector
+// that sits under a row's last node, are decorative SVG hidden from assistive technology. A faded row
+// fades only its nodes (opacity 0.8, text slate-700 or darker keeps AA); its label stays full contrast.
+import type { FlowNode, FlowRow } from "../../data/catalog/flows";
+
+interface Props {
+  rows: FlowRow[];
+  label: string;
+}
+
+const { rows, label } = Astro.props;
+
+/** The wide layout is three equal columns; a longer row could not be placed in it. */
+const MAX_NODES = 3;
+for (const row of rows) {
+  if (row.nodes.length > MAX_NODES) {
+    throw new Error(`FlowDiagram: row "${row.label}" has ${row.nodes.length} nodes; at most 3 nodes fit a row`);
+  }
+}
+
+/** One column of the three-column wide layout, after the two 2rem gaps. */
+const COLUMN = "min-[820px]:w-[calc((100%-4rem)/3)] min-[820px]:shrink-0";
+
+/** Accent per node kind, as documented on FlowNode in flows.ts. Full class strings so Tailwind keeps them. */
+const KIND: Record<FlowNode["kind"], { border: string; badge: string }> = {
+  input: { border: "border-t-blue-600", badge: "text-blue-800" },
+  sql: { border: "border-t-teal-600", badge: "text-teal-800" },
+  llm: { border: "border-t-purple-600", badge: "text-purple-800" },
+  search: { border: "border-t-amber-500", badge: "text-amber-800" },
+  validate: { border: "border-t-rose-500", badge: "text-rose-800" },
+  write: { border: "border-t-amber-500", badge: "text-amber-800" },
+  check: { border: "border-t-green-600", badge: "text-green-800" },
+  output: { border: "border-t-slate-500", badge: "text-slate-700" },
+};
+
+const TAG: Record<NonNullable<FlowNode["tag"]>, string> = {
+  LLM: "border-purple-300 bg-purple-50 text-purple-800",
+  SQL: "border-teal-300 bg-teal-50 text-teal-800",
+  SEARCH: "border-amber-300 bg-amber-50 text-amber-800",
+};
+
+/** The next-step arrow: down when stacked; toward the row's end side when laid out in a row. */
+const STEP_ARROW: Record<FlowRow["direction"], { box: string; svg: string }> = {
+  ltr: { box: "min-[820px]:-right-8", svg: "rotate-90 min-[820px]:rotate-0" },
+  rtl: { box: "min-[820px]:-left-8", svg: "rotate-90 min-[820px]:rotate-180" },
+};
+const ROW_LAYOUT: Record<FlowRow["direction"], string> = {
+  ltr: "min-[820px]:flex-row",
+  rtl: "min-[820px]:flex-row-reverse",
+};
+---
+
+<figure aria-label={label} class="my-8">
+  {
+    rows.map((row, rowIndex) => (
+      <>
+        <div data-row data-faded={row.faded ? "" : undefined}>
+          <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wide text-editorial-muted">
+            {row.label}
+            {row.faded && <span class="font-normal normal-case tracking-normal"> (upstream preparation)</span>}
+          </p>
+          <ol
+            data-direction={row.direction}
+            aria-label={row.label}
+            class:list={["flex flex-col min-[820px]:gap-8", ROW_LAYOUT[row.direction], row.faded && "opacity-80"]}
+          >
+            {row.nodes.map((node, nodeIndex) => (
+              <li data-node class:list={["relative flex flex-col", COLUMN]}>
+                <div
+                  class:list={[
+                    "flex h-full flex-col rounded-md border border-t-4 border-slate-300 bg-white p-3",
+                    KIND[node.kind].border,
+                  ]}
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class:list={["font-mono text-[11px] font-semibold uppercase", KIND[node.kind].badge]}>
+                      {node.badge}
+                    </span>
+                    {node.tag && (
+                      <span
+                        data-tag
+                        class:list={["rounded-full border px-1.5 py-px font-mono text-[10px] font-semibold", TAG[node.tag]]}
+                      >
+                        {node.tag}
+                      </span>
+                    )}
+                  </div>
+                  <p data-node-title class="mt-1 text-sm font-semibold leading-snug text-editorial-ink">
+                    {node.title}
+                  </p>
+                  <ul class="mt-2 list-disc space-y-1 pl-4 text-xs leading-snug text-slate-700">
+                    {node.bullets.map((bullet) => (
+                      <li>{bullet}</li>
+                    ))}
+                  </ul>
+                  {node.gate && (
+                    <p data-gate class="mt-2 rounded border border-dashed border-green-700 px-2 py-1 text-xs text-slate-800">
+                      <span class="block">
+                        <span class="font-semibold text-green-800">Pass:</span> {node.gate.pass}
+                      </span>
+                      <span class="block">
+                        <span class="font-semibold text-rose-800">Fail:</span> {node.gate.fail}
+                      </span>
+                    </p>
+                  )}
+                </div>
+                {nodeIndex < row.nodes.length - 1 && (
+                  <span
+                    data-arrow
+                    aria-hidden="true"
+                    class:list={[
+                      "flex justify-center py-1 text-slate-500 min-[820px]:absolute min-[820px]:inset-y-0 min-[820px]:w-8 min-[820px]:items-center min-[820px]:py-0",
+                      STEP_ARROW[row.direction].box,
+                    ]}
+                  >
+                    <svg viewBox="0 0 16 16" class:list={["h-4 w-4", STEP_ARROW[row.direction].svg]} fill="none">
+                      <path d="M2 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      <path
+                        d="M9 4l4 4-4 4"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+        {rowIndex < rows.length - 1 && (
+          <div
+            data-turn
+            aria-hidden="true"
+            class:list={["flex justify-center py-2 text-slate-500 min-[820px]:justify-start min-[820px]:gap-8", ROW_LAYOUT[row.direction]]}
+          >
+            {row.nodes.slice(1).map(() => (
+              <span class:list={["hidden min-[820px]:block", COLUMN]} />
+            ))}
+            <span class:list={["flex justify-center", COLUMN]}>
+              <svg viewBox="0 0 16 24" class="h-6 w-4" fill="none">
+                <path d="M8 2v18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                <path
+                  d="M4 16l4 4 4-4"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+          </div>
+        )}
+      </>
+    ))
+  }
+</figure>

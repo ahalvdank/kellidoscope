@@ -21,7 +21,7 @@ test("the sitemap index leads to a sitemap listing the home page, case studies a
 
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  for (const path of ["/", "/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/", "/demos/10k-kb/"]) {
+  for (const path of ["/", "/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/", "/projects/segmentation-dashboard/", "/projects/catalog-pipelines/", "/demos/10k-kb/"]) {
     expect(urls).toContain(`${ORIGIN}${path}`);
   }
   expect(urls.filter((url) => url.includes("/demos/10k-kb/q/"))).toHaveLength(8);
@@ -48,6 +48,24 @@ test("llms.txt links to pages that exist", async ({ request }) => {
   for (const path of links) expect((await request.get(path)).status(), path).toBe(200);
 });
 
+const MCMASTER_PAGES = ["/projects/segmentation-dashboard/", "/projects/catalog-pipelines/"];
+
+test("llms.txt and llms-full.txt both list the segmentation and catalog case studies", async ({ request }) => {
+  for (const file of ["/llms.txt", "/llms-full.txt"]) {
+    const text = await (await request.get(file)).text();
+    for (const path of MCMASTER_PAGES) expect(text, `${file} ${path}`).toContain(`${ORIGIN}${path}`);
+  }
+});
+
+test("each new case study's JSON-LD headline is visible text on its page", async ({ page }) => {
+  for (const path of MCMASTER_PAGES) {
+    await page.goto(path);
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+    expect(ld.headline, path).toBeTruthy();
+    expect((await page.locator("body").innerText()).toLowerCase(), path).toContain(String(ld.headline).toLowerCase());
+  }
+});
+
 test("the home page's JSON-LD describes one Person that every case study's author points at", async ({ request }) => {
   const ld = async (path: string) => {
     const html = await (await request.get(path)).text();
@@ -60,7 +78,7 @@ test("the home page's JSON-LD describes one Person that every case study's autho
   expect(person["@id"]).toBe(`${ORIGIN}/#person`);
   expect(home["@graph"].find((n: { "@type": string }) => n["@type"] === "ProfilePage").mainEntity).toEqual({ "@id": person["@id"] });
 
-  for (const path of ["/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/"]) {
+  for (const path of ["/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/", ...MCMASTER_PAGES]) {
     const study = await ld(path);
     expect(study["@type"], path).toBe("TechArticle");
     expect(study.author, path).toEqual({ "@id": person["@id"] });

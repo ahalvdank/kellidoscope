@@ -14,9 +14,9 @@ import { resolveHref } from "../lib/links";
 import { assertPublicAssets, resolveClip, resolvePreview } from "../lib/assets";
 
 const { data, sections } = await loadCopy("copy-home");
-const { hero, flagships, background, howIBuild, builds, contact } = data;
-if (!hero || !flagships || !background || !howIBuild || !builds || !contact) {
-  throw new Error("content/copy-home.md needs hero, flagships, background, howIBuild, builds and contact");
+const { hero, flagships, moreWork, background, howIBuild, builds, contact } = data;
+if (!hero || !flagships || !moreWork || !background || !howIBuild || !builds || !contact) {
+  throw new Error("content/copy-home.md needs hero, flagships, moreWork, background, howIBuild, builds and contact");
 }
 sections.assertAllUsed();
 
@@ -113,6 +113,13 @@ const SECONDARY_BUTTON =
     </div>
   </section>
 
+  <section id="more-work" class={`mt-12 ${ANCHOR}`} aria-labelledby="more-work-heading">
+    <h2 id="more-work-heading" class="text-xl font-semibold tracking-tight">{moreWork.heading}</h2>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {moreWork.cards.map((card) => <ProjectCard {...card} size="secondary" />)}
+    </div>
+  </section>
+
   <section id="background" class={`mt-16 grid gap-6 lg:grid-cols-12 ${ANCHOR}`} aria-labelledby="background-heading">
     <div class="lg:col-span-8">
       <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
@@ -126,6 +133,18 @@ const SECONDARY_BUTTON =
               </p>
               <p class="text-sm italic text-editorial-muted">{role.title}</p>
               <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
+              {
+                role.links && (
+                  <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    <span class="text-editorial-muted">See the work:</span>
+                    {role.links.map((link) => (
+                      <a href={resolveHref(link.href)} class="font-medium text-editorial-accent hover:underline">
+                        {link.label} →
+                      </a>
+                    ))}
+                  </p>
+                )
+              }
             </li>
           ))
         }

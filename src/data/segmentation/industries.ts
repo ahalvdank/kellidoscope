@@ -1,0 +1,23 @@
+/** Sector names from the public NAICS 2-digit sector list; synthetic data only. */
+export const INDUSTRIES: { id: string; name: string }[] = [
+  { id: "agriculture", name: "Agriculture" },
+  { id: "mining", name: "Mining" },
+  { id: "utilities", name: "Utilities" },
+  { id: "construction", name: "Construction" },
+  { id: "manufacturing", name: "Manufacturing" },
+  { id: "wholesale-trade", name: "Wholesale Trade" },
+  { id: "retail-trade", name: "Retail Trade" },
+  { id: "transportation-warehousing", name: "Transportation and Warehousing" },
+  { id: "information", name: "Information" },
+  { id: "finance-insurance", name: "Finance and Insurance" },
+  { id: "real-estate", name: "Real Estate" },
+  { id: "professional-services", name: "Professional Services" },
+  { id: "management-of-companies", name: "Management of Companies" },
+  { id: "administrative-support", name: "Administrative and Support" },
+  { id: "educational-services", name: "Educational Services" },
+  { id: "health-care", name: "Health Care" },
+  { id: "arts-entertainment", name: "Arts and Entertainment" },
+  { id: "accommodation-food", name: "Accommodation and Food Services" },
+  { id: "other-services", name: "Other Services" },
+  { id: "public-administration", name: "Public Administration" },
+];

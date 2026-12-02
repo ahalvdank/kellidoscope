@@ -7,6 +7,8 @@ const CASE_STUDIES = [
   { id: "copy-10k-kb", path: "/projects/10k-kb/" },
   { id: "copy-vc-diligence", path: "/projects/vc-diligence/" },
   { id: "copy-portfolio-manager", path: "/projects/portfolio-manager/" },
+  { id: "copy-segmentation-dashboard", path: "/projects/segmentation-dashboard/" },
+  { id: "copy-catalog-pipelines", path: "/projects/catalog-pipelines/" },
 ] as const;
 
 /**

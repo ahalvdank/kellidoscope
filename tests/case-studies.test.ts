@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
+import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
 import { PJ4_FULL } from "../scripts/copy-rules.mjs";
 
 const copy = readFileSync("content/copy-10k-kb.md", "utf8");
@@ -131,5 +132,229 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     expect(page).toMatch(
       /<\/p>\s*<VcModelClip src=\{siteConfig\.vcModelClip\} poster=\{siteConfig\.vcModelClipPoster\} \/>\s*<VcFlowPreview \/>\s*<VcArchDiagram \/>/,
     );
+  });
+});
+
+describe("McMaster case-study shells", () => {
+  const llmsInputs = readFileSync("src/lib/llmsInputs.ts", "utf8");
+  it.each([
+    ["copy-segmentation-dashboard", "/projects/segmentation-dashboard/"],
+    ["copy-catalog-pipelines", "/projects/catalog-pipelines/"],
+  ])("both McMaster copy files carry a disclaimer and appear in llms inputs: %s", (id, path) => {
+    const text = readFileSync(`content/${id}.md`, "utf8");
+    expect(text).toMatch(/^disclaimer:.*synthetic/im);
+    expect(llmsInputs).toContain(`id: "${id}", path: "${path}"`);
+  });
+});
+
+describe("Segmentation dashboard case study copy", () => {
+  const seg = readFileSync("content/copy-segmentation-dashboard.md", "utf8");
+  const segBody = seg.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const headings = {
+    questions: "The questions it answers",
+    howToRead: "How to read",
+    design: "Design decisions",
+    role: "My role",
+    limits: "What this page leaves out",
+  };
+  const at = (h: string) => segBody.indexOf(`\n## ${h}\n`);
+  /** Body text of one `## ` section, without its heading. */
+  const section = (h: string) => {
+    const start = at(h);
+    expect(start, h).toBeGreaterThan(-1);
+    const after = segBody.slice(start + `\n## ${h}\n`.length);
+    const next = after.indexOf("\n## ");
+    return next === -1 ? after : after.slice(0, next);
+  };
+
+  it("has an intro, then questions, how to read, design decisions, my role and what this page leaves out, in order", () => {
+    const intro = segBody.slice(0, segBody.indexOf("\n## ")).trim();
+    expect(intro.length).toBeGreaterThan(0);
+    const order = Object.values(headings).map(at);
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(segBody.match(/^## /gm)).toHaveLength(5);
+  });
+
+  it("the questions section names the four measures and the five-year CAGR", () => {
+    const q = section(headings.questions).toLowerCase();
+    for (const measure of ["revenue", "orders", "lines per order", "profit", "five-year compound annual growth rate (cagr)"]) {
+      expect(q).toContain(measure);
+    }
+  });
+
+  it("my role says he built the dashboard himself and that it was one view of a larger segmentation project", () => {
+    const role = section(headings.role);
+    expect(role).toContain("I built");
+    expect(role).toContain("myself");
+    expect(role).toContain("one view of a larger segmentation project");
+  });
+
+  it("design decisions put the caption, hover chart and quarter select after the later-redesign lead-in", () => {
+    const design = section(headings.design);
+    const leadIn = design.indexOf("These three came out of a later redesign I worked up for the dashboard");
+    expect(leadIn).toBeGreaterThan(-1);
+    for (const item of ["**Hue on the map.**", "**Sort on the column header.**"]) {
+      expect(design.indexOf(item), item).toBeGreaterThan(-1);
+      expect(design.indexOf(item), item).toBeLessThan(leadIn);
+    }
+    for (const item of ["**A caption sentence.**", "**A line chart on hover.**", "**A quarter select.**"]) {
+      expect(design.indexOf(item), item).toBeGreaterThan(leadIn);
+    }
+  });
+
+  it("what this page leaves out names the other views not shown and the rebuild on synthetic data", () => {
+    const limits = section(headings.limits);
+    expect(limits).toContain("other views");
+    expect(limits).toContain("not shown");
+    expect(limits).toContain("rebuilt on synthetic data");
+    // Matches LATEST in lib/segmentation/generate.ts and the dashboard chrome.
+    expect(limits).toContain("Q4 Y6 is the latest quarter");
+  });
+
+  it("the copy names neither the employer nor the map vendor and never says wrote or coded", () => {
+    for (const banned of [/McMaster/i, /\bwrote\b/i, /\bcoded\b/i, /my team/i]) {
+      expect(seg).not.toMatch(banned);
+    }
+    // The map vendor's name is a local denylist term, so it is checked from there, not named here.
+    const sections = loadDenylistSections();
+    if (sections === null) {
+      console.log("leak denylist absent: segmentation copy check skipped");
+      return;
+    }
+    // Assert on the count only: a failure must never print a denylist term.
+    expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
+  });
+
+  it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {
+    const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/three-digit ZIP code/);
+    expect(description).toMatch(/synthetic data/);
+    expect(description).not.toMatch(/county/i);
+  });
+
+  it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
+    const page = readFileSync("src/pages/projects/segmentation-dashboard.astro", "utf8");
+    expect(page).toMatch(
+      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+    );
+    expect(page).not.toContain("placeholder");
+  });
+});
+
+describe("Catalog pipelines case study copy", () => {
+  const cat = readFileSync("content/copy-catalog-pipelines.md", "utf8");
+  const catBody = cat.replace(/^---\n[\s\S]*?\n---\n/, "");
+  const headings = {
+    overview: "Two connected pipelines",
+    copyFlow: "Copy generation",
+    discovery: "Attribute discovery",
+    qa: "QA view",
+    refactor: "Prompt refactor",
+    role: "My role",
+    limits: "Known limits",
+  };
+  const at = (h: string) => catBody.indexOf(`\n## ${h}\n`);
+  /** Body text of one `## ` section, without its heading. */
+  const section = (h: string) => {
+    const start = at(h);
+    expect(start, h).toBeGreaterThan(-1);
+    const after = catBody.slice(start + `\n## ${h}\n`.length);
+    const next = after.indexOf("\n## ");
+    return next === -1 ? after : after.slice(0, next);
+  };
+
+  it("has an intro, then the seven sections in order and no others", () => {
+    const intro = catBody.slice(0, catBody.indexOf("\n## ")).trim();
+    expect(intro.length).toBeGreaterThan(0);
+    const order = Object.values(headings).map(at);
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(catBody.match(/^## /gm)).toHaveLength(7);
+  });
+
+  it("my role says he owned and designed the two pipelines and led the team that built the wider system they belong to", () => {
+    const role = section(headings.role);
+    expect(role).toContain("owned and designed the two pipelines");
+    expect(role).toContain("end to end");
+    expect(role).toContain("led the team that built the wider");
+    expect(role).toContain("part of that larger system");
+  });
+
+  it("known limits says the page is sanitized, the QA data synthetic and the rest of the system not shown", () => {
+    const limits = section(headings.limits).toLowerCase();
+    for (const phrase of ["sanitized", "synthetic", "not shown", "project files"]) expect(limits).toContain(phrase);
+  });
+
+  it("never carries a dropped claim, the employer name or a banned word", () => {
+    for (const banned of [
+      /2\.5/,
+      /pass rate/i,
+      /embedding/i,
+      /noisiest|noise source|main source of variance|most of the run-to-run|strictest floor/i,
+      /reconciliation module|ranking stage/i,
+      /\b400\b|\b600\b/,
+      /cannot be fixed later|highest-leverage/i,
+      /hours saved|labou?r hours/i,
+      /McMaster/i,
+      /\bwrote\b/i,
+      /\bcoded\b/i,
+      /my team|managed (a |my )?team/i,
+      /production/i,
+    ]) {
+      expect(cat).not.toMatch(banned);
+    }
+  });
+
+  it("the QA section states the repeated-run stability method and per-role confidence floors, floors only as synthetic settings", () => {
+    const qa = section(headings.qa);
+    expect(qa).toMatch(/run several times/);
+    expect(qa).toMatch(/how many of the 5 runs agreed/);
+    expect(qa).toMatch(/per-role confidence floor/);
+    if (/0\.50|0\.65/.test(cat)) expect(qa).toContain("settings in this synthetic view");
+  });
+
+  it("the stack names Elasticsearch, SQL Server and TF-IDF pre-filtering and nothing outside the source list", () => {
+    const overview = section(headings.overview);
+    const stack = overview.match(/^\*\*Stack:\*\* (.*)$/m)?.[1] ?? "";
+    const items = stack.replace(/\.$/, "").split(/, (?:and )?/);
+    expect(items).toEqual([
+      "Python",
+      "SQL Server",
+      "Elasticsearch",
+      "TF-IDF pre-filtering",
+      "LLM chat completions",
+      "prompt engineering with a role/task/context/output structure in XML sections",
+      "HTML QA dashboards",
+    ]);
+  });
+
+  it("outcome figures are only the agreed ones, with the launch-time cut credited to the wider system", () => {
+    expect(cat).toContain("about 75%");
+    expect(cat).toContain("time study of about 100 product pages");
+    expect(cat).toMatch(/40–60%/);
+    expect(cat).toContain("10 pilot projects");
+    const launch = cat.split(/(?<=\.)\s/).find((s) => s.includes("40–60%")) ?? "";
+    expect(launch).toMatch(/wider system/);
+  });
+
+  it("the refactor section has goals, execution order, a before/after block, a prompt inventory table and outcomes", () => {
+    const refactor = section(headings.refactor);
+    for (const sub of ["### Goals", "### Execution order", "### Before and after", "### Prompt inventory", "### Outcomes"]) {
+      expect(refactor).toContain(sub);
+    }
+    expect(refactor.match(/^```/gm)?.length ?? 0).toBeGreaterThanOrEqual(4);
+    // The before/after prompts are labelled illustrative, not presented as verbatim.
+    const beforeAfter = refactor.slice(refactor.indexOf("### Before and after"));
+    expect(beforeAfter.slice(0, beforeAfter.indexOf("```"))).toContain("Example (illustrative)");
+    expect(refactor).toMatch(/^\| Stage \| Role in pipeline \| Notes \|$/m);
+  });
+
+  it("the page places the diagrams after their sections, the QA explorer after its section, with a noscript notice", () => {
+    const page = readFileSync("src/pages/projects/catalog-pipelines.astro", "utf8");
+    expect(page).toMatch(
+      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+    );
+    expect(page).not.toMatch(/placeholder|<details|role="tab"/);
   });
 });

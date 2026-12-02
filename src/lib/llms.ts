@@ -78,6 +78,12 @@ export function buildLlmsTxt(input: LlmsInputs): string {
     const facts = [card.metric, card.status].filter(Boolean).map((fact) => fact!.replace(/\.$/, "")).join("; ");
     lines.push(`- [${card.name}](${abs(input.site, path)}): ${facts}. ${plainText(card.summary)}`);
   }
+  const linked = new Set(input.flagships.map((card) => abs(input.site, caseStudyPath(card.name)!)));
+  const unlinked = input.caseStudies.filter((study) => !linked.has(abs(input.site, study.path)));
+  if (unlinked.length > 0) {
+    lines.push("", "## More case studies", "");
+    for (const study of unlinked) lines.push(`- [${heading(study.title)}](${abs(input.site, study.path)}): ${plainText(study.description)}`);
+  }
   lines.push("", "## Query traces", "", "Replayable answers over a public sample of SEC filings, each citing its filing and section.", "");
   for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
   lines.push("", "## Background", "");
@@ -91,7 +97,7 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** /llms-full.txt: the home page, the operating background and the three case studies as plain Markdown. */
+/** /llms-full.txt: the home page, the operating background, every case study and the query traces as plain Markdown. */
 export function buildLlmsFullTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",

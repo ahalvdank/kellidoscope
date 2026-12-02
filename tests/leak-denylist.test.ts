@@ -70,10 +70,14 @@ describe("CLI", { timeout: 30_000 }, () => {
     mkdirSync(join(full, ".."), { recursive: true });
     writeFileSync(full, content);
   }
-  function run(denylist: string) {
+  /** Runs the CLI with CI and VERCEL unset unless `extraEnv` sets them. */
+  function run(denylist: string, extraEnv: Record<string, string> = {}) {
+    const env: NodeJS.ProcessEnv = { ...process.env, LEAK_DENYLIST: denylist };
+    delete env.CI;
+    delete env.VERCEL;
     return spawnSync(process.execPath, [SCRIPT, join(dir, "dist")], {
       encoding: "utf8",
-      env: { ...process.env, LEAK_DENYLIST: denylist },
+      env: { ...env, ...extraEnv },
     });
   }
 
@@ -108,11 +112,42 @@ describe("CLI", { timeout: 30_000 }, () => {
     expect(res.stdout).toContain("passed");
   });
 
-  it("exits 0 with a warning when the denylist is absent", () => {
+  it("exits 1 when the denylist is absent outside CI, naming the expected path and LEAK_DENYLIST", () => {
+    put("index.html", "<p>fine</p>");
+    const missing = join(dir, "missing.txt");
+    const res = run(missing);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(missing);
+    expect(res.stderr).toContain("LEAK_DENYLIST");
+  });
+
+  it("exits 0 with a warning when the denylist is absent and CI is set", () => {
     put("index.html", "Zorblax");
-    const res = run(join(dir, "missing.txt"));
+    const res = run(join(dir, "missing.txt"), { CI: "1" });
     expect(res.status).toBe(0);
     expect(res.stdout + res.stderr).toContain("WARNING: no denylist, leak check skipped");
+  });
+
+  it("exits 0 with a warning when the denylist is absent and VERCEL is set", () => {
+    put("index.html", "Zorblax");
+    const res = run(join(dir, "missing.txt"), { VERCEL: "1" });
+    expect(res.status).toBe(0);
+    expect(res.stdout + res.stderr).toContain("WARNING: no denylist, leak check skipped");
+  });
+
+  it("exits 1 when the denylist has only comments and blank lines", () => {
+    writeFileSync(list, "# nothing yet\n\n# still nothing\n");
+    put("index.html", "<p>fine</p>");
+    const res = run(list);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(list);
+    expect(res.stderr).toContain("LEAK_DENYLIST");
+  });
+
+  it("exits 1 when the denylist has a [new-pages] header but no terms", () => {
+    writeFileSync(list, "[new-pages]\n");
+    put("index.html", "<p>fine</p>");
+    expect(run(list).status).toBe(1);
   });
 
   it("checks [new-pages] terms only under the two new project directories", () => {
@@ -125,6 +160,23 @@ describe("CLI", { timeout: 30_000 }, () => {
     expect(res.status).toBe(1);
     expect(res.stderr).toContain("projects/segmentation-dashboard/index.html");
     expect(res.stderr).not.toContain("projects/other");
+  });
+
+  it("applies [new-pages] terms to the island chunks of the two new pages", () => {
+    writeFileSync(list, "[new-pages]\nAcmeCorp\n");
+    const chunks = ["SegmentationDashboard.a1b2.js", "QaExplorer.c3d4.js", "FlowDiagram.e5f6.css"];
+    for (const f of chunks) put(`_astro/${f}`, "x AcmeCorp y");
+    const res = run(list);
+    expect(res.status).toBe(1);
+    for (const f of chunks) expect(res.stderr).toContain(`_astro/${f}`);
+  });
+
+  it("does not apply [new-pages] terms to other _astro chunks or to llms-full.txt", () => {
+    writeFileSync(list, "[new-pages]\nAcmeCorp\n");
+    put("_astro/client.x9.js", "AcmeCorp");
+    put("_astro/nested/SegmentationDashboard.js", "AcmeCorp");
+    put("llms-full.txt", "AcmeCorp");
+    expect(run(list).status).toBe(0);
   });
 
   it("applies [new-pages] terms to catalog-pipelines too", () => {

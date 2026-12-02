@@ -7,8 +7,14 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyViolations } from "./copy-rules.mjs";
 
-/** Pages that describe the 10-K KB or the portfolio manager, where "production" is banned. */
-export const PRODUCTION_BANNED_PAGES = ["index.html", "projects/10k-kb/index.html", "projects/portfolio-manager/index.html"];
+/** Pages where "production" is banned: home, the 10-K KB, the portfolio manager and the two newest case studies. */
+export const PRODUCTION_BANNED_PAGES = [
+  "index.html",
+  "projects/10k-kb/index.html",
+  "projects/portfolio-manager/index.html",
+  "projects/segmentation-dashboard/index.html",
+  "projects/catalog-pipelines/index.html",
+];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 

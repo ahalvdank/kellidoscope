@@ -65,13 +65,17 @@ describe("checkRenderedCopy", () => {
     ]);
   });
 
-  it("bans 'production' on the KB, portfolio-manager and home pages only", () => {
+  it("bans 'production' on the KB, portfolio-manager, home and the two new case-study pages only", () => {
     write("index.html", page("<p>in production</p>"));
     write("projects/portfolio-manager/index.html", page("<p>production</p>"));
+    write("projects/segmentation-dashboard/index.html", page("<p>production</p>"));
+    write("projects/catalog-pipelines/index.html", page("<p>production</p>"));
     write("projects/vc-diligence/index.html", page("<p>production diligence</p>"));
     expect(checkRenderedCopy(dist)).toEqual([
       "index.html:production",
+      "projects/catalog-pipelines/index.html:production",
       "projects/portfolio-manager/index.html:production",
+      "projects/segmentation-dashboard/index.html:production",
     ]);
   });
 

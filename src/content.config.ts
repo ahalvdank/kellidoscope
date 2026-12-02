@@ -64,10 +64,23 @@ const copy = defineCollection({
       })
       .optional(),
     flagships: z.array(card).optional(),
+    // A lighter band of further case studies, between the flagships and the background.
+    moreWork: z.object({ heading: z.string(), cards: z.array(card).min(1) }).optional(),
     background: z
       .object({
         heading: z.string(),
-        roles: z.array(z.object({ org: z.string(), title: z.string(), dates: z.string(), summary: z.string() })).min(1),
+        roles: z
+          .array(
+            z.object({
+              org: z.string(),
+              title: z.string(),
+              dates: z.string(),
+              summary: z.string(),
+              // Site pages that show this role's work, rendered after the summary as "See the work:".
+              links: z.array(textLink).min(1).optional(),
+            }),
+          )
+          .min(1),
         education: z.string(),
         link: textLink,
       })

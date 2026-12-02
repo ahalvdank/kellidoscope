@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isExternal, resolveHref } from "../src/lib/links";
 import { siteConfig } from "../src/data/siteConfig";
@@ -22,6 +23,20 @@ describe("resolveHref", () => {
 
   it("rejects a siteConfig key that has no URL yet", () => {
     expect(() => resolveHref("systemClipUrl", { ...siteConfig, systemClipUrl: null })).toThrow(/not set yet/);
+  });
+});
+
+describe("home copy site paths", () => {
+  const pageExists = (path: string) => existsSync(`src/pages${path}.astro`) || existsSync(`src/pages${path}/index.astro`);
+  const paths = [...readFileSync("content/copy-home.md", "utf8").matchAll(/^\s+href: (\/\S*)$/gm)].map((m) => m[1]);
+
+  it("links to both McMaster case studies", () => {
+    expect(paths).toContain("/projects/catalog-pipelines");
+    expect(paths).toContain("/projects/segmentation-dashboard");
+  });
+
+  it("every site path in copy-home.md is a page in src/pages", () => {
+    expect(paths.filter((path) => !pageExists(path))).toEqual([]);
   });
 });
 

@@ -101,3 +101,42 @@ test("every external link on the home page opens in a new tab with noopener", as
   );
   expect(bad).toEqual([]);
 });
+
+test.describe("McMaster case-study links", () => {
+  const PAGES = ["/projects/catalog-pipelines", "/projects/segmentation-dashboard"];
+
+  test("the hero and the three Systems cards are unchanged", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("I architect and ship auditable AI systems for high-stakes decisions.");
+    await expect(page.locator("#systems article")).toHaveCount(3);
+    for (const path of PAGES) await expect(page.locator(`#systems a[href="${path}"]`)).toHaveCount(0);
+  });
+
+  test("the More work band and the McMaster role both link to each page, and each page loads", async ({ page, request }) => {
+    await page.goto("/");
+    const band = page.locator("#more-work");
+    await expect(band.getByRole("heading", { level: 2, name: "More work" })).toBeVisible();
+    await expect(band.locator("article")).toHaveCount(2);
+    const role = page.locator("#background li").filter({ hasText: "McMaster-Carr" });
+    await expect(role).toContainText("See the work:");
+    for (const path of PAGES) {
+      await expect(band.locator(`a[href="${path}"]`)).toHaveCount(1);
+      await expect(role.locator(`a[href="${path}"]`)).toHaveCount(1);
+      expect((await request.get(`${path}/`)).status(), path).toBe(200);
+    }
+    // The band sits between Systems and Background.
+    const top = (id: string) => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
+    expect(await top("systems")).toBeLessThan(await top("more-work"));
+    expect(await top("more-work")).toBeLessThan(await top("background"));
+  });
+
+  test("the band and the role links do not overflow at 390 px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    for (const selector of ["#more-work", '#background li:has-text("McMaster-Carr")']) {
+      const right = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
+      expect(right, selector).toBeLessThanOrEqual(390);
+    }
+  });
+});

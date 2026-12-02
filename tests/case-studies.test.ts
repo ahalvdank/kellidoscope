@@ -190,9 +190,9 @@ describe("Segmentation dashboard case study copy", () => {
     expect(role).toContain("one view of a larger segmentation project");
   });
 
-  it("design decisions put the caption, hover chart and quarter select after the later-redesign lead-in", () => {
+  it("design decisions put the caption, hover chart and quarter select after a neutral lead-in", () => {
     const design = section(headings.design);
-    const leadIn = design.indexOf("These three came out of a later redesign I worked up for the dashboard");
+    const leadIn = design.indexOf("\nThis rebuild also adds:\n");
     expect(leadIn).toBeGreaterThan(-1);
     for (const item of ["**Hue on the map.**", "**Sort on the column header.**"]) {
       expect(design.indexOf(item), item).toBeGreaterThan(-1);
@@ -226,11 +226,23 @@ describe("Segmentation dashboard case study copy", () => {
     expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
   });
 
+  it("never mentions a redesign", () => {
+    expect(seg).not.toMatch(/redesign/i);
+  });
+
   it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {
     const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
     expect(description).toMatch(/three-digit ZIP code/);
     expect(description).toMatch(/synthetic data/);
     expect(description).not.toMatch(/county/i);
+  });
+
+  it("the description is one sentence that says Andrew built the original in Tableau and this page is a rebuild", () => {
+    const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/Andrew Kell built the original dashboard in Tableau/);
+    expect(description).toMatch(/rebuil/);
+    expect(description.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(description).not.toMatch(/\d|%|McMaster|\bwrote\b|\bcoded\b|my team/i);
   });
 
   it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
@@ -279,6 +291,14 @@ describe("Catalog pipelines case study copy", () => {
     expect(role).toContain("end to end");
     expect(role).toContain("led the team that built the wider");
     expect(role).toContain("part of that larger system");
+  });
+
+  it("the description is one sentence that says Andrew owned and designed the two pipelines for an industrial supplier", () => {
+    const description = cat.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/Andrew Kell owned and designed/);
+    expect(description).toMatch(/an industrial supplier/);
+    expect(description.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(description).not.toMatch(/\d|%|McMaster|\bwrote\b|\bcoded\b|my team/i);
   });
 
   it("known limits says the page is sanitized, the QA data synthetic and the rest of the system not shown", () => {

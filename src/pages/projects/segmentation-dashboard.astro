@@ -31,12 +31,15 @@ sections.assertAllUsed();
       <h1 class="text-3xl font-semibold tracking-tight">Segmentation dashboard</h1>
       <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
       <Prose html={html.intro} />
+      <a href="#dashboard" class="no-print inline-block text-sm font-medium text-editorial-accent hover:underline">
+        Jump to the dashboard ↓
+      </a>
     </header>
     <section class="max-w-3xl space-y-10">
       <Prose html={html.questions} />
       <Prose html={html.howToRead} />
     </section>
-    <ProductFrame label="Interactive dashboard on synthetic data" badge="Synthetic data">
+    <ProductFrame id="dashboard" label="Interactive dashboard on synthetic data" badge="Synthetic data" class="scroll-mt-20 sm:scroll-mt-24">
       <noscript>
         <p class="p-4 text-sm text-slate-700">The interactive dashboard needs JavaScript. It shows synthetic data only.</p>
       </noscript>

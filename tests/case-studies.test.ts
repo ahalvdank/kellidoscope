@@ -248,7 +248,7 @@ describe("Segmentation dashboard case study copy", () => {
   it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
     const page = readFileSync("src/pages/projects/segmentation-dashboard.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<a href="#dashboard"[^>]*>\s*Jump to the dashboard[\s\S]*?<\/a>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[^>]*\bid="dashboard"[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
     );
     expect(page).not.toContain("placeholder");
   });
@@ -373,7 +373,7 @@ describe("Catalog pipelines case study copy", () => {
   it("the page places the diagrams after their sections, the QA explorer after its section, with a noscript notice", () => {
     const page = readFileSync("src/pages/projects/catalog-pipelines.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>\s*<nav aria-label="Next case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
     );
     expect(page).not.toMatch(/placeholder|<details|role="tab"/);
   });

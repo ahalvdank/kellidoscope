@@ -9,6 +9,20 @@ export interface SectionReader {
   get(id: string): string;
   /** Throws when a section was never read, so no copy is silently dropped from a page. */
   assertAllUsed(): void;
+  /** Each h2 section's id and plain heading text, in page order (for an "On this page" list). */
+  headings(): { id: string; text: string }[];
+}
+
+const H2_TEXT = /^<h2\b[^>]*>([\s\S]*?)<\/h2>/;
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+
+/** A heading's inner HTML as plain text: tags dropped, the common entities decoded. */
+function plainHeading(sectionHtml: string): string {
+  const inner = H2_TEXT.exec(sectionHtml)?.[1] ?? "";
+  return inner
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity])
+    .trim();
 }
 
 const H2_START = /<h2\b[^>]*\bid="([^"]+)"[^>]*>/g;
@@ -40,6 +54,9 @@ export function splitSections(html: string, source: string): SectionReader {
     assertAllUsed() {
       const unused = [...sections.keys()].filter((id) => !used.has(id));
       if (unused.length > 0) throw new Error(`${source}: sections not placed on the page: ${unused.join(", ")}`);
+    },
+    headings() {
+      return [...sections.entries()].filter(([id]) => id !== "intro").map(([id, section]) => ({ id, text: plainHeading(section) }));
     },
   };
 }

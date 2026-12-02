@@ -39,4 +39,14 @@ describe("splitSections", () => {
     const s = splitSections("", "t.md");
     expect(() => s.assertAllUsed()).not.toThrow();
   });
+
+  it("lists each h2 section's id and plain heading text in order, without the intro", () => {
+    const s = splitSections(`${HTML}\n<h2 id="third">Q&amp;A <em>view</em></h2><p>Three.</p>`, "t.md");
+    expect(s.headings()).toEqual([
+      { id: "first", text: "First" },
+      { id: "second", text: "Second" },
+      { id: "third", text: "Q&A view" },
+    ]);
+    expect(splitSections("<p>Only an intro.</p>", "t.md").headings()).toEqual([]);
+  });
 });

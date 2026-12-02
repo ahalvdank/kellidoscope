@@ -190,6 +190,19 @@ describe("Segmentation dashboard case study copy", () => {
     expect(role).toContain("one view of a larger segmentation project");
   });
 
+  it("design decisions put the caption, hover chart and quarter select after the later-redesign lead-in", () => {
+    const design = section(headings.design);
+    const leadIn = design.indexOf("These three came out of a later redesign I worked up for the dashboard");
+    expect(leadIn).toBeGreaterThan(-1);
+    for (const item of ["**Hue on the map.**", "**Sort on the column header.**"]) {
+      expect(design.indexOf(item), item).toBeGreaterThan(-1);
+      expect(design.indexOf(item), item).toBeLessThan(leadIn);
+    }
+    for (const item of ["**A caption sentence.**", "**A line chart on hover.**", "**A quarter select.**"]) {
+      expect(design.indexOf(item), item).toBeGreaterThan(leadIn);
+    }
+  });
+
   it("what this page leaves out names the other views not shown and the rebuild on synthetic data", () => {
     const limits = section(headings.limits);
     expect(limits).toContain("other views");
@@ -233,7 +246,7 @@ describe("Catalog pipelines case study copy", () => {
   const cat = readFileSync("content/copy-catalog-pipelines.md", "utf8");
   const catBody = cat.replace(/^---\n[\s\S]*?\n---\n/, "");
   const headings = {
-    overview: "Two pipelines, one system",
+    overview: "Two connected pipelines",
     copyFlow: "Copy generation",
     discovery: "Attribute discovery",
     qa: "QA view",
@@ -331,6 +344,9 @@ describe("Catalog pipelines case study copy", () => {
       expect(refactor).toContain(sub);
     }
     expect(refactor.match(/^```/gm)?.length ?? 0).toBeGreaterThanOrEqual(4);
+    // The before/after prompts are labelled illustrative, not presented as verbatim.
+    const beforeAfter = refactor.slice(refactor.indexOf("### Before and after"));
+    expect(beforeAfter.slice(0, beforeAfter.indexOf("```"))).toContain("Example (illustrative)");
     expect(refactor).toMatch(/^\| Stage \| Role in pipeline \| Notes \|$/m);
   });
 

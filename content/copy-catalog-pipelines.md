@@ -6,7 +6,7 @@ disclaimer: Sanitized for portfolio use. Names, tables and data are omitted or s
 
 Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product presentation; the other drafts the presentation copy. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
 
-## Two pipelines, one system
+## Two connected pipelines
 
 - **Attribute discovery** searches the catalog for presentations that share a primary feature, gathers their attributes, and uses an LLM to keep the ones that matter and label each one's role.
 - **Copy generation** extracts features, turns them into customer benefits, then drafts, scores and revises copy against a quality rubric until it clears the bar.
@@ -54,7 +54,7 @@ After the pipelines worked, the prompts had grown organically: long inline strin
 
 ### Before and after
 
-Before, an unstructured prompt:
+Example (illustrative), not the verbatim prompts. Before, an unstructured prompt:
 
 ```text
 Extract the features worth highlighting

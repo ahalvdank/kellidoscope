@@ -23,6 +23,9 @@ Pick a state, a measure and a quarter. The map shades each three-digit ZIP code 
 - **Hue on the map.** I used hue as the pre-attentive attribute, with value labels on the original's map for the exact figures, so the eye finds high and low areas before reading any number.
 - **Short-term and long-term change together.** The questions asked for both, so this table shows the prior-year columns next to the five-year columns, and a segment's change this year can be read against its longer trend.
 - **Sort on the column header.** Clicking a column header sorts the table and recolours the map by that column, so the map and the table show the same thing.
+
+These three came out of a later redesign I worked up for the dashboard, and they are built into this rebuild:
+
 - **A caption sentence.** A live sentence restates the selections in plain words, so a reader does not have to work out the current view from the controls.
 - **A line chart on hover.** Hovering over an industry shows its measure over time, so its history is one gesture away without another chart on the page.
 - **A quarter select.** The period can be changed, so the view is not fixed to the latest quarter.

@@ -97,7 +97,7 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** /llms-full.txt: the home page, the operating background and the three case studies as plain Markdown. */
+/** /llms-full.txt: the home page, the operating background, every case study and the query traces as plain Markdown. */
 export function buildLlmsFullTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",

@@ -8,8 +8,11 @@
 //   Downloaded 2026-12-02. Unzip it into its own empty directory and pass the .shp path here.
 //
 // Method: keep the ZCTAs whose 3-digit prefix falls in a state's USPS ZIP3 ranges, dissolve them to
-// ZIP3, simplify with mapshaper (`npx -y mapshaper`, not a project dependency), then project to one
+// ZIP3, simplify with mapshaper (`npx -y mapshaper@0.8.17`, not a project dependency), then project to one
 // planar space per state and write SVG path strings rounded to 1 decimal.
+//
+// Version pin: 0.8.17 is the only mapshaper in the local npx cache, so it is taken to be the version the
+// committed geometry was built with (inferred; the build did not record it).
 //
 // Known limitation: ZCTAs approximate ZIP delivery areas and ignore state lines, so a ZIP3 polygon can
 // extend slightly across its state's border (and its border neighbours' ZIP3s may be absent). Fine for a
@@ -53,7 +56,7 @@ function runMapshaper(shp: string, spec: StateSpec, percent: number, outFile: st
   execFileSync(
     "npx",
     [
-      "-y", "mapshaper", shp,
+      "-y", "mapshaper@0.8.17", shp,
       "-filter", rangeExpression(spec.zip3Ranges),
       "-each", "zip3 = ZCTA5CE20.substr(0, 3)",
       "-dissolve", "zip3",

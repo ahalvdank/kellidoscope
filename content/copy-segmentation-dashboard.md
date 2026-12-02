@@ -33,4 +33,4 @@ I built the original dashboard myself, in Tableau; this page is a rebuild on syn
 
 ## What this page leaves out
 
-This page leaves out the rest of the segmentation project: other views existed and are not shown here. The dashboard is rebuilt on synthetic data, with public ZIP-code boundaries from the US Census for three states (Ohio, Georgia and Pennsylvania). The periods are fictional; Q1 Y6 is the latest quarter. The numbers, industries, columns and tables here are synthetic.
+The segmentation project had other views, and they are not shown here. The dashboard is rebuilt on synthetic data, with public ZIP-code boundaries from the US Census for three states (Ohio, Georgia and Pennsylvania). The periods are fictional; Q1 Y6 is the latest quarter. The numbers, industries, columns and tables here are synthetic.

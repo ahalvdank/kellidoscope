@@ -99,7 +99,7 @@ selection specs</exclusion_framework>
 
 ## My role
 
-I owned and designed the two pipelines shown here end to end: retrieval, candidate assembly, multi-pass LLM selection, and the draft, score and revise loop for copy. I also led the team that built the wider agentic product-development system, which did more work than these two pipelines; the two pipelines are part of that larger system.
+I owned and designed the two pipelines shown here end to end: retrieval, candidate assembly, multi-pass LLM selection, and the draft, score and revise loop for copy. I also led the team that built the wider agentic product-development system; the two pipelines are part of that larger system.
 
 - **The QA loop:** run a test batch, audit the output, find the stage that needs work, fix it, and repeat. The QA dashboards compare repeated runs to measure stability.
 - **The prompt refactor:** system and user prompts separated, structured XML, domain guidance moved into editable reference files, and a shared execution path.
@@ -107,4 +107,4 @@ I owned and designed the two pipelines shown here end to end: retrieval, candida
 
 ## Known limits
 
-This page is sanitized: company, table and product names are removed, and the QA view runs on synthetic data, with no real names or data. The wider system's other parts and the detailed project files are not shown. The time-study and pilot figures are reported results; the studies behind them are not shown here.
+This page is sanitized: company, table and product names are removed, and the QA view runs on synthetic data. The wider system's other parts and the detailed project files are not shown. The time-study and pilot figures are reported results; the studies behind them are not shown here.

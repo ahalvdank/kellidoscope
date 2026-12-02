@@ -24,6 +24,13 @@ export interface FlowRow {
   faded?: boolean;
 }
 
+/** Each diagram's accessible name on the page, also its heading in /llms-full.txt. */
+export const FLOW_LABELS = {
+  copy: "Copy generation pipeline",
+  discoveryHigh: "Attribute discovery pipeline, high-level flow",
+  discoveryDetailed: "Attribute discovery pipeline, detailed flow",
+} as const;
+
 /** Copy generation: product data to finished presentation copy, with a draft, score and revise loop. */
 export const COPY_FLOW: FlowRow[] = [
   {

@@ -4,7 +4,7 @@ import Prose from "../../components/Prose.astro";
 import ProductFrame from "../../components/ProductFrame.astro";
 import FlowDiagram from "../../components/catalog/FlowDiagram.astro";
 import QaExplorer from "../../components/catalog/QaExplorer";
-import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH } from "../../data/catalog/flows";
+import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH, FLOW_LABELS } from "../../data/catalog/flows";
 import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
 
@@ -39,12 +39,12 @@ sections.assertAllUsed();
     <section class="space-y-10">
       <Prose html={html.overview} class="max-w-3xl" />
       <Prose html={html.copyFlow} class="max-w-3xl" />
-      <FlowDiagram rows={COPY_FLOW} label="Copy generation pipeline" />
+      <FlowDiagram rows={COPY_FLOW} label={FLOW_LABELS.copy} />
       <Prose html={html.discovery} class="max-w-3xl" />
       <h3 class="text-lg font-semibold tracking-tight">High-level flow</h3>
-      <FlowDiagram rows={DISCOVERY_HIGH} label="Attribute discovery pipeline, high-level flow" />
+      <FlowDiagram rows={DISCOVERY_HIGH} label={FLOW_LABELS.discoveryHigh} />
       <h3 class="text-lg font-semibold tracking-tight">Detailed flow</h3>
-      <FlowDiagram rows={DISCOVERY_DETAILED} label="Attribute discovery pipeline, detailed flow" />
+      <FlowDiagram rows={DISCOVERY_DETAILED} label={FLOW_LABELS.discoveryDetailed} />
       <Prose html={html.qa} class="max-w-3xl" />
     </section>
     <ProductFrame label="Interactive QA view on synthetic data">

@@ -6,6 +6,10 @@ export interface QaFamily {
   presentations: QaPresentation[];
 }
 
+/** The leadership roll-up table's caption and column headers, shared by the view and /llms-full.txt. */
+export const ROLLUP_CAPTION = "Leadership summary by family (synthetic)";
+export const ROLLUP_HEADERS = ["Family", "Presentations", "Avg kept attrs", "Kept and stable (4/5+)", "Excluded"] as const;
+
 /** An attribute counts as stable when at least this many of the 5 runs agreed on it. */
 export const STABLE_RUNS = 4;
 

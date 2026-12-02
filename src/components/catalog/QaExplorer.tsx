@@ -3,7 +3,7 @@
 // see each candidate attribute's role, confidence and run-to-run stability. All data is synthetic.
 import { useId, useState } from "react";
 import { FLOORS, QA_FAMILIES, type QaAttribute, type QaPresentation, type Role } from "../../data/catalog/qaDataset";
-import { STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
+import { ROLLUP_CAPTION, ROLLUP_HEADERS, STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
 import LoadingHint from "../LoadingHint";
 
 type Show = "all" | "kept" | "excluded";
@@ -267,11 +267,11 @@ export default function QaExplorer(): JSX.Element {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
           <caption className="mb-2 text-left text-sm font-semibold text-slate-900">
-            Leadership summary by family (synthetic)
+            {ROLLUP_CAPTION}
           </caption>
           <thead>
             <tr className="border-b border-slate-300 text-xs text-slate-700">
-              {["Family", "Presentations", "Avg kept attrs", "Kept and stable (4/5+)", "Excluded"].map((h) => (
+              {ROLLUP_HEADERS.map((h) => (
                 <th key={h} scope="col" className="px-2 py-1 font-medium">
                   {h}
                 </th>

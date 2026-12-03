@@ -97,7 +97,7 @@ function sumFacts(stateId: StateId, zips: string[], industryId: string, period: 
  * Facts are summed before this point; the measure is derived here, so ratios are never averaged.
  * A missing counterpart period (before Y2 or Y6) yields null cells.
  */
-function cellsFrom(
+export function cellsFrom(
   m: MeasureId,
   now: BaseFacts,
   prior: BaseFacts | null,
@@ -184,7 +184,7 @@ export function series(s: DashboardState, industryId: string): { period: PeriodI
 }
 
 /** Mid-sentence phrase per non-value column; keeps the CAGR acronym capitalised. */
-const CAPTION_PHRASES: Record<ColumnId, string> = {
+export const CAPTION_PHRASES: Record<ColumnId, string> = {
   value: "value",
   changePrior: "change from prior year",
   pctPrior: "percent change from prior year",

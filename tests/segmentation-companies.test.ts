@@ -55,6 +55,24 @@ describe("companiesIn", () => {
     expect(new Set(all().map((c) => c.industry)).size).toBe(INDUSTRIES.length);
   });
 
+  it("returns frozen arrays and companies, so a caller cannot change the cache", () => {
+    const cell = CELLS.find((c) => companiesIn(c).length > 0) as (typeof CELLS)[number];
+    const companies = companiesIn(cell);
+    expect(Object.isFrozen(companies)).toBe(true);
+    expect(() => (companies as Company[]).push(companies[0])).toThrow(TypeError);
+    expect(() => {
+      (companies[0] as { name: string }).name = "Changed";
+    }).toThrow(TypeError);
+    expect(companiesIn(cell)[0].name).not.toBe("Changed");
+  });
+
+  it("freezes CELLS and each cell", () => {
+    expect(Object.isFrozen(CELLS)).toBe(true);
+    expect(() => {
+      (CELLS[0] as { zip3: string }).zip3 = "000";
+    }).toThrow(TypeError);
+  });
+
   it("returns no companies for a pair that is not a cell", () => {
     expect(companiesIn({ county: "01001", zip3: "999" })).toEqual([]);
   });

@@ -1,0 +1,331 @@
+import { describe, expect, it, vi } from "vitest";
+import { INDUSTRIES } from "../src/data/segmentation/industries";
+import { CELLS, companiesIn, companyFacts, type Cell } from "../src/lib/segmentation/companies";
+import { LATEST, PERIODS, fiveYearsAgo, priorYear, type PeriodId } from "../src/lib/segmentation/generate";
+import { ZERO_FACTS, addFacts, type BaseFacts, type MeasureId } from "../src/lib/segmentation/metrics";
+import { cellsIn, children, parent, placeName, type Place } from "../src/lib/segmentation/places";
+import {
+  caption,
+  companyRows,
+  industryRows,
+  placeRows,
+  placeTotal,
+  series,
+  sortRows,
+  topN,
+  type ColumnId,
+  type Query,
+  type Row,
+} from "../src/lib/segmentation/queries";
+
+// ---- Brute-force references, computed from companies directly (never through the query module) ----
+
+function brute(cells: readonly Cell[], period: PeriodId, industry: string | null = null): BaseFacts {
+  let total = ZERO_FACTS;
+  for (const cell of cells) {
+    for (const c of companiesIn(cell)) {
+      if (industry === null || c.industry === industry) total = addFacts(total, companyFacts(c, period));
+    }
+  }
+  return total;
+}
+
+const companyCount = (cells: readonly Cell[]): number => cells.reduce((n, c) => n + companiesIn(c).length, 0);
+
+const US: Place = { level: "us" };
+const OHIO: Place = { level: "state", st: "oh" };
+const ZIP_432: Place = { level: "zip3", st: "oh", zip3: "432" };
+const FRANKLIN: Place = { level: "county", st: "oh", county: "39049" };
+
+const query = (place: Place, measure: MeasureId = "orders", industry: string | null = null): Query => ({
+  place,
+  measure,
+  period: LATEST,
+  industry,
+});
+
+const sumValues = (rows: Row[]): number => rows.reduce((t, r) => t + (r.cells.value ?? 0), 0);
+
+const COLUMNS: ColumnId[] = ["value", "changePrior", "pctPrior", "changeFive", "cagr"];
+const allNull = (row: Row): boolean => COLUMNS.every((c) => row.cells[c] === null);
+
+/** A cell with no companies whose ZIP3 (within the cell's state) has other, non-empty cells. */
+function emptyPart(): { cell: Cell; zip3: Place } {
+  for (const cell of CELLS) {
+    if (companiesIn(cell).length > 0) continue;
+    const st = children(US).find((s) => s.level === "state" && cellsIn(s).includes(cell));
+    if (!st || st.level !== "state") continue;
+    const zip3: Place = { level: "zip3", st: st.st, zip3: cell.zip3 };
+    if (companyCount(cellsIn(zip3)) > 0) return { cell, zip3 };
+  }
+  throw new Error("no empty county part found");
+}
+
+// ---- places.ts ----
+
+describe("cellsIn", () => {
+  it("gives the US every cell, and the states partition them", () => {
+    expect(cellsIn(US)).toHaveLength(CELLS.length);
+    const states = children(US);
+    const all = states.flatMap((s) => cellsIn(s));
+    expect(all).toHaveLength(CELLS.length);
+    expect(new Set(all.map((c) => `${c.county}-${c.zip3}`)).size).toBe(CELLS.length);
+  });
+
+  it("splits a ZIP3 that crosses state lines into one part per state", () => {
+    const all820 = CELLS.filter((c) => c.zip3 === "820");
+    const parts = ["co", "ne", "wy"].map((st) => cellsIn({ level: "zip3", st, zip3: "820" }));
+    for (const part of parts) expect(part.length).toBeGreaterThan(0);
+    expect(parts.flat().length).toBe(all820.length);
+    expect(cellsIn({ level: "zip3", st: "wy", zip3: "820" }).every((c) => c.county.startsWith("56"))).toBe(true);
+  });
+
+  it("gives a county all its cells, whatever ZIP3 it was reached from", () => {
+    const whole = cellsIn(FRANKLIN);
+    expect(whole.map((c) => c.zip3)).toEqual(["430", "431", "432"]);
+    expect(cellsIn({ ...FRANKLIN, zip3: "432" })).toEqual(whole);
+  });
+
+  it("gives no cells for a place that does not exist", () => {
+    expect(cellsIn({ level: "zip3", st: "oh", zip3: "999" })).toEqual([]);
+    expect(cellsIn({ level: "county", st: "ga", county: "39049" })).toEqual([]);
+    expect(cellsIn({ level: "state", st: "zz" })).toEqual([]);
+  });
+});
+
+describe("children and parent", () => {
+  it("lists 51 states, a state's ZIP3s in order, and a ZIP3's county parts", () => {
+    expect(children(US)).toHaveLength(51);
+    const zips = children(OHIO).map((p) => (p.level === "zip3" ? p.zip3 : ""));
+    expect(zips).toEqual([...new Set(cellsIn(OHIO).map((c) => c.zip3))].sort());
+    expect(children({ level: "zip3", st: "oh", zip3: "430" })).toContainEqual({ ...FRANKLIN, zip3: "430" });
+    expect(children(FRANKLIN)).toEqual([]);
+  });
+
+  it("walks back up: county part to ZIP3, whole county to state, then the US", () => {
+    expect(parent({ ...FRANKLIN, zip3: "432" })).toEqual(ZIP_432);
+    expect(parent(FRANKLIN)).toEqual(OHIO);
+    expect(parent(ZIP_432)).toEqual(OHIO);
+    expect(parent(OHIO)).toEqual(US);
+    expect(parent(US)).toBeNull();
+  });
+});
+
+describe("placeName", () => {
+  it("names each level in plain words, using the county names as published", () => {
+    expect(placeName(US)).toBe("the United States");
+    expect(placeName(OHIO)).toBe("Ohio");
+    expect(placeName(ZIP_432)).toBe("ZIP3 432 in Ohio");
+    expect(placeName(FRANKLIN)).toBe("Franklin County, Ohio");
+    expect(placeName({ level: "county", st: "la", county: "22071" })).toBe("Orleans Parish, Louisiana");
+    expect(placeName({ level: "county", st: "md", county: "24510" })).toBe("Baltimore city, Maryland");
+    expect(placeName({ level: "county", st: "dc", county: "11001" })).toBe("District of Columbia");
+  });
+});
+
+// ---- queries.ts ----
+
+describe("placeRows", () => {
+  it("sums to the parent's total at the US, state and ZIP3 levels", () => {
+    for (const place of [US, OHIO, { level: "zip3", st: "oh", zip3: "430" } as Place]) {
+      const expected = brute(cellsIn(place), LATEST).orders;
+      expect(expected).toBeGreaterThan(0);
+      expect(sumValues(placeRows(query(place)))).toBe(expected);
+      expect(placeTotal(query(place)).cells.value).toBe(expected);
+    }
+  });
+
+  it("gives a ZIP3's counties only their part inside it, while the county itself is whole", () => {
+    const part = placeRows(query(ZIP_432)).find((r) => r.id === "39049") as Row;
+    expect(part.cells.value).toBe(brute(cellsIn(ZIP_432), LATEST).orders);
+    const whole = placeTotal(query(FRANKLIN)).cells.value as number;
+    expect(whole).toBe(brute(cellsIn(FRANKLIN), LATEST).orders);
+    expect(whole).toBeGreaterThan(part.cells.value as number);
+  });
+
+  it("counts a cross-state ZIP3 only for its part in the state", () => {
+    const row = placeRows(query({ level: "state", st: "wy" })).find((r) => r.id === "820") as Row;
+    expect(row.cells.value).toBe(brute(cellsIn({ level: "zip3", st: "wy", zip3: "820" }), LATEST).orders);
+    expect(row.cells.value).toBeLessThan(brute(CELLS.filter((c) => c.zip3 === "820"), LATEST).orders);
+  });
+
+  it("derives the prior-year and five-year columns from summed facts", () => {
+    const cells = cellsIn(OHIO);
+    const now = brute(cells, LATEST).revenue;
+    const prior = brute(cells, priorYear(LATEST) as string).revenue;
+    const five = brute(cells, fiveYearsAgo(LATEST) as string).revenue;
+    const total = placeTotal(query(OHIO, "revenue")).cells;
+    expect(total.changePrior).toBe(now - prior);
+    expect(total.pctPrior).toBeCloseTo((now - prior) / prior, 12);
+    expect(total.changeFive).toBe(now - five);
+    expect(total.cagr).toBeCloseTo((now / five) ** (1 / 5) - 1, 12);
+  });
+
+  it("derives lines per order after summing, never by averaging the children", () => {
+    const f = brute(cellsIn(OHIO), LATEST);
+    expect(placeTotal(query(OHIO, "linesPerOrder")).cells.value).toBe(f.lines / f.orders);
+    const rows = placeRows(query(OHIO, "linesPerOrder"));
+    const mean = rows.reduce((t, r) => t + (r.cells.value ?? 0), 0) / rows.length;
+    expect(mean).not.toBe(f.lines / f.orders);
+  });
+
+  it("applies the industry filter", () => {
+    const industry = INDUSTRIES[4].id;
+    const rows = placeRows(query(OHIO, "orders", industry));
+    expect(sumValues(rows)).toBe(brute(cellsIn(OHIO), LATEST, industry).orders);
+    expect(placeTotal(query(OHIO, "orders", industry)).cells.value).toBe(sumValues(rows));
+  });
+
+  it("gives null cells, never 0 or NaN, for a place or part without companies", () => {
+    const { cell, zip3 } = emptyPart();
+    const row = placeRows(query(zip3)).find((r) => r.id === cell.county) as Row;
+    expect(row).toBeDefined();
+    expect(allNull(row)).toBe(true);
+    const nowhere: Place = { level: "zip3", st: "oh", zip3: "999" };
+    expect(allNull(placeTotal(query(nowhere)))).toBe(true);
+    expect(placeRows(query(nowhere))).toEqual([]);
+    expect(industryRows(query(nowhere)).every(allNull)).toBe(true);
+    expect(placeRows(query(FRANKLIN))).toEqual([]);
+  });
+
+  it("returns the same rows warm as cold", () => {
+    expect(placeRows(query(US, "profit"))).toEqual(placeRows(query(US, "profit")));
+  });
+
+  it("throws on an unknown industry", () => {
+    expect(() => placeRows(query(OHIO, "orders", "not-an-industry"))).toThrow(/industry/i);
+  });
+});
+
+describe("industryRows", () => {
+  it("has one row per industry, summing to the place total", () => {
+    for (const place of [US, OHIO, ZIP_432, FRANKLIN]) {
+      const rows = industryRows(query(place));
+      expect(rows.map((r) => r.id)).toEqual(INDUSTRIES.map((i) => i.id));
+      expect(sumValues(rows)).toBe(brute(cellsIn(place), LATEST).orders);
+    }
+  });
+
+  it("gives null cells for an industry with no companies in the place", () => {
+    const rows = industryRows(query(ZIP_432));
+    const present = new Set(cellsIn(ZIP_432).flatMap((c) => companiesIn(c).map((x) => x.industry)));
+    expect(present.size).toBeGreaterThan(0);
+    expect(present.size).toBeLessThan(INDUSTRIES.length);
+    for (const r of rows) expect(allNull(r)).toBe(!present.has(r.id));
+  });
+});
+
+describe("companyRows", () => {
+  it("lists the place's companies in an industry, summing to that industry's row", () => {
+    const industry = industryRows(query(OHIO)).find((r) => (r.cells.value ?? 0) > 0)?.id as string;
+    const rows = companyRows(query(OHIO), industry);
+    const expected = cellsIn(OHIO).flatMap((c) => companiesIn(c).filter((x) => x.industry === industry));
+    expect(rows.map((r) => r.id).sort()).toEqual(expected.map((c) => c.id).sort());
+    const industryRow = industryRows(query(OHIO)).find((r) => r.id === industry) as Row;
+    expect(sumValues(rows)).toBe(industryRow.cells.value);
+    for (const r of rows) expect(r.name).toBe(expected.find((c) => c.id === r.id)?.name);
+  });
+});
+
+describe("series", () => {
+  it("gives one point per quarter for the place, an industry or a company", () => {
+    const industry = INDUSTRIES[0].id;
+    const total = series(query(ZIP_432), {});
+    expect(total.map((p) => p.period)).toEqual(PERIODS);
+    expect(total.at(-1)?.value).toBe(placeTotal(query(ZIP_432)).cells.value);
+    const ind = series(query(ZIP_432), { industry });
+    expect(ind.at(-1)?.value).toBe(industryRows(query(ZIP_432)).find((r) => r.id === industry)?.cells.value);
+    const company = companiesIn(cellsIn(ZIP_432)[0])[0];
+    const pts = series(query(ZIP_432, "revenue"), { company: company.id });
+    expect(pts.map((p) => p.value)).toEqual(PERIODS.map((p) => companyFacts(company, p).revenue));
+  });
+
+  it("throws on an unknown company", () => {
+    expect(() => series(query(ZIP_432), { company: "39049-432-99999" })).toThrow(/company/i);
+  });
+});
+
+describe("topN", () => {
+  const ranked = (rows: Row[], column: ColumnId): number[] => rows.map((r) => r.cells[column] as number);
+
+  it("returns at most n customers, largest first, with no null ranked cell", () => {
+    for (const n of [5, 10, 20] as const) {
+      const rows = topN(query(OHIO), { kind: "customers", direction: "top", n, column: "pctPrior" });
+      expect(rows).toHaveLength(n);
+      const values = ranked(rows, "pctPrior");
+      expect(values.every((v) => v !== null && Number.isFinite(v))).toBe(true);
+      expect(values).toEqual([...values].sort((a, b) => b - a));
+    }
+  });
+
+  it("takes the ascending end for bottom", () => {
+    const rows = topN(query(OHIO), { kind: "industries", direction: "bottom", n: 5, column: "value" });
+    const all = industryRows(query(OHIO))
+      .map((r) => r.cells.value)
+      .filter((v): v is number => v !== null)
+      .sort((a, b) => a - b);
+    expect(ranked(rows, "value")).toEqual(all.slice(0, 5));
+  });
+
+  it("excludes rows whose ranked cell is null and returns fewer than n when that is all there is", () => {
+    const { zip3 } = emptyPart();
+    const eligible = industryRows(query(zip3)).filter((r) => r.cells.pctPrior !== null);
+    const rows = topN(query(zip3), { kind: "industries", direction: "top", n: 20, column: "pctPrior" });
+    expect(rows).toHaveLength(Math.min(20, eligible.length));
+    expect(rows.every((r) => r.cells.pctPrior !== null)).toBe(true);
+  });
+
+  it("ranks customers in the selected industry only when one is set", () => {
+    const industry = INDUSTRIES[4].id;
+    const rows = topN(query(US, "revenue", industry), { kind: "customers", direction: "top", n: 10, column: "value" });
+    const ids = new Set(cellsIn(US).flatMap((c) => companiesIn(c).filter((x) => x.industry === industry).map((x) => x.id)));
+    expect(rows).toHaveLength(10);
+    expect(rows.every((r) => ids.has(r.id))).toBe(true);
+  });
+});
+
+describe("sortRows", () => {
+  const row = (id: string, value: number | null): Row => ({
+    id,
+    name: id,
+    cells: { value, changePrior: null, pctPrior: null, changeFive: null, cagr: null },
+  });
+  const rows = [row("a", 2), row("b", null), row("c", 5), row("d", 1)];
+
+  it("sorts both ways with nulls last and leaves the input alone", () => {
+    expect(sortRows(rows, "value", "desc").map((r) => r.id)).toEqual(["c", "a", "d", "b"]);
+    expect(sortRows(rows, "value", "asc").map((r) => r.id)).toEqual(["d", "a", "c", "b"]);
+    expect(rows.map((r) => r.id)).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("caption", () => {
+  it("names the place, measure, quarter and column", () => {
+    const text = caption(query(FRANKLIN, "revenue"), "pctPrior");
+    expect(text).toContain("Franklin County, Ohio");
+    expect(text).toContain("revenue");
+    expect(text).toContain(LATEST);
+    expect(text).toContain("percent change from prior year");
+    expect(caption(query(US, "linesPerOrder"), "value")).toContain("lines per order in the United States");
+    expect(caption(query(ZIP_432, "orders", INDUSTRIES[0].id), "cagr")).toContain(INDUSTRIES[0].name);
+  });
+
+  it("uses none of the banned words at any level or column", () => {
+    const banned = /\b(wrote|coded|redesign\w*|production|my team)\b/i;
+    for (const place of [US, OHIO, ZIP_432, FRANKLIN, { ...FRANKLIN, zip3: "432" } as Place]) {
+      for (const column of COLUMNS) expect(caption(query(place), column)).not.toMatch(banned);
+    }
+  });
+});
+
+describe("performance", () => {
+  it("computes US place rows from cold in under 3000 ms of CPU time", async () => {
+    vi.resetModules();
+    const start = process.cpuUsage();
+    const fresh = await import("../src/lib/segmentation/queries");
+    const rows = fresh.placeRows({ place: { level: "us" }, measure: "revenue", period: LATEST, industry: null });
+    const used = process.cpuUsage(start);
+    expect(rows).toHaveLength(51);
+    expect((used.user + used.system) / 1000).toBeLessThan(3000);
+  });
+});

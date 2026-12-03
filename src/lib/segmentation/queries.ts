@@ -1,0 +1,377 @@
+/**
+ * Every number the segmentation dashboard shows, as pure functions of a Query. All values are sums of
+ * synthetic companies (see companies.ts), so a place, its children, its industries and its companies
+ * always agree; ratios such as lines per order are derived after summing.
+ *
+ * COLUMN_LABELS, MEASURE_LABELS, CAPTION_PHRASES, ColumnId, compareNullsLast and cellsFrom live in
+ * dashboard.ts while the current island still uses it; move them here when that module is deleted.
+ */
+import { INDUSTRIES } from "../../data/segmentation/industries";
+import { STATE_LIST } from "../../data/segmentation/states";
+import { companiesIn, companyFacts, type Company } from "./companies";
+import {
+  CAPTION_PHRASES,
+  COLUMN_LABELS,
+  MEASURE_LABELS,
+  cellsFrom,
+  compareNullsLast,
+  type ColumnId,
+} from "./dashboard";
+import { PERIODS, fiveYearsAgo, priorYear, type PeriodId } from "./generate";
+import { measureOf, type BaseFacts, type MeasureId } from "./metrics";
+import { cellsIn, children, countyName, placeName, type CellList, type Place } from "./places";
+
+export { COLUMN_LABELS, MEASURE_LABELS, compareNullsLast, type ColumnId };
+
+/** Everything a table, map or chart needs to know about the current selection. */
+export interface Query {
+  place: Place;
+  measure: MeasureId;
+  period: PeriodId;
+  /** An industry id to restrict place rows, totals and customer rankings to, or null for all. */
+  industry: string | null;
+}
+
+/** One table row: a place, an industry or a company, with all five column cells. */
+export interface Row {
+  id: string;
+  name: string;
+  cells: Record<ColumnId, number | null>;
+}
+
+/** Base facts summed over some companies, with how many companies were summed. */
+interface Agg extends BaseFacts {
+  count: number;
+}
+
+/** One Agg per industry, in INDUSTRIES order. */
+type ByIndustry = readonly Agg[];
+
+const INDUSTRY_INDEX = new Map(INDUSTRIES.map((ind, i) => [ind.id, i]));
+
+function industryIndex(id: string): number {
+  const i = INDUSTRY_INDEX.get(id);
+  if (i === undefined) throw new Error(`Unknown industry "${id}"`);
+  return i;
+}
+
+const zeroAgg = (): Agg => ({ orders: 0, lines: 0, revenue: 0, profit: 0, count: 0 });
+
+function addCompany(into: Agg, company: Readonly<Company>, period: PeriodId): void {
+  const f = companyFacts(company, period);
+  into.orders += f.orders;
+  into.lines += f.lines;
+  into.revenue += f.revenue;
+  into.profit += f.profit;
+  into.count += 1;
+}
+
+function addAgg(into: Agg, a: Agg): void {
+  into.orders += a.orders;
+  into.lines += a.lines;
+  into.revenue += a.revenue;
+  into.profit += a.profit;
+  into.count += a.count;
+}
+
+/** Sums every company in the cells by industry for one quarter. */
+function aggregate(cells: CellList, period: PeriodId): ByIndustry {
+  const out = INDUSTRIES.map(zeroAgg);
+  for (const cell of cells) {
+    for (const company of companiesIn(cell)) addCompany(out[industryIndex(company.industry)], company, period);
+  }
+  return out;
+}
+
+// ---- Memoised national tables: base facts do not depend on the measure, so the key is the quarter ----
+
+const stateMemo = new Map<PeriodId, Map<string, ByIndustry>>();
+const usMemo = new Map<PeriodId, ByIndustry>();
+
+function stateTable(period: PeriodId): Map<string, ByIndustry> {
+  let table = stateMemo.get(period);
+  if (!table) {
+    table = new Map(STATE_LIST.map(({ st }) => [st, aggregate(cellsIn({ level: "state", st }), period)]));
+    stateMemo.set(period, table);
+  }
+  return table;
+}
+
+function usTable(period: PeriodId): ByIndustry {
+  let total = usMemo.get(period);
+  if (!total) {
+    const sum = INDUSTRIES.map(zeroAgg);
+    for (const byIndustry of stateTable(period).values()) byIndustry.forEach((a, i) => addAgg(sum[i], a));
+    total = sum;
+    usMemo.set(period, total);
+  }
+  return total;
+}
+
+const EMPTY_BY_INDUSTRY: ByIndustry = INDUSTRIES.map(zeroAgg);
+
+/** A place's sums by industry for one quarter: memoised for the US and states, computed for smaller places. */
+function placeAggs(place: Place, period: PeriodId): ByIndustry {
+  switch (place.level) {
+    case "us":
+      return usTable(period);
+    case "state":
+      return stateTable(period).get(place.st) ?? EMPTY_BY_INDUSTRY;
+    default:
+      return aggregate(cellsIn(place), period);
+  }
+}
+
+/** Collapses by-industry sums to one industry, or to all of them when `industry` is null. */
+function pick(byIndustry: ByIndustry, industry: number | null): Agg {
+  if (industry !== null) return byIndustry[industry];
+  const sum = zeroAgg();
+  for (const a of byIndustry) addAgg(sum, a);
+  return sum;
+}
+
+const filterOf = (q: Query): number | null => (q.industry === null ? null : industryIndex(q.industry));
+
+// ---- Rows ----
+
+const NULL_CELLS: Readonly<Record<ColumnId, null>> = Object.freeze({
+  value: null,
+  changePrior: null,
+  pctPrior: null,
+  changeFive: null,
+  cagr: null,
+});
+
+/**
+ * The five cells for one row. Facts are read at the quarter, a year earlier and five years earlier;
+ * a row with no companies at all gets null in every cell (shown as "no data"), never 0 or NaN.
+ */
+function rowCells(q: Query, aggAt: (period: PeriodId) => Agg): Record<ColumnId, number | null> {
+  const now = aggAt(q.period);
+  if (now.count === 0) return { ...NULL_CELLS };
+  const prior = priorYear(q.period);
+  const five = fiveYearsAgo(q.period);
+  return cellsFrom(q.measure, now, prior ? aggAt(prior) : null, five ? aggAt(five) : null);
+}
+
+/** Wraps a per-quarter source so each quarter is computed at most once per call. */
+function perPeriod<T>(compute: (period: PeriodId) => T): (period: PeriodId) => T {
+  const seen = new Map<PeriodId, T>();
+  return (period) => {
+    let value = seen.get(period);
+    if (value === undefined) {
+      value = compute(period);
+      seen.set(period, value);
+    }
+    return value;
+  };
+}
+
+const placeId = (place: Place): string => {
+  switch (place.level) {
+    case "us":
+      return "us";
+    case "state":
+      return place.st;
+    case "zip3":
+      return place.zip3;
+    case "county":
+      return place.county;
+  }
+};
+
+/**
+ * The place's own total row (for headings and the map's legend).
+ * @param q The query; its industry filter applies.
+ * @returns A row named by placeName; all cells null when the place has no companies.
+ * @throws Error for an unknown industry.
+ */
+export function placeTotal(q: Query): Row {
+  const industry = filterOf(q);
+  return {
+    id: placeId(q.place),
+    name: placeName(q.place),
+    cells: rowCells(q, (p) => pick(placeAggs(q.place, p), industry)),
+  };
+}
+
+/**
+ * One row per child place, in children() order: states at the US level, ZIP3s in a state, and in a
+ * ZIP3 each county's part inside that ZIP3 (so the rows sum to the ZIP3). A county has no child rows.
+ * Row ids are the state code, the ZIP3 or the county FIPS; names are the state name, the ZIP3 and the
+ * county name.
+ * @param q The query; its industry filter applies.
+ * @returns Rows; a child with no companies has null cells.
+ * @throws Error for an unknown industry.
+ */
+export function placeRows(q: Query): Row[] {
+  const industry = filterOf(q);
+  const { place } = q;
+  return children(place).map((child): Row => {
+    switch (child.level) {
+      case "state": {
+        const name = STATE_LIST.find((s) => s.st === child.st)?.name ?? child.st;
+        return { id: child.st, name, cells: rowCells(q, (p) => pick(placeAggs(child, p), industry)) };
+      }
+      case "zip3":
+        return { id: child.zip3, name: child.zip3, cells: rowCells(q, (p) => pick(placeAggs(child, p), industry)) };
+      case "county": {
+        const part = cellsIn(child).filter((c) => place.level !== "zip3" || c.zip3 === place.zip3);
+        return {
+          id: child.county,
+          name: countyName(child.county),
+          cells: rowCells(q, (p) => pick(aggregate(part, p), industry)),
+        };
+      }
+      case "us":
+        throw new Error("The US is never a child place");
+    }
+  });
+}
+
+/**
+ * One row per industry for the place, in INDUSTRIES order. The industry filter does not apply: the
+ * table always lists every industry.
+ * @param q The query.
+ * @returns Rows; an industry with no companies in the place has null cells.
+ */
+export function industryRows(q: Query): Row[] {
+  const aggsAt = perPeriod((p) => placeAggs(q.place, p));
+  return INDUSTRIES.map((ind, i) => ({ id: ind.id, name: ind.name, cells: rowCells(q, (p) => aggsAt(p)[i]) }));
+}
+
+/** Rows for the place's companies that pass `keep`, in cell order. */
+function companyRowsWhere(q: Query, keep: (company: Readonly<Company>) => boolean): Row[] {
+  const rows: Row[] = [];
+  for (const cell of cellsIn(q.place)) {
+    for (const company of companiesIn(cell)) {
+      if (!keep(company)) continue;
+      rows.push({
+        id: company.id,
+        name: company.name,
+        cells: rowCells(q, (p) => ({ ...companyFacts(company, p), count: 1 })),
+      });
+    }
+  }
+  return rows;
+}
+
+/**
+ * One row per company of an industry in the place, in cell order. Ids are company ids.
+ * @param q The query (its own industry filter is not used).
+ * @param industry Industry id.
+ * @returns Rows; a company without sales in a quarter has 0 facts there, so its change columns may be
+ *   null (no base), but never NaN.
+ * @throws Error for an unknown industry.
+ */
+export function companyRows(q: Query, industry: string): Row[] {
+  industryIndex(industry);
+  return companyRowsWhere(q, (c) => c.industry === industry);
+}
+
+const COMPANY_ID = /^(\d{5})-(\d{3})-\d+$/;
+
+function findCompany(id: string): Readonly<Company> {
+  const m = COMPANY_ID.exec(id);
+  const company = m ? companiesIn({ county: m[1], zip3: m[2] }).find((c) => c.id === id) : undefined;
+  if (!company) throw new Error(`Unknown company "${id}"`);
+  return company;
+}
+
+/**
+ * The measure in every quarter, for the trend chart.
+ * @param q The query (place and measure; the industry filter applies only to the place total).
+ * @param ref A company id, else an industry id within the place, else (empty) the place total.
+ * @returns One point per quarter in PERIODS order; null where the measure is undefined or the
+ *   industry has no companies in the place.
+ * @throws Error for an unknown company or industry.
+ */
+export function series(
+  q: Query,
+  ref: { industry?: string; company?: string },
+): { period: PeriodId; value: number | null }[] {
+  let aggAt: (period: PeriodId) => Agg;
+  if (ref.company !== undefined) {
+    const company = findCompany(ref.company);
+    aggAt = (p) => ({ ...companyFacts(company, p), count: 1 });
+  } else {
+    const industry = ref.industry !== undefined ? industryIndex(ref.industry) : filterOf(q);
+    aggAt = (p) => pick(placeAggs(q.place, p), industry);
+  }
+  return PERIODS.map((period) => {
+    const agg = aggAt(period);
+    return { period, value: agg.count === 0 ? null : measureOf(agg, q.measure) };
+  });
+}
+
+/**
+ * Sorts rows by one column without changing the input; nulls go last in both directions.
+ * @param rows Rows to sort.
+ * @param column Column to sort by.
+ * @param dir Direction for non-null values.
+ * @returns A new, sorted array (stable for ties).
+ */
+export function sortRows(rows: readonly Row[], column: ColumnId, dir: "asc" | "desc"): Row[] {
+  return [...rows].sort((a, b) => compareNullsLast(a.cells[column], b.cells[column], dir));
+}
+
+/**
+ * The top or bottom N customers or industries of the place by one column.
+ * @param q The query; for customers its industry filter applies, for industries it does not.
+ * @param opts What to rank, which end, how many and by which column.
+ * @returns At most n rows, best first for "top" and smallest first for "bottom", ties broken by id.
+ *   Rows whose ranked cell is null are excluded, so fewer than n may come back.
+ * @throws Error for an unknown industry.
+ */
+export function topN(
+  q: Query,
+  opts: { kind: "customers" | "industries"; direction: "top" | "bottom"; n: 5 | 10 | 20; column: ColumnId },
+): Row[] {
+  const industry = filterOf(q);
+  const rows =
+    opts.kind === "industries"
+      ? industryRows(q)
+      : companyRowsWhere(q, (c) => industry === null || industryIndex(c.industry) === industry);
+  const dir = opts.direction === "top" ? "desc" : "asc";
+  return rows
+    .filter((r) => r.cells[opts.column] !== null)
+    .sort((a, b) => compareNullsLast(a.cells[opts.column], b.cells[opts.column], dir) || (a.id < b.id ? -1 : 1))
+    .slice(0, opts.n);
+}
+
+// ---- Caption ----
+
+const BREAKDOWN: Record<Exclude<Place["level"], "county">, string> = {
+  us: "by state",
+  state: "by three-digit ZIP code",
+  zip3: "by county, counting only the part of each county inside this ZIP3",
+};
+
+/**
+ * The caption under the map, restating the current selection in plain words.
+ * @param q The query.
+ * @param column The column that shades the map and sorts the table.
+ * @returns Caption text naming the place, measure, quarter, column and industry.
+ * @throws Error for an unknown industry.
+ */
+export function caption(q: Query, column: ColumnId): string {
+  const industry = filterOf(q);
+  const industryText = industry === null ? "all industries" : INDUSTRIES[industry].name;
+  const measure = MEASURE_LABELS[q.measure].toLowerCase();
+  const subject = column === "value" ? measure : `${CAPTION_PHRASES[column]} in ${measure}`;
+  const name = placeName(q.place);
+  const where = `${subject} in ${name}${name.includes(",") ? "," : ""} in ${q.period}`;
+  const hover = "Hovering over an industry shows a line chart of the measure.";
+  if (q.place.level === "county") {
+    return (
+      `This shows the ${where} for the whole county, across ${industryText}. ` +
+      `Click a column header to sort the table by it. ${hover}`
+    );
+  }
+  const greater = column === "value" ? measure : CAPTION_PHRASES[column];
+  return (
+    `This map shows the ${where}, ${BREAKDOWN[q.place.level]}, across ${industryText}. ` +
+    `Darker greens correspond with greater ${greater}. ` +
+    `Click a column header to sort the table and shade the map by it. ${hover}`
+  );
+}

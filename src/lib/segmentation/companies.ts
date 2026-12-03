@@ -24,8 +24,10 @@ export interface Company {
   zip3: string;
 }
 
-/** Every (county, ZIP3) pair that overlaps, in the order of cells.json. */
-export const CELLS: Cell[] = (cellData.cells as [string, string][]).map(([county, zip3]) => ({ county, zip3 }));
+/** Every (county, ZIP3) pair that overlaps, in the order of cells.json. Frozen, as is each cell. */
+export const CELLS: readonly Readonly<Cell>[] = Object.freeze(
+  (cellData.cells as [string, string][]).map(([county, zip3]) => Object.freeze({ county, zip3 })),
+);
 
 const cellKey = (cell: Cell): string => `${cell.county}-${cell.zip3}`;
 
@@ -140,7 +142,7 @@ function profileOf(id: string): CompanyProfile {
 
 // ---- Companies ----
 
-const companyCache = new Map<string, Company[]>();
+const companyCache = new Map<string, readonly Readonly<Company>[]>();
 
 const pick = <T>(list: T[], unit: number): T => list[Math.floor(unit * list.length)];
 
@@ -148,23 +150,24 @@ function makeCompany(cell: Cell, index: number, number: number): Company {
   const id = `${cellKey(cell)}-${index}`;
   const rand = mulberry32(hashString(`companies|name|${id}`));
   const name = `${pick(NAME_STARTS, rand())}${pick(NAME_ENDS, rand())} ${pick(NAME_KINDS, rand())} ${number}`;
-  profileOf(id);
-  return { id, name, industry: pickIndustry(id), county: cell.county, zip3: cell.zip3 };
+  return Object.freeze({ id, name, industry: pickIndustry(id), county: cell.county, zip3: cell.zip3 });
 }
 
 /**
  * The companies of one cell, generated on first request and cached.
  * @param cell A (county, ZIP3) pair.
- * @returns The same array on every call (do not mutate it); empty for a cell with no companies and
- *   for a pair that is not in CELLS.
+ * @returns The same frozen array of frozen companies on every call; empty for a cell with no
+ *   companies and for a pair that is not in CELLS.
  */
-export function companiesIn(cell: Cell): Company[] {
+export function companiesIn(cell: Cell): readonly Readonly<Company>[] {
   const key = cellKey(cell);
   let companies = companyCache.get(key);
   if (companies) return companies;
   const counted = CELL_COUNTS.get(key);
   if (!counted) return [];
-  companies = Array.from({ length: counted.count }, (_, i) => makeCompany(cell, i, counted.firstNumber + i));
+  companies = Object.freeze(
+    Array.from({ length: counted.count }, (_, i) => makeCompany(cell, i, counted.firstNumber + i)),
+  );
   companyCache.set(key, companies);
   return companies;
 }

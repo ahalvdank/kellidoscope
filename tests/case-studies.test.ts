@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
 import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
@@ -226,8 +227,15 @@ describe("Segmentation dashboard case study copy", () => {
     expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
   });
 
-  it("never mentions a redesign", () => {
+  it("never mentions a redesign, in the copy or anywhere in the site's source", () => {
     expect(seg).not.toMatch(/redesign/i);
+    const files = ["content", "src", "public"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && /\.(md|ts|tsx|astro|mjs|css|html|txt|json)$/.test(e.name))
+        .map((e) => join(e.parentPath, e.name)),
+    );
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((f) => /redesign/i.test(readFileSync(f, "utf8")))).toEqual([]);
   });
 
   it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {

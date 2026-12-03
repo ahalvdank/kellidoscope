@@ -33,7 +33,7 @@ export function fiveYearsAgo(p: PeriodId): PeriodId | null {
 const SEED = "segmentation-synthetic-v1";
 
 /** FNV-1a string hash to an unsigned 32-bit integer. */
-function hashString(s: string): number {
+export function hashString(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -43,7 +43,7 @@ function hashString(s: string): number {
 }
 
 /** mulberry32: returns a generator of floats in [0, 1). */
-function mulberry32(seed: number): () => number {
+export function mulberry32(seed: number): () => number {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -54,7 +54,7 @@ function mulberry32(seed: number): () => number {
 }
 
 /** A stable float in [0, 1) from a label, independent of the period. */
-function unitFromKey(key: string): number {
+export function unitFromKey(key: string): number {
   return mulberry32(hashString(`${SEED}|${key}`))();
 }
 

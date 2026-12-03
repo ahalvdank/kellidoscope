@@ -14,15 +14,21 @@ export interface SectionReader {
 }
 
 const H2_TEXT = /^<h2\b[^>]*>([\s\S]*?)<\/h2>/;
-const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
-/** A heading's inner HTML as plain text: tags dropped, the common entities decoded. */
+/** Decodes numeric (&#38;, &#x26; as Astro emits) and the basic named entities; leaves others as written. */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (entity, body: string) => {
+    if (body[0] !== "#") return NAMED[body.toLowerCase()] ?? entity;
+    const code = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+    return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+}
+
+/** A heading's inner HTML as plain text: tags dropped, entities decoded. */
 function plainHeading(sectionHtml: string): string {
   const inner = H2_TEXT.exec(sectionHtml)?.[1] ?? "";
-  return inner
-    .replace(/<[^>]+>/g, "")
-    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity])
-    .trim();
+  return decodeEntities(inner.replace(/<[^>]+>/g, "")).trim();
 }
 
 const H2_START = /<h2\b[^>]*\bid="([^"]+)"[^>]*>/g;

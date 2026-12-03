@@ -1,3 +1,4 @@
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { describe, expect, it } from "vitest";
 import { splitSections } from "../src/lib/sections";
 
@@ -48,5 +49,20 @@ describe("splitSections", () => {
       { id: "third", text: "Q&A view" },
     ]);
     expect(splitSections("<p>Only an intro.</p>", "t.md").headings()).toEqual([]);
+  });
+
+  it("decodes the hex entities Astro's own Markdown renderer emits in headings", async () => {
+    // The same renderer the copy collection uses; it writes & as &#x26; and < as &#x3C;.
+    const md = await createMarkdownProcessor();
+    const { code } = await md.render("Lead.\n\n## Q&A: 1 < 2 is *true*\n\nBody.\n");
+    expect(code).toContain("&#x26;");
+    expect(code).toContain("&#x3C;");
+    const [heading] = splitSections(code, "t.md").headings();
+    expect(heading.text).toBe("Q&A: 1 < 2 is true");
+  });
+
+  it("decodes decimal and named entities too", () => {
+    const s = splitSections('<h2 id="a">A &#38; B &amp; C &gt; D &#39;E&#39; &quot;F&quot;</h2>', "t.md");
+    expect(s.headings()[0].text).toBe(`A & B & C > D 'E' "F"`);
   });
 });

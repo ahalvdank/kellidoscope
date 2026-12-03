@@ -21,7 +21,7 @@ const INPUT: LlmsInputs = {
   ],
   background: {
     roles: [
-      { org: "Acme", title: "Manager", dates: "2020 – 2022", track: "Full-Time Operating", summary: "Cut time **40%**.", artifact: { label: "Acme work", href: "/projects/acme" } },
+      { org: "Acme", title: "Manager", dates: "2020 – 2022", track: "Full-Time Operating", summary: "Cut time **40%**.", artifact: { label: "Acme work", href: "/projects/acme", summary: "A **tool** I built." } },
       { org: "Beta", title: "Analyst", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis." },
     ],
     education: "BS, **Tech** (2018)",
@@ -122,7 +122,7 @@ describe("buildLlmsFullTxt", () => {
   });
 
   it("lists a role's supporting artifact after its summary, as an absolute URL", () => {
-    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\n- [Acme work](https://example.test/projects/acme/)\n\n### Beta");
+    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\n- [Acme work](https://example.test/projects/acme/): A tool I built.\n\n### Beta");
     expect(text).toContain("### Beta\n\nAnalyst, 2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n");
   });
 

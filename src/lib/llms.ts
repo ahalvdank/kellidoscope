@@ -17,7 +17,7 @@ export interface LlmsInputs {
     links: { label: string; href: string }[];
   }[];
   background: {
-    roles: { org: string; title: string; dates: string; track: string; summary: string; artifact?: { label: string; href: string } }[];
+    roles: { org: string; title: string; dates: string; track: string; summary: string; artifact?: { label: string; href: string; summary: string } }[];
     education: string;
   };
   howIBuild: { body: string; stack: string[]; principles: { heading: string; items: { title: string; detail: string }[] } };
@@ -135,7 +135,7 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
   lines.push("## Operating background", "");
   for (const role of input.background.roles) {
     lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates} (${role.track})`, "", plainText(role.summary), "");
-    if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)})`, "");
+    if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)}): ${plainText(role.artifact.summary)}`, "");
   }
   lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
   lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", `## ${input.howIBuild.principles.heading}`, "");

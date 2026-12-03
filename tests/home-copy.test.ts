@@ -111,6 +111,14 @@ describe("home page structure", () => {
     expect(study).toContain("Trade ideas that originate in the ML models are currently shown as shadow");
   });
 
+  it("the segmentation artifact names the original's audience and says what the rebuild lets a visitor do", () => {
+    const role = item(block("background"), "    - org: McMaster-Carr");
+    expect(role).toContain(
+      'summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The synthetic-data rebuild drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."',
+    );
+    expect(role).not.toMatch(/early stage|one view|some marketing/i);
+  });
+
   it("states three operating principles", () => {
     expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(3);
   });

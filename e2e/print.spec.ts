@@ -141,6 +141,30 @@ test("segmentation dashboard case study prints its synthetic-data badge and disc
   expectEndsPrinted(printed, last, "last paragraph");
 });
 
+test("segmentation dashboard prints the whole place list and industry table, unclipped", async ({ page }) => {
+  await page.goto("/projects/segmentation-dashboard/");
+  await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
+  await page.emulateMedia({ media: "print" });
+  const list = page.getByRole("list", { name: "States" });
+  const table = page.getByTestId("table-scroll");
+  for (const [box, label] of [
+    [list, "place list"],
+    [table, "industry table"],
+  ] as const) {
+    const m = await box.evaluate((el) => ({
+      height: el.scrollHeight - el.clientHeight,
+      width: el.scrollWidth - el.clientWidth,
+      overflow: getComputedStyle(el).overflow,
+    }));
+    expect(m.overflow, `${label} overflow`).toBe("visible");
+    expect(m.height, `${label} hidden rows`).toBeLessThanOrEqual(0);
+    expect(m.width, `${label} hidden columns`).toBeLessThanOrEqual(0);
+  }
+  const printed = compact(await printedText(page));
+  // The last state in the list sits far below a screen-sized scroll box.
+  expect(printed).toContain(compact(await list.locator("li").last().innerText()));
+});
+
 test("case-study jump links and the next-case-study link do not print", async ({ page }) => {
   for (const [path, hidden] of [
     ["/projects/catalog-pipelines/", ["On this page", "Next case study"]],

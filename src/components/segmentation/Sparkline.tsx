@@ -30,6 +30,40 @@ function runs(ys: (number | null)[]): [number, number][][] {
   return out;
 }
 
+/**
+ * The box above a table that shows the trend of the hovered or focused row, or a prompt when none is.
+ * @param props.name The active row's name, or null for none.
+ * @param props.measureLower The measure in lower case, for the label.
+ * @param props.points The active row's series (ignored when name is null).
+ * @param props.prompt Text shown when no row is active.
+ */
+export function TrendPanel(props: {
+  name: string | null;
+  measureLower: string;
+  points: { period: PeriodId; value: number | null }[] | null;
+  prompt: string;
+}): JSX.Element {
+  const { name, measureLower, points } = props;
+  return (
+    // A fixed height, so showing a trend on hover never moves the table under the pointer.
+    <div className="h-28 overflow-hidden rounded border border-slate-200 p-2">
+      {name !== null && points !== null && points.length > 0 ? (
+        <>
+          <p className="text-xs font-medium text-slate-700">
+            {name}: {measureLower} by quarter
+          </p>
+          <Sparkline
+            label={`${name}: ${measureLower} by quarter, ${points[0].period} to ${points[points.length - 1].period}`}
+            points={points}
+          />
+        </>
+      ) : (
+        <p className="text-xs text-slate-600">{props.prompt}</p>
+      )}
+    </div>
+  );
+}
+
 /** A small hand-rolled SVG line chart of one industry's measure over every period. */
 export default function Sparkline({ label, points }: Props): JSX.Element {
   const ys = points.map((p) => p.value);

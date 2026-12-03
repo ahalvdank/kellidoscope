@@ -20,6 +20,12 @@ describe("addFacts", () => {
   it("sums all four fields", () => {
     expect(addFacts(facts(1, 2, 3, 4), facts(10, 20, 30, 40))).toEqual(facts(11, 22, 33, 44));
   });
+  it("freezes ZERO_FACTS, so it cannot be changed through a shared reference", () => {
+    expect(() => {
+      (ZERO_FACTS as { orders: number }).orders = 1;
+    }).toThrow(TypeError);
+    expect(ZERO_FACTS.orders).toBe(0);
+  });
   it("treats ZERO_FACTS as the identity", () => {
     expect(addFacts(facts(1, 2, 3, 4), ZERO_FACTS)).toEqual(facts(1, 2, 3, 4));
   });

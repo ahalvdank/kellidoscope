@@ -77,7 +77,7 @@ const copy = defineCollection({
               // Full-time operating roles are drawn with an accent so they stand out from MBA-era roles.
               track: z.enum(["Full-Time Operating", "MBA Investing"]),
               // A site page that supports this role and has no card of its own; the label is the whole link text.
-              artifact: textLink.optional(),
+              artifact: textLink.extend({ summary: z.string() }).optional(),
             }),
           )
           .min(1),

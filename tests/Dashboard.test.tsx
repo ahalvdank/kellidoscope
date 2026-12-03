@@ -15,7 +15,7 @@ vi.mock("../src/data/segmentation/states", async (importOriginal) => ({
 import { LOADING_HINT } from "../src/components/LoadingHint";
 import IndustryTable from "../src/components/segmentation/IndustryTable";
 import { COMPANY_LIMIT, SYNTHETIC_COMPANIES } from "../src/components/segmentation/IndustriesView";
-import SegmentationDashboard from "../src/components/segmentation/SegmentationDashboard";
+import SegmentationDashboard, { FALLBACK_GAP_MS, FULL_IDLE_MS, eachWhenIdle } from "../src/components/segmentation/SegmentationDashboard";
 import { INDUSTRIES } from "../src/data/segmentation/industries";
 import { LATEST } from "../src/lib/segmentation/generate";
 import { caption, companyRows, industryRows, sortRows, topN, type Query } from "../src/lib/segmentation/queries";
@@ -543,5 +543,90 @@ describe("IndustryTable", () => {
     );
     const cells = [...bodyRows()[0].querySelectorAll("td")].map((c) => c.textContent);
     expect(cells).toEqual(["n/a", "n/a", "n/a", "n/a", "+5%"]);
+  });
+});
+
+describe("eachWhenIdle", () => {
+  /** A controllable requestIdleCallback: each test hands out idle periods with chosen time left. */
+  let pending: Map<number, IdleRequestCallback>;
+  let nextId: number;
+  function installIdle(): void {
+    pending = new Map();
+    nextId = 1;
+    window.requestIdleCallback = ((cb: IdleRequestCallback) => {
+      pending.set(nextId, cb);
+      return nextId++;
+    }) as typeof window.requestIdleCallback;
+    window.cancelIdleCallback = (id: number) => {
+      pending.delete(id);
+    };
+  }
+  /** Runs the one pending idle callback with `left` ms remaining in the period. */
+  function idlePeriod(left: number): void {
+    expect(pending.size).toBe(1);
+    const [[id, cb]] = [...pending];
+    pending.delete(id);
+    cb({ didTimeout: false, timeRemaining: () => left });
+  }
+  afterEach(() => {
+    delete (window as Partial<Window>).requestIdleCallback;
+    delete (window as Partial<Window>).cancelIdleCallback;
+    vi.useRealTimers();
+  });
+
+  it("does one item per idle period, and the first only in a nearly full period", () => {
+    installIdle();
+    const done: number[] = [];
+    eachWhenIdle([1, 2, 3], (n) => done.push(n));
+    idlePeriod(FULL_IDLE_MS - 1);
+    expect(done).toEqual([]);
+    idlePeriod(50);
+    expect(done).toEqual([1]);
+    idlePeriod(50);
+    idlePeriod(50);
+    expect(done).toEqual([1, 2, 3]);
+    expect(pending.size).toBe(0);
+  });
+
+  it("waits for a period with as much time left as the last item took", () => {
+    installIdle();
+    // Each item appears to take 30 ms.
+    let clock = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => clock);
+    const done: number[] = [];
+    eachWhenIdle([1, 2], (n) => {
+      clock += 30;
+      done.push(n);
+    });
+    idlePeriod(50);
+    idlePeriod(20);
+    expect(done).toEqual([1]);
+    idlePeriod(30);
+    expect(done).toEqual([1, 2]);
+  });
+
+  it("cancel stops the remaining work", () => {
+    installIdle();
+    const done: number[] = [];
+    const cancel = eachWhenIdle([1, 2, 3], (n) => done.push(n));
+    idlePeriod(50);
+    cancel();
+    expect(pending.size).toBe(0);
+    expect(done).toEqual([1]);
+  });
+
+  it("without requestIdleCallback, runs one item every FALLBACK_GAP_MS", () => {
+    vi.useFakeTimers();
+    const done: number[] = [];
+    const cancel = eachWhenIdle([1, 2, 3], (n) => done.push(n));
+    vi.advanceTimersByTime(FALLBACK_GAP_MS - 1);
+    expect(done).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(done).toEqual([1]);
+    vi.advanceTimersByTime(FALLBACK_GAP_MS);
+    expect(done).toEqual([1, 2]);
+    cancel();
+    vi.advanceTimersByTime(FALLBACK_GAP_MS * 4);
+    expect(done).toEqual([1, 2]);
   });
 });

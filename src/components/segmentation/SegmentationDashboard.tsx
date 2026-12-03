@@ -80,24 +80,51 @@ function liveCaption(view: View, query: Query): string {
     : `Industries in ${where}, by ${measure}. Choose an industry to list its companies; hovering over one shows a line chart of the measure.`;
 }
 
-/** Runs `work` for each item when the browser is idle, one item per callback; returns a cancel function. */
-function eachWhenIdle<T>(items: readonly T[], work: (item: T) => void): () => void {
+/** The longest idle period a browser grants is 50 ms; an item of unknown cost waits for one this long. */
+export const FULL_IDLE_MS = 45;
+/** Without requestIdleCallback (Safari), the gap between items, so they never crowd user input. */
+export const FALLBACK_GAP_MS = 250;
+
+/**
+ * Runs `work` for each item while the browser is idle, at most one item per idle period. An item starts
+ * only when the period has room for it: as long as the previous item took (capped at FULL_IDLE_MS), or
+ * a nearly full period for the first. Without requestIdleCallback, one item runs every FALLBACK_GAP_MS.
+ * @param items Items, worked through in order.
+ * @param work Called once per item.
+ * @returns A function that cancels the remaining work.
+ */
+export function eachWhenIdle<T>(items: readonly T[], work: (item: T) => void): () => void {
   const idle = typeof window.requestIdleCallback === "function";
   let handle: number | undefined;
   let i = 0;
-  const step = (): void => {
-    if (i >= items.length) return;
+  let lastCost: number | null = null;
+  const runOne = (): void => {
+    const start = performance.now();
     work(items[i++]);
+    lastCost = performance.now() - start;
+  };
+  const onIdle = (deadline: IdleDeadline): void => {
+    const needed = lastCost === null ? FULL_IDLE_MS : Math.min(lastCost, FULL_IDLE_MS);
+    if (deadline.timeRemaining() >= needed) runOne();
+    schedule();
+  };
+  const onTimeout = (): void => {
+    runOne();
     schedule();
   };
   const schedule = (): void => {
-    handle = idle ? window.requestIdleCallback(step) : window.setTimeout(step, 50);
+    if (i >= items.length) {
+      handle = undefined;
+      return;
+    }
+    handle = idle ? window.requestIdleCallback(onIdle) : window.setTimeout(onTimeout, FALLBACK_GAP_MS);
   };
   schedule();
   return () => {
     if (handle === undefined) return;
     if (idle) window.cancelIdleCallback(handle);
     else window.clearTimeout(handle);
+    handle = undefined;
   };
 }
 

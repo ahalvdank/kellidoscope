@@ -3,9 +3,6 @@
 
 export const OWN_AND_AGENT_CODE_CLAUSE = "I wrote code, and AI coding agents acted like my staff engineers and force multipliers";
 export const AI_BUILD_ROLE_SENTENCE = `I was the architect, product manager and engineering team lead. ${OWN_AND_AGENT_CODE_CLAUSE}`;
-/** The VC diligence role clause: he wrote some of that code, AI agents most of it. */
-export const SHARED_CODE_CLAUSE = "I wrote some of the code, and AI coding agents wrote most of it";
-const APPROVED_WROTE_CLAUSES = [OWN_AND_AGENT_CODE_CLAUSE, SHARED_CODE_CLAUSE];
 
 /** A North-American style number: 404-357-9516, (404) 357 9516, +1 404.357.9516. */
 export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
@@ -13,8 +10,8 @@ export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}
 /** Rules for every copy file and every rendered page. Each returns true when the text violates it. */
 const GLOBAL_RULES = [
   // Andrew wrote code himself; AI agents multiplied that work and were not the only coders.
-  // This rule still flags "coded" anywhere, and "wrote" outside the approved clauses above.
-  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(APPROVED_WROTE_CLAUSES.reduce((rest, clause) => rest.split(clause).join(""), t))],
+  // This rule still flags "coded" anywhere, and "wrote" outside the approved clause above.
+  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(OWN_AND_AGENT_CODE_CLAUSE).join(""))],
   [
     "team-lead-outside-role-sentence",
     (t) => (t.match(/engineering team lead/gi) ?? []).length !== t.split(AI_BUILD_ROLE_SENTENCE).length - 1,

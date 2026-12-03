@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { copyViolations, AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
+import { copyViolations, AI_BUILD_ROLE_SENTENCE, OWN_AND_AGENT_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
 
 // Every public sentence must trace to an agreed fact. These rules catch the known ways copy drifts:
 // wrong role wording, scrubbed VC deal data, stale sample numbers, a parity figure, missing
@@ -153,7 +153,7 @@ describe("role wording", () => {
 
   it("VC diligence is designed, directed and approved", () => {
     expect(read("content/copy-vc-diligence.md")).toContain(VC_ROLE);
-    expect(read("content/copy-vc-diligence.md")).toContain("I wrote some of the code, and AI coding agents wrote most of it.");
+    expect(read("content/copy-vc-diligence.md")).toContain(OWN_AND_AGENT_CODE_CLAUSE);
   });
 });
 

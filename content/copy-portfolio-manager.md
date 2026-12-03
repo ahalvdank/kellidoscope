@@ -35,14 +35,14 @@ Seven variants changed depth, attention heads, pooling, position encoding and de
 
 ### Against the LSTM, then size and loss
 
-- **Transformer against LSTM:** mean reconstruction error of 0.353 against 0.396 across four walk-forward folds.
+- **Transformer against LSTM:** lower reconstruction error in all four walk-forward folds, a mean of 0.353 against 0.396.
 - **State size:** the transformer's error was 0.353, 0.309 and 0.292 at 16, 24 and 32 numbers.
 - **Loss design:** a 60-cell sweep (five losses, three state sizes, four folds). At size 32, adding a VICReg variance term lowered the share of the state explained by four obvious inputs from 0.77 to 0.25, with reconstruction error about unchanged (0.292 to 0.290, a gap that is small next to the spread between folds).
 - **Rejected:** a contrastive variational autoencoder retrain failed three of five hard gates and was not promoted.
 
 ### Finding my own defects
 
-I later traced three silent differences between training and serving: input columns in the wrong order, a missing scaling step, and a loader that built 8 attention heads where training used 4, which still loaded the weights without an error. With all three corrected, the serving code reproduced the recorded validation loss (0.1532 against 0.1541). The corrected loader refuses to run unless matching artifacts are present.
+I later traced three silent differences between training and serving: input columns in the wrong order, a missing scaling step, and a loader that built 8 attention heads where training used 4, which still loaded the weights without an error. With all three corrected, the serving code reproduced the recorded validation loss (0.1532 against 0.1541). The corrected loader refuses to run without matching artifacts, and installing them is still pending.
 
 ### Retrains have to earn promotion
 
@@ -51,9 +51,9 @@ The bars were fixed before each run: stability of the learned state, reconstruct
 ## Choosing the number of regimes
 
 - The first version had four states: breakout, churn, neutral and defensive.
-- I compared two, three and four states on held-out likelihood across encoders and covariance types. With full covariance, two states won in four of five alternate holdout windows at state size 16 and in all four walk-forward rotations of the VICReg model at size 32.
+- I compared two, three and four states on held-out likelihood across encoders and covariance types. With full covariance, two states won in four of five alternate holdout windows at state size 16 and in all four walk-forward rotations of the VICReg model at size 32; with diagonal covariance at size 16, four states scored best.
 - Since June 2026 the design uses two states, bull and bear, plus a separate anomaly percentile. Together they reproduced 80% of the old four-state labels.
-- A panel of AI reviewers voted 6 to 0 to replace the hidden Markov model with a Gaussian mixture, because the labels agreed 97 to 100% of the time. I rejected the change: agreement on history showed no benefit, and the transition matrix smooths the turning points where the two disagree.
+- A panel of AI reviewers voted 6 to 0 to replace the hidden Markov model with a Gaussian mixture, because the labels agreed 97 to 100% of the time. I rejected the change: agreement on history measured no benefit from swapping, and keeping the model cost little.
 - Further testing showed the two-state label describes recent momentum and does not forecast returns on its own, so it is used to condition other models.
 
 ## Model engines

@@ -38,6 +38,7 @@ const CASES: Case[] = [
       "394,913 text chunks",
       "Thirteen questions were run.",
       "I was the architect, product manager and engineering team lead.",
+      "The public pipeline repository on GitHub",
     ],
   },
   {

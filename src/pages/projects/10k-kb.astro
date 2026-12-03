@@ -99,24 +99,25 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
     </section>
 
     <section class="max-w-3xl space-y-10">
-      <Disclosure summary="Click for how the pipeline and its filing signals work">
-        <Prose html={html.pipeline} />
-        <Prose html={html.signals} />
-        <div class="space-y-3">
+      <div class="space-y-3">
+        <Disclosure summary="Click for how the pipeline and its filing signals work">
+          <Prose html={html.pipeline} />
+          <Prose html={html.signals} />
           <Prose html={html.rewrite} />
-          <p class="text-sm">
-            <a
-              href={siteConfig.filingsKbRepo}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-goatcounter-click="repo"
-              class="font-medium text-editorial-accent hover:underline"
-            >
-              The public pipeline repository on GitHub ↗
-            </a>
-          </p>
-        </div>
-      </Disclosure>
+        </Disclosure>
+        <!-- Outside the box: the public code stays one click away. -->
+        <p class="text-sm">
+          <a
+            href={siteConfig.filingsKbRepo}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-goatcounter-click="repo"
+            class="font-medium text-editorial-accent hover:underline"
+          >
+            The public pipeline repository on GitHub ↗
+          </a>
+        </p>
+      </div>
       <Prose html={html.role} />
       <Disclosure summary="Click for known limits & sample caveats">
         <Prose html={html.limits} />

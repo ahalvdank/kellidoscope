@@ -14,7 +14,7 @@ function block(key: string): string {
   return match[0];
 }
 
-// The hero as agreed on 2026-12-03. A change here is a deliberate copy decision.
+// The hero per the 2026-12-03 brief. A change here is a deliberate copy decision.
 const HERO = `hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.

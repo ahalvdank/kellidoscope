@@ -182,7 +182,7 @@ describe("fixed copy", () => {
   it("home carries the class-tasting card from PJ3b", () => {
     const home = read("content/copy-home.md");
     expect(home).toContain(
-      "Live Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.",
+      "Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.",
     );
     expect(home).toContain("Built for a Level III class; first pilot not yet run.");
     expect(home).toContain("label: See how it works");

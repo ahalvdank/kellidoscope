@@ -141,7 +141,7 @@ howIBuild:
         detail: Agents do the heavy lifting on synthesis, modeling and adversarial critique; humans own final approval.
 builds:
   heading: Product experiments
-  subtitle: Full-stack consumer, 3D spatial and live multi-user apps built for wine education and collection management.
+  subtitle: Full-stack consumer, 3D spatial and multi-user apps built for wine education and collection management.
   cards:
     - name: Wine journal
       preview: cellarPreview
@@ -157,7 +157,7 @@ builds:
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet
       clip: classTastingClip
       clipCaption: "Screen recording of a staged class on a local copy of the app: invented instructor and students, one wine, reveal and scoring. The instructor's console is on the left, one student's phone on the right."
-      summary: Live Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.
+      summary: Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.
       status: Built for a Level III class; first pilot not yet run.
       links:
         - label: Try the demo class

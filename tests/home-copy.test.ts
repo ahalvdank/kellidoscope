@@ -18,7 +18,7 @@ function block(key: string): string {
 const HERO = `hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil with agentic systems across SEC research, merchandising, and venture diligence.
+  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
   credentials:
     - Kellogg MBA '26
     - Ex-McMaster-Carr (Research & Strategy Mgr)
@@ -92,12 +92,23 @@ describe("home page structure", () => {
     expect(background).not.toContain("/projects/vc-diligence");
   });
 
-  it("lists only model families in live use, and says the committee runs in shadow mode", () => {
+  it("shows the custom regime transformer, drops the retired CatBoost, and says the committee runs in shadow mode", () => {
     const card = item(block("flagships"), "  - name: Portfolio manager");
-    expect(card).toContain("nodes: [LightGBM / XGBoost, Random forest, LSTM volatility forecaster, Hidden Markov regimes]\n");
-    expect(card).not.toMatch(/catboost|transformer/i);
+    expect(card).toContain(
+      "nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]\n",
+    );
+    expect(card).not.toMatch(/catboost/i);
     expect(card).toContain("Specialist agent committee (shadow mode)");
-    expect(readFileSync("content/copy-portfolio-manager.md", "utf8")).not.toMatch(/catboost|transformer/i);
+    const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
+    expect(study).not.toMatch(/catboost/i);
+    expect(study).toContain("## The regime encoder");
+  });
+
+  it("the case study keeps the status next to the work: retrains not promoted, harvesting not switched on", () => {
+    const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
+    expect(study).toContain("Three retrain runs failed them");
+    expect(study).toContain("loss-harvesting scanner is built but not yet switched on");
+    expect(study).toContain("Trade ideas that originate in the ML models are currently shown as shadow");
   });
 
   it("states three operating principles", () => {

@@ -4,7 +4,7 @@ description: "Andrew Kell architects and ships auditable AI systems: a 10-K rese
 hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil with agentic systems across SEC research, merchandising, and venture diligence.
+  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
   credentials:
     - Kellogg MBA '26
     - Ex-McMaster-Carr (Research & Strategy Mgr)
@@ -80,15 +80,18 @@ flagships:
   - name: Portfolio manager
     metric: Daily use since spring 2025
     status: Human-in-the-loop
-    summary: Systematic equity research and decision support, pairing regime-aware ML ensembles with a committee of specialist agents on fundamentals, valuation, macro, catalysts and the devil's-advocate case. The committee runs in shadow mode, a model has to pass promotion gates before it is used, and every trade recommendation needs human approval.
+    summary: "Systematic equity research and decision support with a custom transformer autoencoder I designed and trained for market regimes, separate model engines for 5-day and 63-day horizons, wash-sale and tax-lot checks, and an agent committee running in shadow mode. Retrains that miss their promotion gates are not promoted, and every trade recommendation needs human approval."
     schematic:
       label: Portfolio manager decision loop, ending at human approval
       stages:
         - title: Market data
-        - title: Model ensembles + regime models
-          nodes: [LightGBM / XGBoost, Random forest, LSTM volatility forecaster, Hidden Markov regimes]
+          detail: 60-day windows of 15 market features feed the regime encoder
+        - title: Model engines + regime models
+          nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]
         - title: Specialist agent committee (shadow mode)
           detail: Fundamentals, valuation, macro, catalyst, devil's advocate and knowledge base
+        - title: Tax checks
+          detail: Wash sales across accounts, tax lots and holding periods
         - title: Human approval required
           detail: Every trade recommendation, approved over Telegram
           highlight: true

@@ -173,7 +173,7 @@ test("case-study jump links and the next-case-study link do not print", async ({
     await page.goto(path);
     await page.emulateMedia({ media: "print" });
     const printed = await printedText(page);
-    expect(printed, path).toContain(path.includes("catalog") ? "Known limits" : "What this page leaves out");
+    expect(printed, path).toContain(path.includes("catalog") ? "Known limits" : "About this data");
     for (const text of hidden) expect(printed, `${path}: ${text}`).not.toContain(text);
     await page.emulateMedia({ media: "screen" });
   }

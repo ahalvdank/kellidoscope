@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGE = "/projects/segmentation-dashboard/";
 const PHONE = { width: 390, height: 844 };
 const NOSCRIPT = "The interactive dashboard needs JavaScript. It shows synthetic data only.";
-const DISCLAIMER = /Rebuilt on synthetic data/;
+const DISCLAIMER = /Synthetic data and invented company names\. The original is confidential\./;
 const QUESTIONS_PROSE = /how do the performance measures \(revenue, orders, lines per order and profit\) vary/;
 const LOADING_HINT = "The interactive controls are loading. If they do not respond, the table shows the default view.";
 const SYNTHETIC_COMPANIES = "Synthetic data. Company names are invented.";

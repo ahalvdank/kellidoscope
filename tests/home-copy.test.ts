@@ -111,12 +111,13 @@ describe("home page structure", () => {
     expect(study).toContain("Trade ideas that originate in the ML models are currently shown as shadow");
   });
 
-  it("the segmentation artifact names the original's audience and says what the rebuild lets a visitor do", () => {
+  it("the segmentation artifact names the original's audience, says the data is synthetic and what a visitor can do", () => {
     const role = item(block("background"), "    - org: McMaster-Carr");
     expect(role).toContain(
-      'summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The synthetic-data rebuild drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."',
+      'summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The version here runs on synthetic data and drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."',
     );
-    expect(role).not.toMatch(/early stage|one view|some marketing/i);
+    expect(role).toContain('label: "Interactive artifact: Customer segmentation dashboard (synthetic data)"');
+    expect(role).not.toMatch(/early stage|one view|some marketing|rebuil/i);
   });
 
   it("states three operating principles", () => {

@@ -44,7 +44,12 @@ export function formatCompact(value: number, column: ColumnId, measure: MeasureI
     return new Intl.NumberFormat(LOCALE, { ...PERCENT, maximumFractionDigits: 0 }).format(value);
   }
   if (measure === "linesPerOrder") return new Intl.NumberFormat(LOCALE, { ...MEASURE_FORMATS.linesPerOrder, ...sign }).format(value);
-  const money: Intl.NumberFormatOptions = measure === "orders" ? {} : { style: "currency", currency: "USD" };
+  // Abbreviated money keeps one decimal ("$4.0M", never "$4M"), so a synthetic label never reads like a
+  // round deal figure; the rendered-copy check bans those on the page.
+  const money: Intl.NumberFormatOptions =
+    measure === "orders"
+      ? {}
+      : { style: "currency", currency: "USD", minimumFractionDigits: Math.abs(value) >= 999.5 ? 1 : 0 };
   return new Intl.NumberFormat(LOCALE, { ...money, notation: "compact", maximumFractionDigits: 1, ...sign }).format(value);
 }
 

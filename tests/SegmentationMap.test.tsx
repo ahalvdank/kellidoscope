@@ -445,7 +445,7 @@ describe("DrillMap shading and labels", () => {
   it("labels a large shape with its value and leaves a tiny one to the title", () => {
     const us: Place = { level: "us" };
     const { container } = renderReady(us, rowsFor(us, () => 5_000_000));
-    expect(container.querySelector('text[data-label-for="tx"]')!.textContent).toBe("$5M");
+    expect(container.querySelector('text[data-label-for="tx"]')!.textContent).toBe("$5.0M");
     expect(container.querySelector('text[data-label-for="dc"]')).toBeNull();
   });
 
@@ -520,13 +520,23 @@ describe("DrillMap with real place rows", () => {
 
 describe("formatCompact", () => {
   it("shortens money, counts and percentages for labels, signing changes", () => {
-    expect(formatCompact(5_000_000, "value", "revenue")).toBe("$5M");
+    expect(formatCompact(5_000_000, "value", "revenue")).toBe("$5.0M");
     expect(formatCompact(1234, "value", "orders")).toBe("1.2K");
     expect(formatCompact(-2500, "changePrior", "profit")).toBe("-$2.5K");
     expect(formatCompact(0.034, "pctPrior", "revenue")).toBe("+3%");
     expect(formatCompact(0, "cagr", "orders")).toBe("0%");
     expect(formatCompact(3.456, "value", "linesPerOrder")).toBe("3.46");
     expect(formatCompact(0.5, "changeFive", "linesPerOrder")).toBe("+0.50");
+  });
+
+  it("keeps one decimal on abbreviated money, so a label never reads as a round figure like $4M", () => {
+    expect(formatCompact(4_000_000, "value", "revenue")).toBe("$4.0M");
+    expect(formatCompact(50_000_000, "value", "profit")).toBe("$50.0M");
+    expect(formatCompact(4_049_999, "changeFive", "revenue")).toBe("+$4.0M");
+    expect(formatCompact(12_000, "value", "revenue")).toBe("$12.0K");
+    // Unabbreviated amounts and counts are unchanged.
+    expect(formatCompact(950, "value", "revenue")).toBe("$950");
+    expect(formatCompact(4_000_000, "value", "orders")).toBe("4M");
   });
 });
 

@@ -22,7 +22,14 @@ const TABS: { id: View["tab"]; label: string }[] = [
   { id: "industries", label: "Industries" },
   { id: "topn", label: "Top / Bottom N" },
 ];
-const DASHBOARD_HASH = "#dashboard/";
+const DASHBOARD_ANCHOR = "#dashboard";
+const DASHBOARD_HASH = `${DASHBOARD_ANCHOR}/`;
+
+/** Replaces the URL hash without a history entry or a scroll jump; does nothing if it is already `hash`. */
+function writeHash(hash: string): void {
+  if (window.location.hash === hash) return;
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
+}
 
 const SELECT_CLASS =
   "max-w-full rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700";
@@ -139,8 +146,11 @@ export default function SegmentationDashboard(): JSX.Element {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** True once the hash belongs to the dashboard: it was a dashboard link, or the user changed the view. */
   const ownsHash = useRef(false);
-  /** True between restoring a linked view and the render that shows it: nothing is written meanwhile. */
+  /** True between the mount-time restore of a linked view and the render that shows it: nothing is written meanwhile. */
   const restoring = useRef(false);
+  /** The view of the latest render, for the hashchange listener. */
+  const viewRef = useRef(view);
+  viewRef.current = view;
   /** True when the update in flight may remove the focused control. */
   const focusArmed = useRef(false);
 
@@ -160,34 +170,40 @@ export default function SegmentationDashboard(): JSX.Element {
 
   // Restore a linked view (#dashboard/...) after hydration, and follow later dashboard links.
   useEffect(() => {
-    const restore = (): boolean => {
-      if (!window.location.hash.startsWith(DASHBOARD_HASH)) return false;
-      ownsHash.current = true;
-      restoring.current = true;
-      dispatch({ type: "restore", view: decodeHash(window.location.hash) });
-      const frame = rootRef.current?.closest("#dashboard") ?? rootRef.current;
-      frame?.scrollIntoView?.({ block: "start" });
-      return true;
+    const restore = (onMount: boolean): void => {
+      const hash = window.location.hash;
+      if (hash.startsWith(DASHBOARD_HASH)) {
+        ownsHash.current = true;
+        // Only the mount-time restore shares a commit with the write effect below, which still sees the
+        // initial view; a later link is dispatched outside a commit, so the next render writes it back
+        // in canonical form.
+        if (onMount) restoring.current = true;
+        dispatch({ type: "restore", view: decodeHash(hash) });
+        const frame = rootRef.current?.closest("#dashboard") ?? rootRef.current;
+        frame?.scrollIntoView?.({ block: "start" });
+        return;
+      }
+      // The bare "#dashboard" jump link keeps the view; once the dashboard owns the hash, put the view
+      // back into it (the view did not change, so the write effect does not run).
+      if (!onMount && ownsHash.current && hash === DASHBOARD_ANCHOR) writeHash(encodeHash(viewRef.current));
     };
-    restore();
-    window.addEventListener("hashchange", restore);
-    return () => window.removeEventListener("hashchange", restore);
+    const onHashChange = (): void => restore(false);
+    restore(true);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   // Mirror the view in the hash without a history entry or a scroll jump; never overwrite another
   // anchor until the dashboard owns the hash.
   useEffect(() => {
     if (!ownsHash.current) return;
-    // The restore runs in the same commit as this effect, which still sees the view it replaces; the
-    // next render (the restored view) may write, but the incoming link is never overwritten meanwhile.
+    // The mount-time restore runs in the same commit as this effect, which still sees the initial
+    // view; the next render (the restored view) may write, but the incoming link is never overwritten.
     if (restoring.current) {
       restoring.current = false;
       return;
     }
-    const hash = encodeHash(view);
-    if (window.location.hash !== hash) {
-      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
-    }
+    writeHash(encodeHash(view));
   }, [view]);
 
   // The first US trend sums every state in every quarter; do it a quarter at a time while idle.

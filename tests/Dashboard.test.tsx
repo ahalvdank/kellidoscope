@@ -472,19 +472,40 @@ describe("SegmentationDashboard: URL hash", () => {
     expect(window.location.hash).toBe("#dashboard/us?tab=industries");
   });
 
-  it("follows a later dashboard link but keeps the view for the bare #dashboard jump link", async () => {
-    render(<SegmentationDashboard />);
-    window.history.replaceState(null, "", "#dashboard/tx");
+  /** Sets the hash as a clicked link would and fires hashchange. */
+  function followLink(hash: string): void {
+    window.history.replaceState(null, "", hash);
     act(() => {
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
+  }
+
+  it("follows a later dashboard link; the bare #dashboard jump link keeps the view and writes it back", async () => {
+    render(<SegmentationDashboard />);
+    followLink("#dashboard/tx");
     await settle();
     expect(current()).toBe("Texas");
-    window.history.replaceState(null, "", "#dashboard");
-    act(() => {
-      window.dispatchEvent(new HashChangeEvent("hashchange"));
-    });
+    expect(window.location.hash).toBe("#dashboard/tx");
+    followLink("#dashboard");
     expect(current()).toBe("Texas");
+    expect(window.location.hash).toBe("#dashboard/tx");
+  });
+
+  it("leaves a bare #dashboard jump link alone while the dashboard does not own the hash", () => {
+    render(<SegmentationDashboard />);
+    followLink("#dashboard");
+    expect(window.location.hash).toBe("#dashboard");
+    expect(noCrumbs()).toBe(true);
+  });
+
+  it("writes a later link back in canonical form, and the next change is written too", async () => {
+    render(<SegmentationDashboard />);
+    followLink("#dashboard/oh/999?tab=nope");
+    await settle();
+    expect(current()).toBe("Ohio");
+    expect(window.location.hash).toBe("#dashboard/oh");
+    fireEvent.click(tab("Industries"));
+    expect(window.location.hash).toBe("#dashboard/oh?tab=industries");
   });
 
   it("falls back to the nearest valid place for an unknown hash, never a blank island (Review Focus 2)", () => {

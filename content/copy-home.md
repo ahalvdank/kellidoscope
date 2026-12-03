@@ -66,9 +66,9 @@ background:
       track: Full-Time Operating
       summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team as its throughput rose **~33%**, and designed an LLM copy workflow that cut copy effort per product page **~75%**.
       artifact:
-        label: "Interactive artifact: Customer segmentation dashboard (synthetic-data rebuild)"
+        label: "Interactive artifact: Customer segmentation dashboard (synthetic data)"
         href: /projects/segmentation-dashboard/#dashboard
-        summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The synthetic-data rebuild drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."
+        summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The version here runs on synthetic data and drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."
     - org: ExxonMobil
       title: Commercial Scheduler (Ethane & Ethylene) · Strategic Business Analyst · Process Engineer
       dates: 2018 – 2023

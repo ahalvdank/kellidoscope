@@ -165,10 +165,10 @@ describe("Segmentation dashboard case study copy", () => {
   const segBody = seg.replace(/^---\n[\s\S]*?\n---\n/, "");
   const headings = {
     questions: "The questions it answers",
-    howToRead: "How to read",
+    howToUse: "How to use it",
     design: "Design decisions",
     role: "My role",
-    limits: "What this page leaves out",
+    about: "About this data",
   };
   const at = (h: string) => segBody.indexOf(`\n## ${h}\n`);
   /** Body text of one `## ` section, without its heading. */
@@ -180,7 +180,7 @@ describe("Segmentation dashboard case study copy", () => {
     return next === -1 ? after : after.slice(0, next);
   };
 
-  it("has an intro, then questions, how to read, design decisions, my role and what this page leaves out, in order", () => {
+  it("has an intro, then questions, how to use it, design decisions, my role and about this data, in order", () => {
     const intro = segBody.slice(0, segBody.indexOf("\n## ")).trim();
     expect(intro.length).toBeGreaterThan(0);
     const order = Object.values(headings).map(at);
@@ -215,7 +215,7 @@ describe("Segmentation dashboard case study copy", () => {
 
   it("no number about the original other than spring 2024 and the roughly 100-person department", () => {
     // Numbered-list markers ("1. ") are not claims, so they are dropped first.
-    const about = segBody.slice(0, segBody.indexOf("\n## How to read\n")).replace(/^\d+\. /gm, "");
+    const about = segBody.slice(0, segBody.indexOf("\n## How to use it\n")).replace(/^\d+\. /gm, "");
     const numbers = (about.match(/\d[\d,.]*/g) ?? []).sort();
     expect(numbers).toEqual(["100", "2024"]);
   });
@@ -228,18 +228,18 @@ describe("Segmentation dashboard case study copy", () => {
     expect(role).toContain("scheduled refresh");
   });
 
-  it("how to read names the four map levels, the companies and Top and Bottom N", () => {
-    const read = section(headings.howToRead);
+  it("how to use it names the four map levels, the companies and Top and Bottom N", () => {
+    const read = section(headings.howToUse);
     for (const term of ["whole US", "state", "ZIP3", "county", "companies", "Top", "Bottom", "5, 10 or 20"]) {
       expect(read, term).toContain(term);
     }
-    // The industry filter does not reach the industry table or industry rankings in the rebuild.
+    // The industry filter does not reach the industry table or industry rankings.
     expect(read).toContain("industry filter");
     expect(read).toMatch(/does not apply to the industry tables? or/);
   });
 
-  it("describes the rebuild as it behaves: layout, header scope, Return to geography and the company cap", () => {
-    const read = section(headings.howToRead);
+  it("describes the dashboard as it behaves: layout, header scope, Return to geography and the company cap", () => {
+    const read = section(headings.howToUse);
     expect(read).toContain("the list below the map");
     expect(read).not.toMatch(/beside/);
     expect(read).toMatch(/measure and change column headers?/);
@@ -250,35 +250,45 @@ describe("Segmentation dashboard case study copy", () => {
     const design = section(headings.design);
     expect(design).toContain("On the original's map I used hue as the pre-attentive attribute, with value labels for magnitude.");
     expect(design).not.toMatch(/exact figures|before reading any number|beside/);
-    expect(design).toContain("above the table");
-    expect(section(headings.limits)).toMatch(/On the state and ZIP3 views, land with no ZIP code data/);
+    expect(read).toContain("above the table");
+    expect(section(headings.about)).toMatch(/On the state and ZIP3 views, land with no ZIP code data/);
     const intro = segBody.slice(0, segBody.indexOf("\n## "));
     expect(intro.match(/\bused\b/g)).toHaveLength(1);
   });
 
-  it("design decisions put the caption, hover chart and quarter select after a neutral lead-in", () => {
-    const design = section(headings.design);
-    const leadIn = design.indexOf("\nThis rebuild also adds:\n");
-    expect(leadIn).toBeGreaterThan(-1);
-    for (const item of ["**Hue on the map.**", "**Sort on the column header.**"]) {
-      expect(design.indexOf(item), item).toBeGreaterThan(-1);
-      expect(design.indexOf(item), item).toBeLessThan(leadIn);
-    }
-    const added = design.slice(leadIn);
-    for (const item of ["**A caption sentence.**", "**Trends on hover.**", "**A quarter select.**"]) {
-      expect(added.indexOf(item), item).toBeGreaterThan(-1);
-    }
-    expect(added.match(/^- \*\*/gm)).toHaveLength(3);
+  it("how to use it lists the caption sentence, the hover trend and the quarter select as ordinary features", () => {
+    const read = section(headings.howToUse);
+    expect(read).toMatch(/live sentence restates the selections in plain words/);
+    expect(read).toMatch(/[Hh]overing over or focusing a row shows its measure over time above the table/);
+    expect(read).toMatch(/quarter select changes the period/);
   });
 
-  it("what this page leaves out names synthetic data, invented names, the ZIP3/county rule and the territory drill-downs", () => {
-    const limits = section(headings.limits);
-    expect(limits).toContain("rebuilt on synthetic data");
-    expect(limits).toContain("company names are invented");
-    expect(limits).toMatch(/ZIP3 areas and counties do not nest/);
-    expect(limits).toMatch(/branch ownership territor(y|ies) (is|are) not rebuilt/);
+  it("design decisions keep the four decisions of the original and no list of additions", () => {
+    const design = section(headings.design);
+    const items = ["Hue on the map.", "Short-term and long-term change together.", "Drill-downs.", "Sort on the column header."];
+    for (const item of items) expect(design, item).toContain(`- **${item}**`);
+    expect(design.match(/^- \*\*/gm)).toHaveLength(items.length);
+    expect(design).not.toMatch(/also adds|caption sentence|hover|quarter select/i);
+  });
+
+  it("never talks about a rebuild", () => {
+    expect(seg).not.toMatch(/rebuil/i);
+  });
+
+  it("about this data names synthetic data, invented names, the ZIP3/county rule and the territory drill-downs", () => {
+    const about = section(headings.about);
+    expect(about).toMatch(/data is synthetic/);
+    expect(about).toContain("company names are invented");
+    expect(about).toContain("public US Census boundaries");
+    expect(about).toMatch(/ZIP3 areas and counties do not nest/);
+    expect(about).toContain("most of Alaska, is hatched as no data");
+    expect(about).toContain("The original also drilled down by branch ownership territory, which this page does not include.");
     // Matches LATEST in lib/segmentation/generate.ts and the dashboard chrome.
-    expect(limits).toContain("Q4 Y6 is the latest quarter");
+    expect(about).toContain("Q4 Y6 is the latest quarter");
+  });
+
+  it("the disclaimer states synthetic data, invented names and the confidential original", () => {
+    expect(seg).toContain("\ndisclaimer: Synthetic data and invented company names. The original is confidential.\n");
   });
 
   it("the copy names neither the employer nor the map vendor and never says wrote or coded", () => {
@@ -314,18 +324,18 @@ describe("Segmentation dashboard case study copy", () => {
     expect(description).not.toMatch(/FP&A|leadership|customer service|marketing|three states/i);
   });
 
-  it("the description is one sentence that says Andrew built the original in Tableau and this page is a rebuild", () => {
+  it("the description is one sentence that says Andrew built the original in Tableau and this page shows it on synthetic data", () => {
     const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
     expect(description).toMatch(/Andrew Kell built the original dashboard in Tableau/);
-    expect(description).toMatch(/rebuil/);
+    expect(description).toContain("this page shows it on synthetic data");
     expect(description.match(/[.!?](\s|$)/g)).toHaveLength(1);
     expect(description).not.toMatch(/\d|%|McMaster|\bwrote\b|\bcoded\b|my team/i);
   });
 
-  it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
+  it("the page places intro, questions and how to use it above the dashboard frame, and the rest below it", () => {
     const page = readFileSync("src/pages/projects/segmentation-dashboard.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<a href="#dashboard"[^>]*>\s*Jump to the dashboard[\s\S]*?<\/a>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[^>]*\bid="dashboard"[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<a href="#dashboard"[^>]*>\s*Jump to the dashboard[\s\S]*?<\/a>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToUse\} \/>\s*<\/section>\s*<ProductFrame\b[^>]*\bid="dashboard"[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.about\} \/>\s*<\/section>/,
     );
     expect(page).not.toContain("placeholder");
   });

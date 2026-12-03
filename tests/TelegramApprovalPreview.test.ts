@@ -66,9 +66,10 @@ describe("TelegramApprovalPreview", () => {
     expect(t).not.toMatch(/\$\s?\d/);
   });
 
-  it("the strip reads ML ensemble → regime model → agent committee → my approval on Telegram", async () => {
+  it("the strip reads ML ensemble → regime model → agent committee (shadow) → my approval on Telegram", async () => {
     const t = text(await render());
-    expect(t).toContain("ML ensemble → regime model → agent committee → my approval on Telegram");
+    expect(t).toContain("ML ensemble → regime model → agent committee (shadow) → my approval on Telegram");
+    expect(t).toContain("Agent committee [shadow]:");
     const html = await render();
     expect(html.indexOf("my approval on Telegram")).toBeGreaterThan(html.indexOf("❌ Cancel"));
   });

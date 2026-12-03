@@ -67,7 +67,15 @@ describe("home page entry for the McMaster case studies", () => {
     expect(band).toContain(`- name: Catalog content pipelines`);
     expect(band).toContain(`- name: Segmentation dashboard`);
     expect(band).toContain(`- label: See the pipelines\n          href: ${CATALOG}\n`);
-    expect(band).toContain(`- label: Try the dashboard\n          href: ${SEGMENTATION}\n`);
+    expect(band).toContain(`- label: Try the dashboard\n          href: ${SEGMENTATION}/#dashboard\n`);
+  });
+
+  it("the segmentation card says the rebuild, not the original Tableau dashboard, has the map, table and caption", () => {
+    const band = block("moreWork");
+    expect(band).toContain(
+      'summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau. The rebuild has a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."',
+    );
+    expect(band).not.toMatch(/built in Tableau:/);
   });
 
   it("the Enterprise work band passes the home page's copy rules and never names the employer", () => {

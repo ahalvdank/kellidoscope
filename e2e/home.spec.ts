@@ -119,8 +119,9 @@ test.describe("McMaster case-study links", () => {
     await expect(band.locator("article")).toHaveCount(2);
     const role = page.locator("#background li").filter({ hasText: "McMaster-Carr" });
     await expect(role).toContainText("See the work:");
+    await expect(band.locator(`a[href="${PAGES[0]}"]`)).toHaveCount(1);
+    await expect(band.locator(`a[href="${PAGES[1]}/#dashboard"]`)).toHaveCount(1);
     for (const path of PAGES) {
-      await expect(band.locator(`a[href="${path}"]`)).toHaveCount(1);
       await expect(role.locator(`a[href="${path}"]`)).toHaveCount(1);
       expect((await request.get(`${path}/`)).status(), path).toBe(200);
     }
@@ -137,11 +138,30 @@ test.describe("McMaster case-study links", () => {
       ["How the diligence platform works →", "/projects/vc-diligence"],
       ["How the portfolio manager works →", "/projects/portfolio-manager"],
       ["See the pipelines →", "/projects/catalog-pipelines"],
-      ["Try the dashboard →", "/projects/segmentation-dashboard"],
+      ["Try the dashboard →", "/projects/segmentation-dashboard/#dashboard"],
     ] as const) {
       await expect(page.getByRole("link", { name, exact: true }), name).toHaveAttribute("href", href);
     }
     await expect(page.locator("main").getByRole("link", { name: /^Case study/ })).toHaveCount(0);
+  });
+
+  test("Try the dashboard opens the segmentation page at the dashboard frame", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Try the dashboard →", exact: true }).click();
+    await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/#dashboard$/);
+    const frame = page.getByRole("group", { name: "Interactive dashboard on synthetic data" });
+    await expect(frame).toBeInViewport();
+    const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
+    await expect.poll(() => frame.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
+  });
+
+  test("the old /#more-work anchor still lands on the Enterprise work band", async ({ page }) => {
+    await page.goto("/#more-work");
+    await expect(page.locator("#more-work")).toHaveCount(1);
+    const heading = page.locator("#work h2");
+    await expect(heading).toBeInViewport();
+    const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
+    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
   });
 
   test("the Fund I role links to the VC diligence case study", async ({ page }) => {

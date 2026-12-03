@@ -9,6 +9,7 @@ import cellsJson from "../src/data/segmentation/geo/cells.json";
 import {
   STATES,
   STATE_LIST,
+  STATE_LOAD_TIMEOUT_MS,
   US,
   getGeo,
   loadStateGeo,
@@ -26,6 +27,30 @@ const TERRITORY_FIPS = ["60", "66", "69", "72", "78"];
 const COUNTY_COUNT = 3143;
 /** Path data: absolute M/L/Z commands with integer coordinates. */
 const PATH_RE = /^(M-?\d+ -?\d+(L-?\d+ -?\d+)*Z)+$/;
+
+/** Smallest drawn area, in viewBox units squared: a 6 x 6 square. */
+const MIN_AREA = 36;
+
+/** Net drawn area of a path: outer rings clockwise, holes anticlockwise, so signed areas sum to it. */
+function pathArea(d: string): number {
+  let total = 0;
+  for (const ring of d.split("Z").filter(Boolean)) {
+    const pts = ring.replace("M", "").split("L").map((p) => p.split(" ").map(Number));
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[(i + 1) % pts.length];
+      total += (x1 * y2 - x2 * y1) / 2;
+    }
+  }
+  return Math.abs(total);
+}
+
+/** Every shape is visible and clickable, and arrays run largest first so small shapes draw on top. */
+function expectVisibleLargestFirst(label: string, ds: string[]): void {
+  const areas = ds.map(pathArea);
+  areas.forEach((a, i) => expect(a, `${label} #${i}`).toBeGreaterThanOrEqual(MIN_AREA));
+  for (let i = 1; i < areas.length; i++) expect(areas[i], `${label} order at #${i}`).toBeLessThanOrEqual(areas[i - 1]);
+}
 
 const cells = cellsJson as { counties: [string, string][]; cells: [string, string][] };
 
@@ -55,8 +80,14 @@ describe("national shapes (us.json)", () => {
     expect(US.viewBox).toMatch(/^0 0 \d+ \d+$/);
   });
 
-  it("STATE_LIST mirrors us.json in order", () => {
-    expect(STATE_LIST).toEqual(US.states.map(({ st, fips, name }) => ({ st, fips, name })));
+  it("STATE_LIST lists us.json's states by name", () => {
+    const expected = US.states.map(({ st, fips, name }) => ({ st, fips, name }));
+    expected.sort((a, b) => a.name.localeCompare(b.name));
+    expect(STATE_LIST).toEqual(expected);
+  });
+
+  it(`draws every state with at least ${MIN_AREA} square units, largest first`, () => {
+    expectVisibleLargestFirst("us", US.states.map((s) => s.d));
   });
 });
 
@@ -87,6 +118,8 @@ describe("state files (public/geo/segmentation)", () => {
         expect(c.d).toMatch(PATH_RE);
       }
       expect(gzip([join(STATE_DIR, `${st}.json`)])).toBeLessThanOrEqual(STATE_FILE_LIMIT);
+      expectVisibleLargestFirst(`${st} zip3`, geo.zip3.map((z) => z.d));
+      expectVisibleLargestFirst(`${st} counties`, geo.counties.map((c) => c.d));
     });
   }
 
@@ -128,8 +161,8 @@ describe("cells.json", () => {
 
   it("puts every county, under the same name, in its state's file and nothing else there", () => {
     for (const { st } of STATE_LIST) {
-      const inFile = stateFiles.get(st)!.counties.map((c) => [c.fips, c.name]);
-      const inCells = cells.counties.filter(([f]) => stateOfCounty(f) === st);
+      const inFile = stateFiles.get(st)!.counties.map((c) => [c.fips, c.name]).sort();
+      const inCells = cells.counties.filter(([f]) => stateOfCounty(f) === st).sort();
       expect(inFile, st).toEqual(inCells);
     }
   });
@@ -185,7 +218,10 @@ describe("loadStateGeo", () => {
   it("fetches the state file from the site's own origin", async () => {
     const fetcher = vi.fn(async () => ok(copyOf("pa")));
     const geo = await loadStateGeo("pa", fetcher as unknown as typeof fetch);
-    expect(fetcher).toHaveBeenCalledWith("/geo/segmentation/pa.json");
+    expect(fetcher).toHaveBeenCalledWith(
+      "/geo/segmentation/pa.json",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
     expect(geo.st).toBe("pa");
     expect(geo.counties.length).toBe(stateFiles.get("pa")!.counties.length);
   });
@@ -227,7 +263,36 @@ describe("loadStateGeo", () => {
     for (const body of wrong) {
       const fetcher = vi.fn(async () => ok(body));
       await expect(loadStateGeo("nj", fetcher as unknown as typeof fetch)).rejects.toThrow(/nj/);
+      expect(fetcher).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it("times out a stalled load, aborts it, and retries on the next call", async () => {
+    vi.useFakeTimers();
+    try {
+      let signal: AbortSignal | undefined;
+      const stalled = vi.fn((_url: string, init?: RequestInit) => {
+        signal = init?.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      });
+      const first = loadStateGeo("vt", stalled as unknown as typeof fetch, 15000);
+      const settled = expect(first).rejects.toThrow(/vt.*timed out/);
+      await vi.advanceTimersByTimeAsync(14999);
+      expect(signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await settled;
+      expect(signal?.aborted).toBe(true);
+
+      const fetcher = vi.fn(async () => ok(copyOf("vt")));
+      expect((await loadStateGeo("vt", fetcher as unknown as typeof fetch, 15000)).st).toBe("vt");
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("uses a 15 second default time limit", () => {
+    expect(STATE_LOAD_TIMEOUT_MS).toBe(15000);
   });
 
   it("rejects an unknown state without fetching", async () => {

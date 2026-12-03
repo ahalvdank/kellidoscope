@@ -36,8 +36,8 @@
 // with ZCTA land, and every ZIP3 that any sample point hits, has a cell. A ZIP3 too small for the grid
 // to hit (common in big-bounding-box counties such as Los Angeles or Honolulu) gets one cell, in the
 // county that holds the inside point of its largest ZCTA by land area, so every ZIP3 with a ZCTA in the
-// 50 states and DC appears. A county with no ZCTA land at all takes the ZIP3 of the nearest sampled point
-// in the same state (distance from the county's inside point; ties go to the lower ZIP3). Ties in
+// 50 states and DC appears. A county where no sample point hits a ZIP3 (no ZCTA land, or only ZCTA land
+// the grid missed) takes the ZIP3 of the nearest sampled point in the same state (distance from the county's inside point; ties go to the lower ZIP3). Ties in
 // "largest" go to the lower code.
 //
 // State membership comes from the county: a ZIP3 that crosses a state line is drawn, clipped, in every
@@ -48,8 +48,11 @@
 // centred on that state (which keeps Alaska's Aleutians, across the 180th meridian, in one piece).
 // Shapes are simplified with a fixed interval of SIMPLIFY_UNITS output units (US_SIMPLIFY_UNITS for
 // us.json), then scaled so the longer side is LONGER_SIDE units and rounded to integers; rings that
-// rounding collapses below three points are dropped, but never a feature's last ring. Path data is
-// absolute M/L/Z commands.
+// rounding collapses are dropped. Every shape keeps a visible, clickable footprint: one whose drawn area
+// is under MIN_SIDE x MIN_SIDE (36) square units is drawn as a MIN_SIDE square centred on its largest
+// part. Arrays (us.json states, each state's zip3 and counties) are ordered largest area first, so a
+// renderer drawing in array order puts small shapes, and these squares, on top of their neighbours.
+// Path data is absolute M/L/Z commands; outer rings run clockwise on screen and holes anticlockwise.
 // Output is deterministic: the same inputs give byte-identical files.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -68,6 +71,8 @@ export const LONGER_SIDE = 1000;
 export const SIMPLIFY_UNITS = 1;
 /** Finer interval for us.json, which is drawn large and ships with the page. */
 export const US_SIMPLIFY_UNITS = 0.6;
+/** Smallest drawn footprint: a shape below MIN_SIDE x MIN_SIDE units of area is drawn as that square. */
+export const MIN_SIDE = 6;
 /** Equal-area CRS used only for sampling. */
 const SAMPLE_CRS = "+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +datum=NAD83 +units=m";
 
@@ -276,7 +281,7 @@ export function cellsFrom(
     if (!total) throw new Error(`county ${fips} has no sample point inside it`);
     const pairs = pairArea.get(fips);
     if (!pairs) {
-      // No ZCTA land: nearest sampled ZIP3 point in the same state, measured from the inside point.
+      // No sample point hit a ZIP3: nearest sampled ZIP3 point in the same state, from the inside point.
       const origin = samples.find((p) => p.cf === fips && p.inner) ?? samples.find((p) => p.cf === fips)!;
       let best: Sample | undefined;
       let bestD = Infinity;
@@ -339,33 +344,78 @@ function stateCrs(b: ReturnType<typeof lonLatBox>): { crs: string; metresPerUnit
   return { crs, metresPerUnit: Math.max(widthM, heightM) / LONGER_SIDE };
 }
 
-/** Scales projected features to a LONGER_SIDE box (y down) and renders integer SVG path data. */
-export function toPaths<P>(features: Feature<P>[]): { viewBox: string; paths: { props: P; d: string }[] } {
+type Pt = [number, number];
+
+/** Signed area of a closed ring (shoelace); positive is clockwise on screen (y down). */
+function ringArea(r: Pt[]): number {
+  let a = 0;
+  for (let i = 0; i < r.length; i++) {
+    const [x1, y1] = r[i];
+    const [x2, y2] = r[(i + 1) % r.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return a / 2;
+}
+
+/**
+ * Scales projected features to a LONGER_SIDE box (y down) and renders integer SVG path data.
+ * Outer rings are written clockwise and holes anticlockwise (on screen), so a path's net area is the
+ * absolute value of its summed signed ring areas. A feature whose drawn area would fall below
+ * MIN_SIDE x MIN_SIDE units (it would be invisible or unclickable) is drawn instead as a MIN_SIDE square
+ * centred on its largest part; `area` lets callers draw small shapes last, on top of their neighbours.
+ */
+export function toPaths<P>(features: Feature<P>[]): {
+  viewBox: string;
+  paths: { props: P; d: string; area: number; footprint: boolean }[];
+} {
   const pts = features.flatMap((f) => polygonsOf(f.geometry).flat(2));
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
   const scale = LONGER_SIDE / Math.max(maxX - minX, maxY - minY);
+  const width = Math.round((maxX - minX) * scale);
+  const height = Math.round((maxY - minY) * scale);
+  const toScreen = ([x, y]: Position): Pt => [(x - minX) * scale, (maxY - y) * scale];
+  const ringPath = (r: Pt[]) => `M${r.map(([x, y]) => `${x} ${y}`).join("L")}Z`;
+
   const paths = features.map((f) => {
-    const rings = polygonsOf(f.geometry).flat().map((ring) => {
-      const out: [number, number][] = [];
-      for (const [x, y] of ring) {
-        const p: [number, number] = [Math.round((x - minX) * scale), Math.round((maxY - y) * scale)];
-        const last = out[out.length - 1];
-        if (!last || last[0] !== p[0] || last[1] !== p[1]) out.push(p);
-      }
-      if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
-      return out;
-    });
-    // Rings that rounding collapsed to under three points are dropped, but a feature keeps at least its
-    // longest ring so it never vanishes.
-    let keep = rings.filter((r) => r.length >= 3);
-    if (keep.length === 0) keep = [rings.reduce((a, b) => (b.length > a.length ? b : a), [])];
-    const d = keep.map((r) => `M${r.map(([x, y]) => `${x} ${y}`).join("L")}Z`).join("");
-    if (!d || d === "MZ") throw new Error(`empty shape for ${JSON.stringify(f.properties)}`);
-    return { props: f.properties, d };
+    const rings: Pt[][] = [];
+    for (const poly of polygonsOf(f.geometry)) {
+      poly.forEach((ring, i) => {
+        const out: Pt[] = [];
+        for (const pos of ring) {
+          const [sx, sy] = toScreen(pos);
+          const p: Pt = [Math.round(sx), Math.round(sy)];
+          const last = out[out.length - 1];
+          if (!last || last[0] !== p[0] || last[1] !== p[1]) out.push(p);
+        }
+        if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+        const a = ringArea(out);
+        if (out.length < 3 || a === 0) return; // collapsed by rounding
+        const outer = i === 0;
+        rings.push((a > 0) === outer ? out : out.reverse());
+      });
+    }
+    const area = Math.abs(rings.reduce((sum, r) => sum + ringArea(r), 0));
+    if (area >= MIN_SIDE * MIN_SIDE) return { props: f.properties, d: rings.map(ringPath).join(""), area, footprint: false };
+    // Too small to see or click: a square on the centre of the largest part (unrounded).
+    const parts = polygonsOf(f.geometry).map((poly) => poly[0].map(toScreen));
+    if (parts.length === 0) throw new Error(`empty shape for ${JSON.stringify(f.properties)}`);
+    const biggest = parts.reduce((a, b) => (Math.abs(ringArea(b)) > Math.abs(ringArea(a)) ? b : a));
+    const bx = biggest.map((p) => p[0]);
+    const by = biggest.map((p) => p[1]);
+    const clamp = (v: number, hi: number) => Math.min(Math.max(v, 0), Math.max(hi, 0));
+    const x0 = clamp(Math.round((Math.min(...bx) + Math.max(...bx)) / 2 - MIN_SIDE / 2), width - MIN_SIDE);
+    const y0 = clamp(Math.round((Math.min(...by) + Math.max(...by)) / 2 - MIN_SIDE / 2), height - MIN_SIDE);
+    const square: Pt[] = [[x0, y0], [x0 + MIN_SIDE, y0], [x0 + MIN_SIDE, y0 + MIN_SIDE], [x0, y0 + MIN_SIDE]];
+    return { props: f.properties, d: ringPath(square), area: MIN_SIDE * MIN_SIDE, footprint: true };
   });
-  return { viewBox: `0 0 ${Math.round((maxX - minX) * scale)} ${Math.round((maxY - minY) * scale)}`, paths };
+  return { viewBox: `0 0 ${width} ${height}`, paths };
+}
+
+/** Largest first (ties by id), so a renderer drawing in array order puts small shapes on top. */
+function largestFirst<T extends { area: number }>(rows: T[], id: (r: T) => string): T[] {
+  return [...rows].sort((a, b) => b.area - a.area || id(a).localeCompare(id(b)));
 }
 
 function featureCollection<P>(features: Feature<P>[]): string {
@@ -380,11 +430,16 @@ function buildUs(work: string, states: Feature<StateProps>[]): object {
   const projected = readJson<Collection<StateProps>>(join(work, "states_us.json")).features;
   if (projected.length !== states.length) throw new Error("albersusa dropped a state");
   const { viewBox, paths } = toPaths(projected);
+  const squares = paths.filter((p) => p.footprint).map((p) => p.props.STUSPS);
+  if (squares.length) console.log(`us.json: drawn as a ${MIN_SIDE}-unit square: ${squares.join(" ")}`);
   return {
     viewBox,
-    states: paths
-      .map(({ props, d }) => ({ st: props.STUSPS.toLowerCase(), fips: props.STATEFP, name: props.NAME, d }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
+    states: largestFirst(paths, (p) => p.props.STUSPS).map(({ props, d }) => ({
+      st: props.STUSPS.toLowerCase(),
+      fips: props.STATEFP,
+      name: props.NAME,
+      d,
+    })),
   };
 }
 
@@ -417,11 +472,14 @@ function buildState(
     ...pz.map((f) => ({ properties: { kind: "z" as const, id: f.properties.zip3, name: "" }, geometry: f.geometry })),
   ];
   const { viewBox, paths } = toPaths(tagged);
+  const squares = paths.filter((p) => p.footprint).map((p) => p.props.id);
+  if (squares.length) console.log(`${st}: drawn as a ${MIN_SIDE}-unit square: ${squares.join(" ")}`);
+  const ordered = largestFirst(paths, (p) => p.props.id);
   return {
     st,
     viewBox,
-    zip3: paths.filter((p) => p.props.kind === "z").map((p) => ({ zip3: p.props.id, d: p.d })).sort((a, b) => a.zip3.localeCompare(b.zip3)),
-    counties: paths.filter((p) => p.props.kind === "c").map((p) => ({ fips: p.props.id, name: p.props.name, d: p.d })).sort((a, b) => a.fips.localeCompare(b.fips)),
+    zip3: ordered.filter((p) => p.props.kind === "z").map((p) => ({ zip3: p.props.id, d: p.d })),
+    counties: ordered.filter((p) => p.props.kind === "c").map((p) => ({ fips: p.props.id, name: p.props.name, d: p.d })),
   };
 }
 

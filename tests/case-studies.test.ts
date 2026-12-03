@@ -184,11 +184,46 @@ describe("Segmentation dashboard case study copy", () => {
     }
   });
 
-  it("my role says he built the dashboard himself and that it was one view of a larger segmentation project", () => {
+  it("the intro names the audience, self-serve use by the customer service department and the replaced mainframe pulls", () => {
+    const intro = segBody.slice(0, segBody.indexOf("\n## "));
+    expect(intro).toContain("in Tableau in spring 2024 for an industrial supplier");
+    for (const audience of ["FP&A", "senior leadership", "customer service", "marketing"]) {
+      expect(intro, audience).toContain(audience);
+    }
+    expect(intro).toContain("managed customer accounts and tracked performance");
+    expect(intro).toContain("self-serve");
+    expect(intro).toContain("roughly 100-person customer service department");
+    expect(intro).toContain("manual pulls from a legacy mainframe");
+  });
+
+  it("never says the retracted things about the original", () => {
+    expect(seg).not.toMatch(/early stage|one view|one tab|other views|some marketing|external economic|redesign/i);
+    expect(seg).not.toMatch(/three states|Ohio, Georgia|finance planning/i);
+  });
+
+  it("no number about the original other than spring 2024 and the roughly 100-person department", () => {
+    // Numbered-list markers ("1. ") are not claims, so they are dropped first.
+    const about = segBody.slice(0, segBody.indexOf("\n## How to read\n")).replace(/^\d+\. /gm, "");
+    const numbers = (about.match(/\d[\d,.]*/g) ?? []).sort();
+    expect(numbers).toEqual(["100", "2024"]);
+  });
+
+  it("my role says he built the dashboard himself, cleaned and restructured the data and built a scheduled refresh", () => {
     const role = section(headings.role);
     expect(role).toContain("I built");
     expect(role).toContain("myself");
-    expect(role).toContain("one view of a larger segmentation project");
+    expect(role).toContain("cleaned and restructured the data");
+    expect(role).toContain("scheduled refresh");
+  });
+
+  it("how to read names the four map levels, the companies and Top and Bottom N", () => {
+    const read = section(headings.howToRead);
+    for (const term of ["whole US", "state", "ZIP3", "county", "companies", "Top", "Bottom", "5, 10 or 20"]) {
+      expect(read, term).toContain(term);
+    }
+    // The industry filter does not reach the industry table or industry rankings in the rebuild.
+    expect(read).toContain("industry filter");
+    expect(read).toMatch(/does not apply to the industry tables? or/);
   });
 
   it("design decisions put the caption, hover chart and quarter select after a neutral lead-in", () => {
@@ -199,16 +234,19 @@ describe("Segmentation dashboard case study copy", () => {
       expect(design.indexOf(item), item).toBeGreaterThan(-1);
       expect(design.indexOf(item), item).toBeLessThan(leadIn);
     }
-    for (const item of ["**A caption sentence.**", "**A line chart on hover.**", "**A quarter select.**"]) {
-      expect(design.indexOf(item), item).toBeGreaterThan(leadIn);
+    const added = design.slice(leadIn);
+    for (const item of ["**A caption sentence.**", "**Trends on hover.**", "**A quarter select.**"]) {
+      expect(added.indexOf(item), item).toBeGreaterThan(-1);
     }
+    expect(added.match(/^- \*\*/gm)).toHaveLength(3);
   });
 
-  it("what this page leaves out names the other views not shown and the rebuild on synthetic data", () => {
+  it("what this page leaves out names synthetic data, invented names, the ZIP3/county rule and the territory drill-downs", () => {
     const limits = section(headings.limits);
-    expect(limits).toContain("other views");
-    expect(limits).toContain("not shown");
     expect(limits).toContain("rebuilt on synthetic data");
+    expect(limits).toContain("company names are invented");
+    expect(limits).toMatch(/ZIP3 areas and counties do not nest/);
+    expect(limits).toMatch(/branch ownership territor(y|ies) (is|are) not rebuilt/);
     // Matches LATEST in lib/segmentation/generate.ts and the dashboard chrome.
     expect(limits).toContain("Q4 Y6 is the latest quarter");
   });
@@ -238,11 +276,12 @@ describe("Segmentation dashboard case study copy", () => {
     expect(files.filter((f) => /redesign/i.test(readFileSync(f, "utf8")))).toEqual([]);
   });
 
-  it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {
+  it("the description mentions synthetic data and the drill-down from the whole US to counties, and names no audience", () => {
     const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
-    expect(description).toMatch(/three-digit ZIP code/);
     expect(description).toMatch(/synthetic data/);
-    expect(description).not.toMatch(/county/i);
+    expect(description).toMatch(/whole US/);
+    expect(description).toMatch(/counties/);
+    expect(description).not.toMatch(/FP&A|leadership|customer service|marketing|three states/i);
   });
 
   it("the description is one sentence that says Andrew built the original in Tableau and this page is a rebuild", () => {

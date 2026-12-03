@@ -85,7 +85,7 @@ moreWork:
         - label: See the pipelines
           href: /projects/catalog-pipelines
     - name: Segmentation dashboard
-      summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau. The rebuild has a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."
+      summary: "An interactive rebuild, on synthetic data, of a self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The rebuild drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."
       links:
         - label: Try the dashboard
           href: /projects/segmentation-dashboard/#dashboard

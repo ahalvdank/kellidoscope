@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
 import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
-import { PJ4_FULL } from "../scripts/copy-rules.mjs";
+import { AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
 
 const copy = readFileSync("content/copy-10k-kb.md", "utf8");
 const body = copy.replace(/^---\n[\s\S]*?\n---\n/, "");
@@ -13,8 +13,8 @@ const headingIndex = (h: string) => body.indexOf(`\n## ${h}\n`);
 describe("10-K case study copy", () => {
   it("the 10-K intro no longer opens with the role sentence", () => {
     const intro = body.slice(0, body.indexOf("\n## "));
-    expect(intro).not.toContain(PJ4_FULL);
-    expect(copy).toContain(PJ4_FULL);
+    expect(intro).not.toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(copy).toContain(AI_BUILD_ROLE_SENTENCE);
   });
 
   it("the 10-K My role section sits between The public rewrite and Known limits", () => {
@@ -24,7 +24,7 @@ describe("10-K case study copy", () => {
     expect(rewrite).toBeGreaterThan(-1);
     expect(role).toBeGreaterThan(rewrite);
     expect(limits).toBeGreaterThan(role);
-    expect(body.slice(role, limits)).toContain(PJ4_FULL);
+    expect(body.slice(role, limits)).toContain(AI_BUILD_ROLE_SENTENCE);
   });
 });
 
@@ -52,14 +52,14 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
 
   it("PM intro no longer opens with the role sentence; a My role section follows How it works", () => {
     const intro = pmBody.slice(0, pmBody.indexOf("\n## "));
-    expect(intro).not.toContain(PJ4_FULL);
+    expect(intro).not.toContain(AI_BUILD_ROLE_SENTENCE);
     const how = at(pmBody, "How it works");
     const role = at(pmBody, "My role");
     const leaves = at(pmBody, "What this page leaves out");
     expect(how).toBeGreaterThan(-1);
     expect(role).toBeGreaterThan(how);
     expect(leaves).toBeGreaterThan(role);
-    expect(pmBody.slice(role, leaves)).toContain(PJ4_FULL);
+    expect(pmBody.slice(role, leaves)).toContain(AI_BUILD_ROLE_SENTENCE);
   });
 
   it("VC diligence My role follows How it works", () => {

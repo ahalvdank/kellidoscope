@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkRenderedCopy, visibleText } from "../scripts/check-rendered-copy.mjs";
-import { copyViolations, PJ4_FULL } from "../scripts/copy-rules.mjs";
+import { copyViolations, AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
 
 const page = (body: string, description = "A clean page.") =>
   `<!doctype html><html><head><title>T</title><meta name="description" content="${description}" /></head><body>${body}</body></html>`;
@@ -42,8 +42,8 @@ describe("visibleText", () => {
 });
 
 describe("checkRenderedCopy", () => {
-  it("passes a clean site, including the full PJ4 sentence", () => {
-    write("index.html", page(`<p>${PJ4_FULL}.</p>`));
+  it("passes a clean site, including the full role sentence", () => {
+    write("index.html", page(`<p>${AI_BUILD_ROLE_SENTENCE}.</p>`));
     expect(checkRenderedCopy(dist)).toEqual([]);
   });
 
@@ -107,8 +107,8 @@ describe("checkRenderedCopy", () => {
 });
 
 describe("copyViolations", () => {
-  it("allows 'engineering team lead' only inside the full PJ4 sentence", () => {
-    expect(copyViolations(`${PJ4_FULL}.`)).toEqual([]);
-    expect(copyViolations("I was the engineering team lead.")).toEqual(["team-lead-outside-pj4"]);
+  it("allows 'engineering team lead' only inside the full role sentence", () => {
+    expect(copyViolations(`${AI_BUILD_ROLE_SENTENCE}.`)).toEqual([]);
+    expect(copyViolations("I was the engineering team lead.")).toEqual(["team-lead-outside-role-sentence"]);
   });
 });

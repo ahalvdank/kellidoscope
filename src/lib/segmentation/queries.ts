@@ -75,7 +75,7 @@ function addAgg(into: Agg, a: Agg): void {
 }
 
 /** Sums every company in the cells by industry for one quarter. */
-function aggregate(cells: CellList, period: PeriodId): ByIndustry {
+function aggregate(cells: CellList, period: PeriodId): Agg[] {
   const out = INDUSTRIES.map(zeroAgg);
   for (const cell of cells) {
     for (const company of companiesIn(cell)) addCompany(out[industryIndex(company.industry)], company, period);
@@ -83,40 +83,47 @@ function aggregate(cells: CellList, period: PeriodId): ByIndustry {
   return out;
 }
 
-// ---- Memoised national tables: base facts do not depend on the measure, so the key is the quarter ----
+// ---- Memoised state and national sums: base facts do not depend on the measure, so the key is the quarter ----
 
-const stateMemo = new Map<PeriodId, Map<string, ByIndustry>>();
+/** Freezes by-industry sums before they are shared through a memo. */
+const freezeAggs = (aggs: Agg[]): ByIndustry => Object.freeze(aggs.map((a) => Object.freeze(a)));
+
+const KNOWN_STATES = new Set(STATE_LIST.map((s) => s.st));
+const EMPTY_BY_INDUSTRY: ByIndustry = freezeAggs(INDUSTRIES.map(zeroAgg));
+
+/** Keyed by "st|period"; each state is summed only when first asked for. */
+const stateMemo = new Map<string, ByIndustry>();
 const usMemo = new Map<PeriodId, ByIndustry>();
 
-function stateTable(period: PeriodId): Map<string, ByIndustry> {
-  let table = stateMemo.get(period);
-  if (!table) {
-    table = new Map(STATE_LIST.map(({ st }) => [st, aggregate(cellsIn({ level: "state", st }), period)]));
-    stateMemo.set(period, table);
+function stateAggs(st: string, period: PeriodId): ByIndustry {
+  if (!KNOWN_STATES.has(st)) return EMPTY_BY_INDUSTRY;
+  const key = `${st}|${period}`;
+  let aggs = stateMemo.get(key);
+  if (!aggs) {
+    aggs = freezeAggs(aggregate(cellsIn({ level: "state", st }), period));
+    stateMemo.set(key, aggs);
   }
-  return table;
+  return aggs;
 }
 
-function usTable(period: PeriodId): ByIndustry {
+function usAggs(period: PeriodId): ByIndustry {
   let total = usMemo.get(period);
   if (!total) {
     const sum = INDUSTRIES.map(zeroAgg);
-    for (const byIndustry of stateTable(period).values()) byIndustry.forEach((a, i) => addAgg(sum[i], a));
-    total = sum;
+    for (const { st } of STATE_LIST) stateAggs(st, period).forEach((a, i) => addAgg(sum[i], a));
+    total = freezeAggs(sum);
     usMemo.set(period, total);
   }
   return total;
 }
 
-const EMPTY_BY_INDUSTRY: ByIndustry = INDUSTRIES.map(zeroAgg);
-
 /** A place's sums by industry for one quarter: memoised for the US and states, computed for smaller places. */
 function placeAggs(place: Place, period: PeriodId): ByIndustry {
   switch (place.level) {
     case "us":
-      return usTable(period);
+      return usAggs(period);
     case "state":
-      return stateTable(period).get(place.st) ?? EMPTY_BY_INDUSTRY;
+      return stateAggs(place.st, period);
     default:
       return aggregate(cellsIn(place), period);
   }
@@ -320,7 +327,9 @@ export function sortRows(rows: readonly Row[], column: ColumnId, dir: "asc" | "d
  * @param q The query; for customers its industry filter applies, for industries it does not.
  * @param opts What to rank, which end, how many and by which column.
  * @returns At most n rows, best first for "top" and smallest first for "bottom", ties broken by id.
- *   Rows whose ranked cell is null are excluded, so fewer than n may come back.
+ *   Rows whose ranked cell is null are excluded, so fewer than n may come back. Ranking by the value
+ *   column also excludes rows without orders in q.period (a customer or industry with no activity
+ *   that quarter); the change columns keep them, since a drop to nothing is a real change.
  * @throws Error for an unknown industry.
  */
 export function topN(
@@ -328,10 +337,19 @@ export function topN(
   opts: { kind: "customers" | "industries"; direction: "top" | "bottom"; n: 5 | 10 | 20; column: ColumnId },
 ): Row[] {
   const industry = filterOf(q);
-  const rows =
-    opts.kind === "industries"
-      ? industryRows(q)
-      : companyRowsWhere(q, (c) => industry === null || industryIndex(c.industry) === industry);
+  const activeOnly = opts.column === "value";
+  let rows: Row[];
+  if (opts.kind === "industries") {
+    const now = placeAggs(q.place, q.period);
+    rows = industryRows(q).filter((r) => !activeOnly || now[industryIndex(r.id)].orders > 0);
+  } else {
+    rows = companyRowsWhere(
+      q,
+      (c) =>
+        (industry === null || industryIndex(c.industry) === industry) &&
+        (!activeOnly || companyFacts(c, q.period).orders > 0),
+    );
+  }
   const dir = opts.direction === "top" ? "desc" : "asc";
   return rows
     .filter((r) => r.cells[opts.column] !== null)

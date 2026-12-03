@@ -61,6 +61,34 @@ function emptyPart(): { cell: Cell; zip3: Place } {
   throw new Error("no empty county part found");
 }
 
+/** A ZIP3 holding companies of some industry, none of which has orders in LATEST. */
+function inactiveIndustry(): { place: Place; industry: string } {
+  for (const state of children(US)) {
+    for (const place of children(state)) {
+      const cells = cellsIn(place);
+      for (const ind of INDUSTRIES) {
+        const has = cells.some((c) => companiesIn(c).some((x) => x.industry === ind.id));
+        if (has && brute(cells, LATEST, ind.id).orders === 0) return { place, industry: ind.id };
+      }
+    }
+  }
+  throw new Error("no inactive industry found");
+}
+
+/** A ZIP3 with at most 20 companies, one of which has no orders in LATEST but had some a year before. */
+function inactiveCustomer(): { place: Place; company: string } {
+  const prior = priorYear(LATEST) as string;
+  for (const state of children(US)) {
+    for (const place of children(state)) {
+      const companies = cellsIn(place).flatMap((c) => companiesIn(c));
+      if (companies.length > 20) continue;
+      const idle = companies.find((c) => companyFacts(c, LATEST).orders === 0 && companyFacts(c, prior).orders > 0);
+      if (idle) return { place, company: idle.id };
+    }
+  }
+  throw new Error("no inactive customer found");
+}
+
 // ---- places.ts ----
 
 describe("cellsIn", () => {
@@ -137,7 +165,9 @@ describe("placeRows", () => {
 
   it("gives a ZIP3's counties only their part inside it, while the county itself is whole", () => {
     const part = placeRows(query(ZIP_432)).find((r) => r.id === "39049") as Row;
-    expect(part.cells.value).toBe(brute(cellsIn(ZIP_432), LATEST).orders);
+    const partCells = cellsIn(FRANKLIN).filter((c) => c.zip3 === "432");
+    expect(partCells).toHaveLength(1);
+    expect(part.cells.value).toBe(brute(partCells, LATEST).orders);
     const whole = placeTotal(query(FRANKLIN)).cells.value as number;
     expect(whole).toBe(brute(cellsIn(FRANKLIN), LATEST).orders);
     expect(whole).toBeGreaterThan(part.cells.value as number);
@@ -188,8 +218,26 @@ describe("placeRows", () => {
     expect(placeRows(query(FRANKLIN))).toEqual([]);
   });
 
-  it("returns the same rows warm as cold", () => {
-    expect(placeRows(query(US, "profit"))).toEqual(placeRows(query(US, "profit")));
+  it("stays exact after switching quarter and industry once the memo is warm", () => {
+    placeRows(query(US, "profit"));
+    placeRows(query(OHIO, "profit"));
+    const period = "Q2 Y4";
+    const industry = INDUSTRIES[3].id;
+    for (const place of [US, OHIO]) {
+      const q: Query = { place, measure: "revenue", period, industry };
+      const rows = placeRows(q);
+      const now = brute(cellsIn(place), period, industry).revenue;
+      const prior = brute(cellsIn(place), priorYear(period) as string, industry).revenue;
+      expect(now).toBeGreaterThan(0);
+      expect(sumValues(rows)).toBe(now);
+      expect(placeTotal(q).cells.changePrior).toBe(now - prior);
+      for (const child of children(place).slice(0, 5)) {
+        const id = child.level === "state" ? child.st : child.level === "zip3" ? child.zip3 : "";
+        const row = rows.find((r) => r.id === id) as Row;
+        const present = cellsIn(child).some((c) => companiesIn(c).some((x) => x.industry === industry));
+        expect(row.cells.value).toBe(present ? brute(cellsIn(child), period, industry).revenue : null);
+      }
+    }
   });
 
   it("throws on an unknown industry", () => {
@@ -261,10 +309,41 @@ describe("topN", () => {
   it("takes the ascending end for bottom", () => {
     const rows = topN(query(OHIO), { kind: "industries", direction: "bottom", n: 5, column: "value" });
     const all = industryRows(query(OHIO))
+      .filter((r) => brute(cellsIn(OHIO), LATEST, r.id).orders > 0)
       .map((r) => r.cells.value)
       .filter((v): v is number => v !== null)
       .sort((a, b) => a - b);
     expect(ranked(rows, "value")).toEqual(all.slice(0, 5));
+  });
+
+  it("ranks by value only customers with orders in the quarter", () => {
+    const companies = cellsIn(OHIO).flatMap((c) => companiesIn(c));
+    expect(companies.some((c) => companyFacts(c, LATEST).orders === 0)).toBe(true);
+    for (const measure of ["orders", "revenue", "profit"] as const) {
+      const rows = topN(query(OHIO, measure), { kind: "customers", direction: "bottom", n: 20, column: "value" });
+      expect(rows).toHaveLength(20);
+      for (const r of rows) {
+        const company = companies.find((c) => c.id === r.id) as (typeof companies)[number];
+        expect(companyFacts(company, LATEST).orders).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("ranks by value only active industries, but keeps inactive ones for change columns", () => {
+    const { place, industry } = inactiveIndustry();
+    const byValue = topN(query(place), { kind: "industries", direction: "bottom", n: 20, column: "value" });
+    expect(byValue.map((r) => r.id)).not.toContain(industry);
+    expect(byValue.length).toBeGreaterThan(0);
+    const byChange = topN(query(place), { kind: "industries", direction: "bottom", n: 20, column: "changePrior" });
+    expect(byChange.map((r) => r.id)).toContain(industry);
+  });
+
+  it("keeps a customer without orders in the quarter when ranking by change", () => {
+    const { place, company } = inactiveCustomer();
+    const byValue = topN(query(place), { kind: "customers", direction: "bottom", n: 20, column: "value" });
+    expect(byValue.map((r) => r.id)).not.toContain(company);
+    const byChange = topN(query(place), { kind: "customers", direction: "bottom", n: 20, column: "changePrior" });
+    expect(byChange.map((r) => r.id)).toContain(company);
   });
 
   it("excludes rows whose ranked cell is null and returns fewer than n when that is all there is", () => {

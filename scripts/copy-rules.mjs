@@ -1,8 +1,8 @@
 // Banned-copy rules shared by tests/copy-rules.test.ts (source files) and
 // scripts/check-rendered-copy.mjs (visible text of the built pages).
 
-export const AI_AGENTS_CLAUSE = "AI coding agents worked like my staff engineers and wrote most of the code";
-export const AI_BUILD_ROLE_SENTENCE = `I was the architect, product manager and engineering team lead; ${AI_AGENTS_CLAUSE}`;
+export const OWN_AND_AGENT_CODE_CLAUSE = "I wrote code, and AI coding agents acted like my staff engineers and force multipliers";
+export const AI_BUILD_ROLE_SENTENCE = `I was the architect, product manager and engineering team lead. ${OWN_AND_AGENT_CODE_CLAUSE}`;
 
 /** A North-American style number: 404-357-9516, (404) 357 9516, +1 404.357.9516. */
 export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
@@ -10,8 +10,8 @@ export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}
 /** Rules for every copy file and every rendered page. Each returns true when the text violates it. */
 const GLOBAL_RULES = [
   // Andrew wrote code himself; AI agents multiplied that work and were not the only coders.
-  // This rule still flags "coded" anywhere, and "wrote" outside the AI-agents clause.
-  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(AI_AGENTS_CLAUSE).join(""))],
+  // This rule still flags "coded" anywhere, and "wrote" outside the approved clause above.
+  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(OWN_AND_AGENT_CODE_CLAUSE).join(""))],
   [
     "team-lead-outside-role-sentence",
     (t) => (t.match(/engineering team lead/gi) ?? []).length !== t.split(AI_BUILD_ROLE_SENTENCE).length - 1,

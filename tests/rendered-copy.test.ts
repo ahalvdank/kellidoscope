@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkRenderedCopy, visibleText } from "../scripts/check-rendered-copy.mjs";
-import { copyViolations, AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
+import { copyViolations, AI_BUILD_ROLE_SENTENCE, SHARED_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
 
 const page = (body: string, description = "A clean page.") =>
   `<!doctype html><html><head><title>T</title><meta name="description" content="${description}" /></head><body>${body}</body></html>`;
@@ -118,5 +118,11 @@ describe("copyViolations", () => {
     );
     expect(copyViolations("I wrote code.")).toEqual(["wrote-or-coded"]);
     expect(copyViolations("AI coding agents wrote most of the code.")).toEqual(["wrote-or-coded"]);
+  });
+
+  it("allows the VC diligence clause whole, and not a version that claims more", () => {
+    expect(copyViolations(`${SHARED_CODE_CLAUSE}.`)).toEqual([]);
+    expect(copyViolations("I wrote most of the code.")).toEqual(["wrote-or-coded"]);
+    expect(copyViolations("I wrote some of the code.")).toEqual(["wrote-or-coded"]);
   });
 });

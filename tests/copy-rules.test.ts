@@ -153,6 +153,7 @@ describe("role wording", () => {
 
   it("VC diligence is designed, directed and approved", () => {
     expect(read("content/copy-vc-diligence.md")).toContain(VC_ROLE);
+    expect(read("content/copy-vc-diligence.md")).toContain("I wrote some of the code, and AI coding agents wrote most of it.");
   });
 });
 

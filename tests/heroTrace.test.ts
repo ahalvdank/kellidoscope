@@ -35,7 +35,7 @@ describe("buildHeroTrace on the real NVIDIA trace", () => {
     const [prospective, realized] = view.excerpts;
     expect(prospective).toMatchObject({ cite: 1, fiscalYear: 2022, form: "10-K", section: "Item 1A Risk Factors" });
     expect(prospective.quote).toBe(
-      "The increasing focus on the strategic importance of AI technologies may result in additional regulatory restrictions that target products and services capable of enabling or facilitating AI",
+      "may result in additional regulatory restrictions that target products and services capable of enabling or facilitating AI",
     );
     expect(realized).toMatchObject({ cite: 2, fiscalYear: 2026, form: "10-K", section: "Item 1A Risk Factors" });
     expect(realized.quote).toBe(
@@ -43,16 +43,11 @@ describe("buildHeroTrace on the real NVIDIA trace", () => {
     );
   });
 
-  it("says what the excerpts cover and that the full trace covers more", () => {
-    expect(view.scope).toBe("Export controls");
-    expect(view.scopeNote).toContain("customer concentration");
-    expect(getTrace(HERO_TRACE.slug).question).toContain("customer concentration");
-  });
-
-  it("uses the trace's own question and counts two filings", () => {
-    expect(view.question).toBe(getTrace(HERO_TRACE.slug).question);
-    expect(view.filingCount).toBe(2);
+  it("bolds only words inside the realized-impact excerpt and links the full trace", () => {
+    expect(view.excerpts[1].strong).toBe("$4.5 billion charge");
+    expect(view.excerpts[1].quote).toContain(view.excerpts[1].strong!);
     expect(view.href).toBe("/demos/10k-kb/q/nvda-export-control-risk-fy22-fy26/");
+    expect(getTrace(HERO_TRACE.slug).question).toContain("customer concentration");
   });
 });
 
@@ -71,12 +66,9 @@ describe("buildHeroTrace failure modes", () => {
     expect(() => buildHeroTrace(fakeTrace([passage(1, "gamma beta alpha")]), [spec])).toThrow('"gamma" does not follow "alpha"');
   });
 
-  it("counts excerpts from one filing once", () => {
-    const view = buildHeroTrace(fakeTrace([passage(1, "alpha beta gamma", "same"), passage(2, "alpha x gamma", "same")]), [
-      spec,
-      { ...spec, cite: 2 },
-    ]);
-    expect(view.filingCount).toBe(1);
-    expect(view.excerpts.map((e) => e.quote)).toEqual(["alpha beta gamma", "alpha x gamma"]);
+  it("throws when the bold words are not inside the excerpt", () => {
+    expect(() => buildHeroTrace(fakeTrace([passage(1, "alpha beta gamma delta")]), [{ ...spec, strong: "delta" }])).toThrow(
+      'excerpt [1] does not contain "delta"',
+    );
   });
 });

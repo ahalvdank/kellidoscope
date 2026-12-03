@@ -20,18 +20,7 @@ flagships:
   - name: 10-K / 10-Q research knowledge base
     metric: 973 filings · 186 companies
     status: In daily use
-    summary: Point-in-time SEC research engine over filings dated 2022 to 2026. It pairs semantic search with a bitemporal knowledge graph, so every chunk carries its source filing and section and a query can see what was known at that time.
-    schematic:
-      label: Knowledge base pipeline, from SEC filings to a cited answer
-      stages:
-        - title: SEC filings
-          detail: 973 filings · 186 companies · 2022–2026
-        - title: Section-anchored chunks + bitemporal graph
-          detail: Prior versions are closed out, never deleted
-        - title: Grounded answer + citation trail
-          detail: Every citation names its filing and section
-          highlight: true
-      footer: "Point-in-time queries: see what was known at that time"
+    summary: Point-in-time SEC research engine spanning 2022–2026 filings. It combines semantic search with a bitemporal knowledge graph, so every chunk carries its source filing and section and a query can see what was known at that time.
     links:
       - label: Inspect query traces
         href: /demos/10k-kb
@@ -39,63 +28,22 @@ flagships:
         href: /projects/10k-kb
   - name: VC deal-diligence platform
     metric: ~60h → ~25h per deal
-    status: Fund's standard workflow
-    summary: Multi-agent diligence engine adopted as an early-stage CPG fund's standard workflow. It pins deal facts to their source and page, builds live-formula financial models and puts the IC memo through adversarial review. Average diligence time per deal fell by more than half.
-    schematic:
-      label: Diligence workflow, from deal documents to a reviewed memo
-      stages:
-        - title: Deal documents + prior deal data
-          detail: Fact tables and a vector store, with source and page on every fact
-        - title: Specialist agents
-          nodes: [Model builders, Drafting agents, Judges, Critics]
-        - title: Committee review
-          detail: Adversarial reviewer, associate and partner roles
-        - title: IC memo + live-formula models
-          detail: Final review and approval by a human
-          highlight: true
-      footer: ~60h → ~25h per deal, on 4 deals before and 4 after
+    status: Fund standard
+    summary: Multi-agent diligence engine adopted as an early-stage CPG fund's standard workflow. It pins deal facts to source pages, builds live-formula financial models and runs adversarial IC-memo reviews, cutting average diligence time per deal by more than half.
     links:
       - label: How it works
         href: /projects/vc-diligence
   - name: Catalog content pipelines
-    metric: ~75% less copy effort per page
+    metric: ~75% less copy effort
     status: Part of a wider system run on 10 pilots
-    summary: A new product page needs the right attributes and copy that explains them. I owned and designed two connected LLM pipelines for an industrial supplier's catalog that do both, cutting total copy effort per page about 75%. They are part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
-    schematic:
-      label: Catalog content pipelines, from catalog source data to finished copy
-      stages:
-        - title: Catalog source data
-          detail: Product specs, family attributes and similar pages' copy
-        - title: Stage 1 · Attribute discovery
-          detail: Finds which attributes define a new product page and labels each one's role
-        - title: Stage 2 · Copy generation
-          detail: Drafts, scores and revises copy against a quality rubric
-        - title: Finished copy, ready for review
-          detail: Saved with its quality score
-          highlight: true
-      footer: ~75% less copy effort per page, in a time study of about 100 pages
+    summary: Two connected LLM pipelines for an industrial supplier's catalog discover buyer-defining product attributes, then draft rubric-scored copy. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
     links:
       - label: See the pipelines
         href: /projects/catalog-pipelines
   - name: Portfolio manager
     metric: Daily use since spring 2025
     status: Human-in-the-loop
-    summary: "Systematic equity research and decision support with a custom transformer autoencoder I designed and trained for market regimes, separate model engines for 5-day and 63-day horizons, wash-sale and tax-lot checks, and an agent committee running in shadow mode. Retrains that miss their promotion gates are not promoted, and every trade recommendation needs human approval."
-    schematic:
-      label: Portfolio manager decision loop, ending at human approval
-      stages:
-        - title: Market data
-          detail: 60-day windows of 15 market features feed the regime encoder
-        - title: Model engines + regime models
-          nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]
-        - title: Specialist agent committee (shadow mode)
-          detail: Fundamentals, valuation, macro, catalyst, devil's advocate and knowledge base
-        - title: Tax checks
-          detail: Wash sales across accounts, tax lots and holding periods
-        - title: Human approval required
-          detail: Every trade recommendation, approved over Telegram
-          highlight: true
-      footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
+    summary: Systematic equity research and decision-support engine pairing a custom transformer regime autoencoder and multi-horizon ML models with cross-account tax-lot checks and a shadow-mode agent committee. Retrains must pass promotion gates, and every trade requires explicit human approval.
     links:
       - label: How it works
         href: /projects/portfolio-manager

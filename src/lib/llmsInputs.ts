@@ -2,7 +2,7 @@ import { getEntry } from "astro:content";
 import { siteConfig } from "../data/siteConfig";
 import { getManifest } from "../data/traces";
 import { catalogLlmsAppendix } from "./catalog/llmsText";
-import type { LlmsInputs } from "./llms";
+import { schematicMarkdown, type LlmsInputs } from "./llms";
 
 const CASE_STUDIES = [
   { id: "copy-10k-kb", path: "/projects/10k-kb/" },
@@ -27,7 +27,8 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
       const { id, path } = study;
       const entry = await getEntry("copy", id);
       if (!entry) throw new Error(`content/${id}.md is not in the copy collection`);
-      const appendix = "appendix" in study ? study.appendix() : undefined;
+      const diagrams = [entry.data.schematic && schematicMarkdown(entry.data.schematic), "appendix" in study && study.appendix()];
+      const appendix = diagrams.filter(Boolean).join("\n\n") || undefined;
       return { path, title: entry.data.title, description: entry.data.description, disclaimer: entry.data.disclaimer, body: entry.body ?? "", appendix };
     }),
   );

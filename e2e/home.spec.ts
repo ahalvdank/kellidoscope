@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Home page: hero above the fold, selected work outweighing the experiments, and the clip lightbox.
+// Home page: hero and proof strip above the fold, selected work outweighing the experiments, and the clip lightbox.
 
 const WINE_TRIGGER = 'a[data-clip-open][data-clip-title="Wine journal screen recording"]';
 
@@ -14,7 +14,7 @@ async function openWineClip(page: Page) {
   return { trigger, dialog, video: dialog.locator("video") };
 }
 
-test("hero copy, CTAs and the trace card are above the fold at 1440x900", async ({ page }) => {
+test("hero copy, CTAs and the proof strip are above the fold at 1440x900", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   for (const locator of [
@@ -22,7 +22,7 @@ test("hero copy, CTAs and the trace card are above the fold at 1440x900", async 
     page.getByRole("list", { name: "Credentials" }),
     page.getByRole("link", { name: /Inspect 10-K Query Traces/ }),
     page.getByRole("link", { name: "View Résumé" }),
-    page.getByRole("complementary").filter({ hasText: "QUERY:" }),
+    page.getByRole("complementary").filter({ hasText: "Live trace" }),
   ]) {
     await expect(locator).toBeInViewport({ ratio: 1 });
   }
@@ -35,7 +35,8 @@ test("Selected work takes more page area than the product experiments", async ({
       const r = el.getBoundingClientRect();
       return r.width * r.height;
     });
-  expect(await area("work")).toBeGreaterThan(2 * (await area("experiments")));
+  // Cards without diagrams are shorter than v3's, so the margin is 1.25x (it was 2x).
+  expect(await area("work")).toBeGreaterThan(1.25 * (await area("experiments")));
 });
 
 test("no clip loads before a visitor opens one", async ({ page }) => {
@@ -105,12 +106,18 @@ test("every external link on the home page opens in a new tab with noopener", as
 test.describe("Selected work and background links", () => {
   const PAGES = ["/projects/catalog-pipelines", "/projects/segmentation-dashboard"];
 
-  test("four selected-work cards, each with a metric and a schematic", async ({ page }) => {
+  test("four selected-work cards in an equal-height 2x2 grid, with no diagrams", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("I architect and ship auditable AI systems for high-stakes decisions.");
     await expect(page.locator("#work h2")).toHaveText("Selected work");
     await expect(page.locator("#work article")).toHaveCount(4);
-    await expect(page.locator("#work article figure")).toHaveCount(4);
+    await expect(page.locator("#work figure")).toHaveCount(0);
+    const boxes = await page.locator("#work article").evaluateAll((cards) =>
+      cards.map((c) => c.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), left: Math.round(r.left), height: Math.round(r.height) })),
+    );
+    expect(boxes[0]).toMatchObject({ top: boxes[1].top, height: boxes[1].height });
+    expect(boxes[2]).toMatchObject({ top: boxes[3].top, height: boxes[3].height, left: boxes[0].left });
+    expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
     await expect(page.locator(`#work a[href="${PAGES[0]}"]`)).toHaveCount(1);
   });
 
@@ -149,9 +156,12 @@ test.describe("Selected work and background links", () => {
     await expect.poll(() => frame.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
   });
 
-  test("there is no portrait element while no portrait file exists", async ({ page }) => {
+  test("the portrait loads at 72x72 beside the background heading", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator('#background img[alt="Andrew Kell"]')).toHaveCount(0);
+    const portrait = page.locator('#background img[alt="Andrew Kell"]');
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    expect(await portrait.boundingBox()).toMatchObject({ width: 72, height: 72 });
   });
 
   for (const anchor of ["work", "systems", "more-work", "background", "experiments", "builds", "wine-apps"]) {

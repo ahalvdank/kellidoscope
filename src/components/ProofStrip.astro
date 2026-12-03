@@ -1,0 +1,47 @@
+---
+// The home page's proof banner: two verbatim excerpts from one query trace, older first. Every word
+// inside the quotes is read from the trace's passages at build time; the full question, answer,
+// sources and SEC links are on the trace page it links to.
+import type { HeroTraceView } from "../lib/heroTrace";
+
+type Props = HeroTraceView;
+const { tickers, excerpts, href } = Astro.props;
+const first = excerpts[0];
+const last = excerpts[excerpts.length - 1];
+const traceTag = `Live trace · ${tickers.join(" · ")} ${first.form} · FY${first.fiscalYear} → FY${last.fiscalYear}`;
+
+/** The quote split around its bold words, as [before, bold, after]. */
+const parts = (quote: string, strong?: string): [string, string, string] => {
+  if (!strong) return [quote, "", ""];
+  const at = quote.indexOf(strong);
+  return [quote.slice(0, at), strong, quote.slice(at + strong.length)];
+};
+---
+
+<aside class="mt-8 rounded-lg border border-editorial-border bg-white p-4 shadow-sm" aria-labelledby="proof-tag">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <p id="proof-tag" class="rounded border border-editorial-border bg-slate-50 px-2 py-1 font-mono text-xs font-medium uppercase tracking-wide text-editorial-ink">{traceTag}</p>
+    <p class="font-mono text-[11px] text-editorial-muted">Quoted verbatim from SEC filings</p>
+    <a href={href} data-goatcounter-click="live-finding" class="text-sm font-medium text-editorial-accent hover:underline sm:ml-auto">
+      Read full trace<span class="sr-only">: NVIDIA export-control risk</span> →
+    </a>
+  </div>
+  <ol class="mt-3 grid gap-3 md:grid-cols-2">
+    {
+      excerpts.map((excerpt, index) => {
+        const [before, bold, after] = parts(excerpt.quote, excerpt.strong);
+        const latest = index === excerpts.length - 1;
+        return (
+          <li class={`border-l-2 pl-3 ${latest ? "border-editorial-accent" : "border-slate-300"}`}>
+            <p class="font-mono text-[11px] font-medium text-editorial-muted">
+              FY{excerpt.fiscalYear} · {excerpt.section.replace(" Risk Factors", "")} ({excerpt.tag})
+            </p>
+            <blockquote class="mt-1 text-sm leading-relaxed text-editorial-ink">
+              “…{before}{bold && <strong class="font-semibold">{bold}</strong>}{after}”
+            </blockquote>
+          </li>
+        );
+      })
+    }
+  </ol>
+</aside>

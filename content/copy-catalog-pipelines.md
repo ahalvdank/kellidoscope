@@ -2,6 +2,19 @@
 title: Catalog content pipelines | Andrew Kell
 description: Two pipelines Andrew Kell owned and designed for an industrial supplier, turning product catalog source data into structured, reviewable content.
 disclaimer: Sanitized for portfolio use. Names, tables and data are omitted or synthetic.
+schematic:
+  label: Catalog content pipelines, from catalog source data to finished copy
+  stages:
+    - title: Catalog source data
+      detail: Product specs, family attributes and similar pages' copy
+    - title: Stage 1 · Attribute discovery
+      detail: Finds which attributes define a new product page and labels each one's role
+    - title: Stage 2 · Copy generation
+      detail: Drafts, scores and revises copy against a quality rubric
+    - title: Finished copy, ready for review
+      detail: Saved with its quality score
+      highlight: true
+  footer: ~75% less copy effort per page, in a time study of about 100 pages
 ---
 
 Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *presentation*: the way a set of related products is laid out and described for buyers. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.

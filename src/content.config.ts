@@ -9,6 +9,24 @@ const link = z.object({
   event: z.enum(["repo", "demo-class"]).optional(),
 });
 
+// A system's stage-by-stage overview, drawn by SystemSchematic in a case study's #architecture
+// section. Its labels are copy like any other.
+const schematic = z.object({
+  label: z.string(),
+  stages: z
+    .array(
+      z.object({
+        title: z.string(),
+        detail: z.string().optional(),
+        // Parallel steps inside one stage, drawn side by side.
+        nodes: z.array(z.string()).optional(),
+        highlight: z.boolean().optional(),
+      }),
+    )
+    .min(2),
+  footer: z.string().optional(),
+});
+
 const card = z.object({
   name: z.string(),
   summary: z.string(),
@@ -24,24 +42,6 @@ const card = z.object({
   clip: z.string().optional(),
   clipCaption: z.string().optional(),
   status: z.string().optional(),
-  // A flagship's stage-by-stage diagram, drawn by SystemSchematic. Its labels are copy like any other.
-  schematic: z
-    .object({
-      label: z.string(),
-      stages: z
-        .array(
-          z.object({
-            title: z.string(),
-            detail: z.string().optional(),
-            // Parallel steps inside one stage, drawn side by side.
-            nodes: z.array(z.string()).optional(),
-            highlight: z.boolean().optional(),
-          }),
-        )
-        .min(2),
-      footer: z.string().optional(),
-    })
-    .optional(),
   links: z.array(link).min(1),
 });
 
@@ -53,6 +53,7 @@ const copy = defineCollection({
     title: z.string(),
     description: z.string(),
     disclaimer: z.string().optional(),
+    schematic: schematic.optional(),
     hero: z
       .object({
         eyebrow: z.string(),

@@ -133,8 +133,8 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "src/pages/projects/segmentation-dashboard.astro",
     "src/pages/projects/catalog-pipelines.astro",
     "src/components/EvalsLedger.astro",
-    "src/components/HeroTracePreview.astro",
-    "src/components/SystemCard.astro",
+    "src/components/ProofStrip.astro",
+    "src/components/WorkCard.astro",
     "src/components/SystemSchematic.astro",
     "src/components/TelegramApprovalPreview.astro",
     "src/components/PortfolioClip.astro",
@@ -223,17 +223,17 @@ describe("fixed copy", () => {
     expect(home).toContain("Daily use since spring 2025");
   });
 
-  it("the VC diligence card keeps its sample size", () => {
-    expect(read("content/copy-home.md")).toContain("4 deals before and 4 after");
+  it("the VC diligence case study keeps its sample size", () => {
+    expect(read("content/copy-vc-diligence.md")).toContain("4 deals before and 4 after");
   });
 
-  it("the top bar lists three home sections and Query Traces", () => {
+  it("the top bar lists three home sections and Query Traces, not the experiments", () => {
     const topBar = read("src/components/TopBar.astro");
     for (const [label, href] of [
       ["Work", "/#work"],
       ["Query Traces", "/demos/10k-kb"],
       ["Background", "/#background"],
-      ["Experiments", "/#experiments"],
+      ["Contact", "/#contact"],
     ]) {
       expect(topBar).toContain(`{ label: "${label}", href: "${href}"`);
     }

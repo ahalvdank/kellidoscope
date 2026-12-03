@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import SystemSchematic from "../../components/SystemSchematic.astro";
 import PortfolioClip from "../../components/PortfolioClip.astro";
 import TelegramApprovalPreview from "../../components/TelegramApprovalPreview.astro";
 import { siteConfig } from "../../data/siteConfig";
@@ -9,7 +10,7 @@ import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
 
 const { data, sections } = await loadCopy("copy-portfolio-manager");
-if (!data.disclaimer) throw new Error("content/copy-portfolio-manager.md needs its disclaimer");
+if (!data.disclaimer || !data.schematic) throw new Error("content/copy-portfolio-manager.md needs its disclaimer and schematic");
 
 const html = {
   intro: sections.get("intro"),
@@ -23,7 +24,7 @@ const html = {
   omitted: sections.get("what-this-page-leaves-out"),
 };
 sections.assertAllUsed();
-const onThisPage = sections.headings();
+const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sections.headings()];
 
 // A configured clip or poster whose file is missing fails the build; null hides the slot.
 assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
@@ -55,6 +56,11 @@ assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
         </ul>
       </nav>
     </header>
+
+    <section id="architecture" class="scroll-mt-20 sm:scroll-mt-24" aria-labelledby="architecture-heading">
+      <h2 id="architecture-heading" class="mb-4 text-xl font-semibold tracking-tight">Architecture</h2>
+      <SystemSchematic {...data.schematic} />
+    </section>
 
     <TelegramApprovalPreview />
 

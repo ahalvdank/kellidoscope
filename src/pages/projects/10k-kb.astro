@@ -50,6 +50,10 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
       <Prose html={html.intro} />
     </header>
 
+    <section id="architecture" class="scroll-mt-20 sm:scroll-mt-24" aria-label="Architecture">
+      <TenKArchDiagram />
+    </section>
+
     <section class="max-w-3xl space-y-5">
       <Prose html={html.traces} />
 
@@ -89,8 +93,6 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
     <section>
       <Prose html={html.matrix} />
     </section>
-
-    <TenKArchDiagram />
 
     <section class="max-w-3xl space-y-10">
       <Prose html={html.pipeline} />

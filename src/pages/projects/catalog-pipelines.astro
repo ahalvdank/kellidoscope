@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import SystemSchematic from "../../components/SystemSchematic.astro";
 import ProductFrame from "../../components/ProductFrame.astro";
 import FlowDiagram from "../../components/catalog/FlowDiagram.astro";
 import QaExplorer from "../../components/catalog/QaExplorer";
@@ -9,7 +10,7 @@ import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
 
 const { data, sections } = await loadCopy("copy-catalog-pipelines");
-if (!data.disclaimer) throw new Error("content/copy-catalog-pipelines.md needs its disclaimer");
+if (!data.disclaimer || !data.schematic) throw new Error("content/copy-catalog-pipelines.md needs its disclaimer and schematic");
 
 const html = {
   intro: sections.get("intro"),
@@ -22,7 +23,7 @@ const html = {
   limits: sections.get("known-limits"),
 };
 sections.assertAllUsed();
-const onThisPage = sections.headings();
+const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sections.headings()];
 ---
 
 <BaseLayout
@@ -51,6 +52,10 @@ const onThisPage = sections.headings();
         </ul>
       </nav>
     </header>
+    <section id="architecture" class="max-w-3xl scroll-mt-20 sm:scroll-mt-24" aria-labelledby="architecture-heading">
+      <h2 id="architecture-heading" class="mb-4 text-xl font-semibold tracking-tight">Architecture</h2>
+      <SystemSchematic {...data.schematic} />
+    </section>
     <section class="space-y-10">
       <Prose html={html.overview} class="max-w-3xl" />
       <Prose html={html.copyFlow} class="max-w-3xl" />

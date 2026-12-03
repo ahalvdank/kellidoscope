@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { copyViolations, PJ4_FULL } from "../scripts/copy-rules.mjs";
+import { copyViolations, AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
 
 // Every public sentence must trace to an agreed fact. These rules catch the known ways copy drifts:
 // wrong role wording, scrubbed VC deal data, stale sample numbers, a parity figure, missing
@@ -57,10 +57,10 @@ const ALL_COPY = [...CONTENT_MD, ...ASTRO_SOURCES];
 const VC_ROLE = "designed, directed and approved";
 const VC_DISCLAIMER = "All deal data, company names and fund figures omitted.";
 const PM_DISCLAIMER = "Personal research project; not investment advice.";
-// PJ3, PJ3a and PJ3b as reworded on Andrew's instruction (2026-12-03); same agreed facts.
-const PJ3 =
+// The tasting-app card sentences as reworded on Andrew's instruction (2026-12-03); same agreed facts.
+const BLIND_TASTING_CARD_SENTENCE =
   "Phone-motion practice app for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, submit your tasting sheet and get a 25-point rubric breakdown.";
-const PJ3A =
+const TASTING_JOURNAL_CARD_SENTENCE =
   "Full-stack cellar manager pairing tasting notes and inventory tracking with a 3D rack of photo-labeled bottles and an interactive terrain atlas of wine regions.";
 
 describe("copy-rules inputs", () => {
@@ -145,9 +145,9 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
 
 describe("role wording", () => {
   it.each(["content/copy-10k-kb.md", "content/copy-portfolio-manager.md"])(
-    "%s carries the full PJ4 sentence",
+    "%s carries the full role sentence",
     (rel) => {
-      expect(read(rel)).toContain(PJ4_FULL);
+      expect(read(rel)).toContain(AI_BUILD_ROLE_SENTENCE);
     },
   );
 
@@ -161,7 +161,7 @@ describe("fixed copy", () => {
     expect(read("content/copy-vc-diligence.md")).toContain(VC_DISCLAIMER);
   });
 
-  it("the portfolio manager carries its disclaimer and the PJ2 facts", () => {
+  it("the portfolio manager carries its disclaimer and its status facts", () => {
     const pm = read("content/copy-portfolio-manager.md");
     expect(pm).toContain(PM_DISCLAIMER);
     expect(pm).toMatch(/in daily use/i);
@@ -170,16 +170,16 @@ describe("fixed copy", () => {
     expect(pm).toMatch(/running since spring 2025/i);
   });
 
-  it("home wine cards use the PJ3 and PJ3a sentences and the agreed link labels", () => {
+  it("home wine cards use the blind-tasting and tasting-journal sentences and the agreed link labels", () => {
     const home = read("content/copy-home.md");
-    expect(home).toContain(PJ3);
-    expect(home).toContain(PJ3A);
+    expect(home).toContain(BLIND_TASTING_CARD_SENTENCE);
+    expect(home).toContain(TASTING_JOURNAL_CARD_SENTENCE);
     expect(home).toContain("label: Play it");
     expect(home).toContain("label: Code");
     expect(home).toContain("label: Open the demo collection");
   });
 
-  it("home carries the class-tasting card from PJ3b", () => {
+  it("home carries the class-tasting card with its agreed copy", () => {
     const home = read("content/copy-home.md");
     expect(home).toContain(
       "Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.",
@@ -198,7 +198,7 @@ describe("fixed copy", () => {
     expect(read("content/copy-home.md")).toContain("I architect and ship auditable AI systems for high-stakes decisions.");
   });
 
-  it("home background uses the résumé's titles and agreed figures (MC0, MC5, MC2, MC3, MC8, BK0, BK6i, XM1)", () => {
+  it("home background uses the résumé's titles and agreed figures", () => {
     const home = read("content/copy-home.md").replace(/\*\*/g, "");
     expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
     expect(home).toContain("Senior Associate (part-time)");
@@ -210,10 +210,10 @@ describe("fixed copy", () => {
     expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+/);
   });
 
-  it("home keeps the PJ4 staff-engineer sentence off the page; the case studies keep it", () => {
+  it("home keeps the staff-engineer role sentence off the page; the case studies keep it", () => {
     expect(read("content/copy-home.md")).not.toContain("staff engineers");
-    expect(read("content/copy-10k-kb.md")).toContain(PJ4_FULL);
-    expect(read("content/copy-portfolio-manager.md")).toContain(PJ4_FULL);
+    expect(read("content/copy-10k-kb.md")).toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(read("content/copy-portfolio-manager.md")).toContain(AI_BUILD_ROLE_SENTENCE);
   });
 
   it("home carries the agreed card metrics", () => {

@@ -459,17 +459,12 @@ export function caption(q: Query, column: ColumnId): string {
   const subject = column === "value" ? measure : `${CAPTION_PHRASES[column]} in ${measure}`;
   const name = placeName(q.place);
   const where = `${subject} in ${name}${name.includes(",") ? "," : ""} in ${q.period}`;
-  const hover = "Hovering over an industry shows a line chart of the measure.";
   if (q.place.level === "county") {
-    return (
-      `This shows the ${where} for the whole county, across ${industryText}. ` +
-      `Click a column header to sort the table by it. ${hover}`
-    );
+    return `This shows the ${where} for the whole county, across ${industryText}.`;
   }
   const greater = column === "value" ? measure : CAPTION_PHRASES[column];
   return (
     `This map shows the ${where}, ${BREAKDOWN[q.place.level]}, across ${industryText}. ` +
-    `Darker greens correspond with greater ${greater}. ` +
-    `Click a column header to sort the table and shade the map by it. ${hover}`
+    `Darker greens correspond with greater ${greater}.`
   );
 }

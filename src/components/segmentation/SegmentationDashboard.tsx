@@ -183,7 +183,7 @@ export default function SegmentationDashboard(): JSX.Element {
         frame?.scrollIntoView?.({ block: "start" });
         return;
       }
-      // The bare "#dashboard" jump link keeps the view; once the dashboard owns the hash, put the view
+      // A bare "#dashboard" link keeps the view; once the dashboard owns the hash, put the view
       // back into it (the view did not change, so the write effect does not run).
       if (!onMount && ownsHash.current && hash === DASHBOARD_ANCHOR) writeHash(encodeHash(viewRef.current));
     };

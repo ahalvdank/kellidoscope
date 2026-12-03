@@ -9,6 +9,10 @@ const DISCLAIMER = /Synthetic data and invented company names\. The original is 
 const QUESTIONS_PROSE = /how do the performance measures \(revenue, orders, lines per order and profit\) vary/;
 const LOADING_HINT = "The interactive controls are loading. If they do not respond, the table shows the default view.";
 const SYNTHETIC_COMPANIES = "Synthetic data. Company names are invented.";
+const BOXES = [
+  { label: "Click for instructions", inside: /Hover over or focus a table row to see its measure over time above the table/ },
+  { label: "Click for additional details", inside: QUESTIONS_PROSE },
+] as const;
 
 declare global {
   interface Window {
@@ -50,6 +54,8 @@ const breadcrumb = (page: Page) => page.getByRole("navigation", { name: "Map lev
 const currentCrumb = (page: Page) => breadcrumb(page).locator("[aria-current]");
 const mapAt = (page: Page, level: string, st?: string) =>
   frame(page).locator(st ? `svg[data-level='${level}'][data-st='${st}']` : `svg[data-level='${level}']`);
+const box = (page: Page, label: string) => page.locator("article details", { has: page.locator("summary", { hasText: label }) });
+const summary = (page: Page, label: string) => box(page, label).locator(":scope > summary");
 const heading3 = (page: Page) => frame(page).getByRole("heading", { level: 3 });
 
 /** Clicks a map shape with the mouse at a point where it is the topmost element. */
@@ -372,36 +378,81 @@ test.describe("phone layout at 390 px", () => {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the noscript notice, the disclaimer, the questions text and the server-rendered map and table are visible", async ({ page }) => {
+  test("the noscript notice, the disclaimer and the server-rendered map and table are visible, and the boxes open", async ({ page }) => {
     await page.goto(PAGE);
     // getByText skips <noscript> content, so locate the rendered paragraph directly.
     const notice = frame(page).locator("noscript p");
     await expect(notice).toHaveText(NOSCRIPT);
     await expect(notice).toBeVisible();
     await expect(page.getByText(DISCLAIMER)).toBeVisible();
+    for (const { label, inside } of BOXES) {
+      await expect(page.getByText(inside), label).toBeHidden();
+      await summary(page, label).click();
+      await expect(page.getByText(inside), label).toBeVisible();
+    }
     await expect(page.getByRole("heading", { level: 2, name: "The questions it answers" })).toBeVisible();
-    await expect(page.getByText(QUESTIONS_PROSE)).toBeVisible();
     await expect(mapAt(page, "us")).toBeVisible();
     await expect(table(page).locator("tbody tr").first()).toBeVisible();
     await expect(frame(page).getByText(LOADING_HINT)).toBeVisible();
   });
 });
 
-test.describe("Jump to the dashboard", () => {
+test.describe("instructions and details boxes", () => {
+  test("are closed by default, with their text in the page but not on screen", async ({ page }) => {
+    await openHydrated(page);
+    await expect(page.locator("article details")).toHaveCount(BOXES.length);
+    for (const { label, inside } of BOXES) {
+      await expect(box(page, label), label).not.toHaveAttribute("open", /.*/);
+      await expect(summary(page, label), label).toBeVisible();
+      await expect(box(page, label).getByText(inside), label).toBeHidden();
+    }
+    await expect(page.getByRole("heading", { level: 2, name: "My role" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Jump to the dashboard/ })).toHaveCount(0);
+  });
+
+  for (const how of ["click", "Enter"] as const) {
+    test(`open and close by ${how}`, async ({ page }) => {
+      await openHydrated(page);
+      for (const { label, inside } of BOXES) {
+        const toggle = async () => {
+          if (how === "click") return summary(page, label).click();
+          await summary(page, label).focus();
+          await page.keyboard.press("Enter");
+        };
+        await toggle();
+        await expect(box(page, label).getByText(inside), label).toBeVisible();
+        await toggle();
+        await expect(box(page, label).getByText(inside), label).toBeHidden();
+      }
+    });
+  }
+
+  test("a summary reached by Tab shows a focus outline", async ({ page, browserName }) => {
+    await openHydrated(page);
+    const key = browserName === "webkit" ? "Alt+Tab" : "Tab";
+    const target = summary(page, BOXES[0].label);
+    for (let i = 0; i < 30 && !(await target.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press(key);
+    await expect(target).toBeFocused();
+    expect(await target.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+  });
+
   for (const viewport of [{ width: 1280, height: 900 }, PHONE]) {
-    test(`at ${viewport.width} px it scrolls the dashboard frame into view below the top bar`, async ({ page }) => {
+    test(`at ${viewport.width} px the dashboard starts on the first screen and open boxes never overflow`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await openHydrated(page);
-      const link = page.getByRole("link", { name: "Jump to the dashboard ↓" });
-      await expect(link).toHaveAttribute("href", "#dashboard");
-      expect(await link.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(viewport.width);
-      await link.click();
-      await expect(page).toHaveURL(/#dashboard$/);
+      const top = await frame(page).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+      expect(top).toBeLessThan(viewport.height);
+      for (const { label } of BOXES) await summary(page, label).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    });
+
+    test(`at ${viewport.width} px the bare #dashboard anchor scrolls the frame into view below the top bar`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openHydrated(page, "#dashboard");
       await expect(frame(page)).toHaveAttribute("id", "dashboard");
       await expect(frame(page)).toBeInViewport();
       const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
       await expect.poll(() => frame(page).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     });
   }
 });

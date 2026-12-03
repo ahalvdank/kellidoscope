@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
 import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
@@ -190,9 +191,9 @@ describe("Segmentation dashboard case study copy", () => {
     expect(role).toContain("one view of a larger segmentation project");
   });
 
-  it("design decisions put the caption, hover chart and quarter select after the later-redesign lead-in", () => {
+  it("design decisions put the caption, hover chart and quarter select after a neutral lead-in", () => {
     const design = section(headings.design);
-    const leadIn = design.indexOf("These three came out of a later redesign I worked up for the dashboard");
+    const leadIn = design.indexOf("\nThis rebuild also adds:\n");
     expect(leadIn).toBeGreaterThan(-1);
     for (const item of ["**Hue on the map.**", "**Sort on the column header.**"]) {
       expect(design.indexOf(item), item).toBeGreaterThan(-1);
@@ -226,6 +227,17 @@ describe("Segmentation dashboard case study copy", () => {
     expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
   });
 
+  it("never mentions a redesign, in the copy or anywhere in the site's source", () => {
+    expect(seg).not.toMatch(/redesign/i);
+    const files = ["content", "src", "public"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && /\.(md|ts|tsx|astro|mjs|css|html|txt|json)$/.test(e.name))
+        .map((e) => join(e.parentPath, e.name)),
+    );
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((f) => /redesign/i.test(readFileSync(f, "utf8")))).toEqual([]);
+  });
+
   it("the description mentions three-digit ZIP codes and synthetic data, not counties", () => {
     const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
     expect(description).toMatch(/three-digit ZIP code/);
@@ -233,10 +245,18 @@ describe("Segmentation dashboard case study copy", () => {
     expect(description).not.toMatch(/county/i);
   });
 
+  it("the description is one sentence that says Andrew built the original in Tableau and this page is a rebuild", () => {
+    const description = seg.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/Andrew Kell built the original dashboard in Tableau/);
+    expect(description).toMatch(/rebuil/);
+    expect(description.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(description).not.toMatch(/\d|%|McMaster|\bwrote\b|\bcoded\b|my team/i);
+  });
+
   it("the page places intro, questions and how to read above the dashboard frame, and the rest below it", () => {
     const page = readFileSync("src/pages/projects/segmentation-dashboard.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+      /<h1\b[^>]*>Segmentation dashboard<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<a href="#dashboard"[^>]*>\s*Jump to the dashboard[\s\S]*?<\/a>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.questions\} \/>\s*<Prose html=\{html\.howToRead\} \/>\s*<\/section>\s*<ProductFrame\b[^>]*\bid="dashboard"[\s\S]*?<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.design\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
     );
     expect(page).not.toContain("placeholder");
   });
@@ -279,6 +299,14 @@ describe("Catalog pipelines case study copy", () => {
     expect(role).toContain("end to end");
     expect(role).toContain("led the team that built the wider");
     expect(role).toContain("part of that larger system");
+  });
+
+  it("the description is one sentence that says Andrew owned and designed the two pipelines for an industrial supplier", () => {
+    const description = cat.match(/^description: (.*)$/m)?.[1] ?? "";
+    expect(description).toMatch(/Andrew Kell owned and designed/);
+    expect(description).toMatch(/an industrial supplier/);
+    expect(description.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(description).not.toMatch(/\d|%|McMaster|\bwrote\b|\bcoded\b|my team/i);
   });
 
   it("known limits says the page is sanitized, the QA data synthetic and the rest of the system not shown", () => {
@@ -353,7 +381,7 @@ describe("Catalog pipelines case study copy", () => {
   it("the page places the diagrams after their sections, the QA explorer after its section, with a noscript notice", () => {
     const page = readFileSync("src/pages/projects/catalog-pipelines.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>/,
+      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>\s*<nav aria-label="Next case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
     );
     expect(page).not.toMatch(/placeholder|<details|role="tab"/);
   });

@@ -74,3 +74,45 @@ test.describe("without JavaScript", () => {
     await expectDiagramsVisible(page);
   });
 });
+
+test.describe("in-page navigation", () => {
+  test("the On this page list links to every h2 section, each id exists, and a jump lands below the top bar", async ({ page }) => {
+    await page.goto(PAGE);
+    const nav = page.getByRole("navigation", { name: "On this page" });
+    const links = nav.getByRole("link");
+    await expect(links).toHaveText(SECTIONS);
+    const h2Ids = await page.locator("article h2[id]").evaluateAll((els) => els.map((el) => el.id));
+    const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+    expect(hrefs).toEqual(h2Ids.map((id) => `#${id}`));
+    for (const id of h2Ids) await expect(page.locator(`#${id}`)).toHaveCount(1);
+
+    // Keyboard: focus the "Known limits" link and press Enter.
+    const last = links.last();
+    await last.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#known-limits$/);
+    const heading = page.locator("#known-limits");
+    await expect(heading).toBeInViewport();
+    const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
+    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
+  });
+
+  test("the Next case study link at the bottom opens the segmentation dashboard", async ({ page }) => {
+    await page.goto(PAGE);
+    const next = page.getByRole("navigation", { name: "Next case study" }).getByRole("link");
+    await expect(next).toHaveText("Next case study: Segmentation dashboard →");
+    await next.click();
+    await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Segmentation dashboard");
+  });
+
+  test("at 390 px the jump list and the next link fit the screen", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto(PAGE);
+    for (const name of ["On this page", "Next case study"]) {
+      const right = await page.getByRole("navigation", { name }).evaluate((el) => el.getBoundingClientRect().right);
+      expect(right, name).toBeLessThanOrEqual(PHONE.width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
+  });
+});

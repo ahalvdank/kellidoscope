@@ -9,6 +9,26 @@ export interface SectionReader {
   get(id: string): string;
   /** Throws when a section was never read, so no copy is silently dropped from a page. */
   assertAllUsed(): void;
+  /** Each h2 section's id and plain heading text, in page order (for an "On this page" list). */
+  headings(): { id: string; text: string }[];
+}
+
+const H2_TEXT = /^<h2\b[^>]*>([\s\S]*?)<\/h2>/;
+const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
+/** Decodes numeric (&#38;, &#x26; as Astro emits) and the basic named entities; leaves others as written. */
+function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (entity, body: string) => {
+    if (body[0] !== "#") return NAMED[body.toLowerCase()] ?? entity;
+    const code = body[1] === "x" || body[1] === "X" ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+    return Number.isFinite(code) && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+}
+
+/** A heading's inner HTML as plain text: tags dropped, entities decoded. */
+function plainHeading(sectionHtml: string): string {
+  const inner = H2_TEXT.exec(sectionHtml)?.[1] ?? "";
+  return decodeEntities(inner.replace(/<[^>]+>/g, "")).trim();
 }
 
 const H2_START = /<h2\b[^>]*\bid="([^"]+)"[^>]*>/g;
@@ -40,6 +60,9 @@ export function splitSections(html: string, source: string): SectionReader {
     assertAllUsed() {
       const unused = [...sections.keys()].filter((id) => !used.has(id));
       if (unused.length > 0) throw new Error(`${source}: sections not placed on the page: ${unused.join(", ")}`);
+    },
+    headings() {
+      return [...sections.entries()].filter(([id]) => id !== "intro").map(([id, section]) => ({ id, text: plainHeading(section) }));
     },
   };
 }

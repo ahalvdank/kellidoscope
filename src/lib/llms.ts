@@ -16,11 +16,15 @@ export interface LlmsInputs {
     schematic?: { stages: { title: string; detail?: string; nodes?: string[] }[]; footer?: string };
     links: { label: string; href: string }[];
   }[];
-  background: { roles: { org: string; title: string; dates: string; summary: string }[]; education: string };
+  background: {
+    roles: { org: string; title: string; dates: string; summary: string; links?: { label: string; href: string }[] }[];
+    education: string;
+  };
   howIBuild: { body: string; stack: string[] };
   builds: { name: string; summary: string; status?: string; links: { label: string; href: string }[] }[];
   contact: { body: string };
-  caseStudies: { path: string; title: string; description: string; disclaimer?: string; body: string }[];
+  /** `appendix` is extra Markdown for /llms-full.txt (e.g. a diagram as text), placed after the body in the study's section. */
+  caseStudies: { path: string; title: string; description: string; disclaimer?: string; body: string; appendix?: string }[];
   traces: { slug: string; title: string; question: string }[];
   /** siteConfig keys the copy's links may name (e.g. "cellarApp"), resolved to URLs. */
   externalLinks: Record<string, string | null>;
@@ -87,7 +91,10 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   lines.push("", "## Query traces", "", "Replayable answers over a public sample of SEC filings, each citing its filing and section.", "");
   for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
   lines.push("", "## Background", "");
-  for (const role of input.background.roles) lines.push(`- ${role.org}: ${role.title} (${role.dates})`);
+  for (const role of input.background.roles) {
+    const work = role.links?.map((l) => `[${l.label}](${link(input, l.href)})`).join(", ");
+    lines.push(`- ${role.org}: ${role.title} (${role.dates})${work ? `. See the work: ${work}` : ""}`);
+  }
   lines.push(`- ${plainText(input.background.education)}`);
   lines.push("", "## Links", "");
   lines.push(`- [Full text of this site for language models](${abs(input.site, "/llms-full.txt")})`);
@@ -128,6 +135,9 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
   lines.push("## Operating background", "");
   for (const role of input.background.roles) {
     lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates}`, "", plainText(role.summary), "");
+    if (role.links?.length) {
+      lines.push("See the work:", "", ...role.links.map((l) => `- [${l.label}](${link(input, l.href)})`), "");
+    }
   }
   lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
   lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", "## Interactive product builds", "");
@@ -145,6 +155,7 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     lines.push(`## Case study: ${heading(study.title)}`, "", `Page: ${abs(input.site, study.path)}`, "");
     if (study.disclaimer) lines.push(`_${study.disclaimer}_`, "");
     lines.push(caseStudyBody(input, study.body), "");
+    if (study.appendix) lines.push(study.appendix.trim(), "");
   }
   lines.push("## Query traces", "", "Each trace is a replayable question over a public sample of SEC filings, with the answer's citations, the filing passages behind them and an audit note.", "");
   for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);

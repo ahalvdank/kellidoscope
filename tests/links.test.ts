@@ -27,7 +27,11 @@ describe("resolveHref", () => {
 });
 
 describe("home copy site paths", () => {
-  const pageExists = (path: string) => existsSync(`src/pages${path}.astro`) || existsSync(`src/pages${path}/index.astro`);
+  /** The page file for a site path, ignoring a trailing slash and any #fragment; null when none exists. */
+  const pageFile = (href: string): string | null => {
+    const path = href.split("#")[0].replace(/\/$/, "");
+    return [`src/pages${path}.astro`, `src/pages${path}/index.astro`].find((file) => existsSync(file)) ?? null;
+  };
   const paths = [...readFileSync("content/copy-home.md", "utf8").matchAll(/^\s+href: (\/\S*)$/gm)].map((m) => m[1]);
 
   it("links to both McMaster case studies", () => {
@@ -36,7 +40,16 @@ describe("home copy site paths", () => {
   });
 
   it("every site path in copy-home.md is a page in src/pages", () => {
-    expect(paths.filter((path) => !pageExists(path))).toEqual([]);
+    expect(paths.filter((path) => pageFile(path) === null)).toEqual([]);
+  });
+
+  it("every #fragment in copy-home.md names an id set on its page", () => {
+    const withFragment = paths.filter((path) => path.includes("#"));
+    expect(withFragment).toContain("/projects/segmentation-dashboard/#dashboard");
+    for (const path of withFragment) {
+      const id = path.split("#")[1];
+      expect(readFileSync(pageFile(path)!, "utf8"), path).toContain(`id="${id}"`);
+    }
   });
 });
 

@@ -32,6 +32,13 @@ describe("ProductFrame", () => {
     expect(full).toMatch(/data-frame-slot="badge"[^>]*>\s*Illustrative\s*</);
   });
 
+  it("puts the id prop on the outer element, so a page can link to the frame", async () => {
+    const outer = (await render({ label: "L", id: "dashboard" })).match(/<div[^>]*role="group"[^>]*>/)?.[0] ?? "";
+    expect(outer).toContain('id="dashboard"');
+    const plain = (await render({ label: "L" })).match(/<div[^>]*role="group"[^>]*>/)?.[0] ?? "";
+    expect(plain).not.toContain("id=");
+  });
+
   it("merges the class prop onto the outer element", async () => {
     const html = await render({ label: "L", class: "max-w-3xl extra-class" });
     const outer = html.match(/<div[^>]*role="group"[^>]*>/)?.[0] ?? "";

@@ -1,6 +1,7 @@
 import { getEntry } from "astro:content";
 import { siteConfig } from "../data/siteConfig";
 import { getManifest } from "../data/traces";
+import { catalogLlmsAppendix } from "./catalog/llmsText";
 import type { LlmsInputs } from "./llms";
 
 const CASE_STUDIES = [
@@ -8,7 +9,7 @@ const CASE_STUDIES = [
   { id: "copy-vc-diligence", path: "/projects/vc-diligence/" },
   { id: "copy-portfolio-manager", path: "/projects/portfolio-manager/" },
   { id: "copy-segmentation-dashboard", path: "/projects/segmentation-dashboard/" },
-  { id: "copy-catalog-pipelines", path: "/projects/catalog-pipelines/" },
+  { id: "copy-catalog-pipelines", path: "/projects/catalog-pipelines/", appendix: catalogLlmsAppendix },
 ] as const;
 
 /**
@@ -22,10 +23,12 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
     throw new Error("content/copy-home.md is missing sections llms.txt needs");
   }
   const caseStudies = await Promise.all(
-    CASE_STUDIES.map(async ({ id, path }) => {
+    CASE_STUDIES.map(async (study) => {
+      const { id, path } = study;
       const entry = await getEntry("copy", id);
       if (!entry) throw new Error(`content/${id}.md is not in the copy collection`);
-      return { path, title: entry.data.title, description: entry.data.description, disclaimer: entry.data.disclaimer, body: entry.body ?? "" };
+      const appendix = "appendix" in study ? study.appendix() : undefined;
+      return { path, title: entry.data.title, description: entry.data.description, disclaimer: entry.data.disclaimer, body: entry.body ?? "", appendix };
     }),
   );
   return {

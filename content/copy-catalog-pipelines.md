@@ -1,6 +1,6 @@
 ---
 title: Catalog content pipelines | Andrew Kell
-description: Two pipelines that turn product catalog source data into structured, reviewable content for an industrial supplier.
+description: Two pipelines Andrew Kell owned and designed for an industrial supplier, turning product catalog source data into structured, reviewable content.
 disclaimer: Sanitized for portfolio use. Names, tables and data are omitted or synthetic.
 ---
 

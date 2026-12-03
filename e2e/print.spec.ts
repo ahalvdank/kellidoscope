@@ -140,3 +140,17 @@ test("segmentation dashboard case study prints its synthetic-data badge and disc
   const last = (await page.locator("article section p").allInnerTexts()).filter((p) => compact(p).length > EDGE * 2).at(-1)!;
   expectEndsPrinted(printed, last, "last paragraph");
 });
+
+test("case-study jump links and the next-case-study link do not print", async ({ page }) => {
+  for (const [path, hidden] of [
+    ["/projects/catalog-pipelines/", ["On this page", "Next case study"]],
+    ["/projects/segmentation-dashboard/", ["Jump to the dashboard"]],
+  ] as const) {
+    await page.goto(path);
+    await page.emulateMedia({ media: "print" });
+    const printed = await printedText(page);
+    expect(printed, path).toContain(path.includes("catalog") ? "Known limits" : "What this page leaves out");
+    for (const text of hidden) expect(printed, `${path}: ${text}`).not.toContain(text);
+    await page.emulateMedia({ media: "screen" });
+  }
+});

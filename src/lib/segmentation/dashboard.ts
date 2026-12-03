@@ -202,7 +202,7 @@ export function industryLabel(s: DashboardState): string {
 }
 
 /**
- * The sentence under the map, following the redesign template.
+ * The caption sentence under the map, restating the current selections in plain words.
  * @param s Dashboard state.
  * @returns Caption text.
  */

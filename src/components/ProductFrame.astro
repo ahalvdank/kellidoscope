@@ -4,14 +4,17 @@
 // are right where the reader looks.
 interface Props {
   label: string;
+  /** Anchor id for in-page links to the frame. */
+  id?: string;
   title?: string;
   badge?: string;
   class?: string;
 }
-const { label, title, badge, class: className } = Astro.props;
+const { label, id, title, badge, class: className } = Astro.props;
 ---
 
 <div
+  id={id}
   role="group"
   aria-label={label}
   class:list={["overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm", className]}

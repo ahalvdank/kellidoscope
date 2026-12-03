@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { copyViolations } from "../scripts/copy-rules.mjs";
 
-// The home page's "More work" band and the McMaster role's "See the work" links point at the two
-// McMaster case studies, without changing the hero or the three flagship systems.
+// The home page's "Enterprise work" band and the McMaster role's "See the work" links point at the two
+// McMaster case studies, without changing the hero or the three flagship systems' content.
 
 const home = readFileSync("content/copy-home.md", "utf8");
 
@@ -47,25 +47,47 @@ describe("home page entry for the McMaster case studies", () => {
     expect(flagships).not.toContain(SEGMENTATION);
   });
 
-  it("places the More work band between the flagships and the background", () => {
+  it("each flagship's case-study link has its own label, and no home link says just \"Case study\"", () => {
+    const flagships = block("flagships");
+    expect(flagships).toContain("- label: How the knowledge base works\n        href: /projects/10k-kb\n");
+    expect(flagships).toContain("- label: How the diligence platform works\n        href: /projects/vc-diligence\n");
+    expect(flagships).toContain("- label: How the portfolio manager works\n        href: /projects/portfolio-manager\n");
+    expect(home).not.toMatch(/label: Case study\b/);
+  });
+
+  it("places the Enterprise work band between the flagships and the background", () => {
     expect(home.indexOf("\nflagships:")).toBeLessThan(home.indexOf("\nmoreWork:"));
     expect(home.indexOf("\nmoreWork:")).toBeLessThan(home.indexOf("\nbackground:"));
   });
 
-  it("the More work band has two cards, each with one Case study link to its page", () => {
+  it("the Enterprise work band has two cards, each with one specific link to its page", () => {
     const band = block("moreWork");
-    expect(band).toContain("  heading: More work\n");
+    expect(band).toContain("  heading: Enterprise work\n");
     expect(band.match(/^ {4}- name: /gm)).toHaveLength(2);
     expect(band).toContain(`- name: Catalog content pipelines`);
     expect(band).toContain(`- name: Segmentation dashboard`);
-    expect(band).toContain(`- label: Case study\n          href: ${CATALOG}\n`);
-    expect(band).toContain(`- label: Case study\n          href: ${SEGMENTATION}\n`);
+    expect(band).toContain(`- label: See the pipelines\n          href: ${CATALOG}\n`);
+    expect(band).toContain(`- label: Try the dashboard\n          href: ${SEGMENTATION}/#dashboard\n`);
   });
 
-  it("the More work band passes the home page's copy rules and never names the employer", () => {
+  it("the segmentation card says the rebuild, not the original Tableau dashboard, has the map, table and caption", () => {
+    const band = block("moreWork");
+    expect(band).toContain(
+      'summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau. The rebuild has a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."',
+    );
+    expect(band).not.toMatch(/built in Tableau:/);
+  });
+
+  it("the Enterprise work band passes the home page's copy rules and never names the employer", () => {
     const band = block("moreWork");
     expect(copyViolations(band, { rendered: true, production: true })).toEqual([]);
     expect(band).not.toMatch(/McMaster/i);
+  });
+
+  it("the Fund I role links to the VC diligence case study", () => {
+    const background = block("background");
+    const role = background.slice(background.indexOf("- org: Early-stage CPG venture fund (Fund I)"), background.indexOf("- org: McMaster-Carr"));
+    expect(role).toContain("- label: VC deal-diligence platform\n          href: /projects/vc-diligence\n");
   });
 
   it("the McMaster role links to both case studies", () => {

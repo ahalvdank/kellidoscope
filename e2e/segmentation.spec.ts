@@ -193,3 +193,22 @@ test.describe("without JavaScript (Review Focus 5)", () => {
     await expect(frame(page).getByText(LOADING_HINT)).toBeVisible();
   });
 });
+
+test.describe("Jump to the dashboard", () => {
+  for (const viewport of [{ width: 1280, height: 900 }, PHONE]) {
+    test(`at ${viewport.width} px it scrolls the dashboard frame into view below the top bar`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await openHydrated(page);
+      const link = page.getByRole("link", { name: "Jump to the dashboard ↓" });
+      await expect(link).toHaveAttribute("href", "#dashboard");
+      expect(await link.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(viewport.width);
+      await link.click();
+      await expect(page).toHaveURL(/#dashboard$/);
+      await expect(frame(page)).toHaveAttribute("id", "dashboard");
+      await expect(frame(page)).toBeInViewport();
+      const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
+      await expect.poll(() => frame(page).evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    });
+  }
+});

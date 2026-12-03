@@ -2,26 +2,81 @@
  * Every number the segmentation dashboard shows, as pure functions of a Query. All values are sums of
  * synthetic companies (see companies.ts), so a place, its children, its industries and its companies
  * always agree; ratios such as lines per order are derived after summing.
- *
- * COLUMN_LABELS, MEASURE_LABELS, CAPTION_PHRASES, ColumnId, compareNullsLast and cellsFrom live in
- * dashboard.ts while the current island still uses it; move them here when that module is deleted.
  */
 import { INDUSTRIES } from "../../data/segmentation/industries";
 import { STATE_LIST } from "../../data/segmentation/states";
 import { companiesIn, companyFacts, type Company } from "./companies";
-import {
-  CAPTION_PHRASES,
-  COLUMN_LABELS,
-  MEASURE_LABELS,
-  cellsFrom,
-  compareNullsLast,
-  type ColumnId,
-} from "./dashboard";
 import { PERIODS, fiveYearsAgo, priorYear, type PeriodId } from "./generate";
-import { measureOf, type BaseFacts, type MeasureId } from "./metrics";
+import { cagr, delta, measureOf, pctChange, type BaseFacts, type MeasureId } from "./metrics";
 import { cellsIn, children, countyName, placeName, type CellList, type Place } from "./places";
 
-export { COLUMN_LABELS, MEASURE_LABELS, compareNullsLast, type ColumnId };
+// ---- Columns, labels and shared helpers ----
+
+/** The five table columns; the selected one also shades the map and ranks Top/Bottom N. */
+export type ColumnId = "value" | "changePrior" | "pctPrior" | "changeFive" | "cagr";
+
+/** Column header text. The value column is labelled by the current measure in the UI and caption. */
+export const COLUMN_LABELS: Record<ColumnId, string> = {
+  value: "Value",
+  changePrior: "Change from prior year",
+  pctPrior: "Percent change from prior year",
+  changeFive: "Change from five years ago",
+  cagr: "5-year CAGR",
+};
+
+/** Measure names for the selector, table and caption. */
+export const MEASURE_LABELS: Record<MeasureId, string> = {
+  linesPerOrder: "Lines per order",
+  orders: "Orders",
+  revenue: "Revenue",
+  profit: "Profit",
+};
+
+/** Mid-sentence phrase per non-value column; keeps the CAGR acronym capitalised. */
+export const CAPTION_PHRASES: Record<ColumnId, string> = {
+  value: "value",
+  changePrior: "change from prior year",
+  pctPrior: "percent change from prior year",
+  changeFive: "change from five years ago",
+  cagr: "5-year CAGR",
+};
+
+/**
+ * Comparator for sorting nullable numbers: nulls go last in both directions.
+ * @param x First value.
+ * @param y Second value.
+ * @param dir Sort direction applied to non-null values.
+ * @returns Negative, zero or positive, as for Array.prototype.sort.
+ */
+export function compareNullsLast(x: number | null, y: number | null, dir: "asc" | "desc"): number {
+  if (x === null && y === null) return 0;
+  if (x === null) return 1;
+  if (y === null) return -1;
+  return dir === "asc" ? x - y : y - x;
+}
+
+/**
+ * Derives all five column cells from facts at the period, a year earlier and five years earlier.
+ * Facts are summed before this point; the measure is derived here, so ratios are never averaged.
+ * A missing counterpart period (before Y2 or Y6) yields null cells.
+ */
+export function cellsFrom(
+  m: MeasureId,
+  now: BaseFacts,
+  prior: BaseFacts | null,
+  five: BaseFacts | null,
+): Record<ColumnId, number | null> {
+  const value = measureOf(now, m);
+  const priorValue = prior ? measureOf(prior, m) : null;
+  const fiveValue = five ? measureOf(five, m) : null;
+  return {
+    value,
+    changePrior: delta(value, priorValue),
+    pctPrior: pctChange(value, priorValue),
+    changeFive: delta(value, fiveValue),
+    cagr: cagr(value, fiveValue, 5),
+  };
+}
 
 /** Everything a table, map or chart needs to know about the current selection. */
 export interface Query {

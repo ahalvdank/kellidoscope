@@ -1,10 +1,10 @@
 import { INDUSTRIES } from "../../data/segmentation/industries";
 import { STATES, getGeo, type StateId } from "../../data/segmentation/states";
 import { LATEST, PERIODS, factsFor, fiveYearsAgo, priorYear, type PeriodId } from "./generate";
-import { ZERO_FACTS, addFacts, cagr, delta, measureOf, pctChange, type BaseFacts, type MeasureId } from "./metrics";
+import { ZERO_FACTS, addFacts, measureOf, type BaseFacts, type MeasureId } from "./metrics";
+import { CAPTION_PHRASES, COLUMN_LABELS, MEASURE_LABELS, cellsFrom, compareNullsLast, type ColumnId } from "./queries";
 
-/** The five table columns; the selected one also colours the map. */
-export type ColumnId = "value" | "changePrior" | "pctPrior" | "changeFive" | "cagr";
+export { CAPTION_PHRASES, COLUMN_LABELS, MEASURE_LABELS, cellsFrom, compareNullsLast, type ColumnId };
 
 /** Everything the dashboard shows is a pure function of this state. */
 export interface DashboardState {
@@ -23,23 +23,6 @@ export type Action =
   | { type: "column"; value: ColumnId }
   | { type: "sortDir"; value: "asc" | "desc" }
   | { type: "industry"; value: string | null };
-
-/** Column header text. The value column is labelled by the current measure in the UI and caption. */
-export const COLUMN_LABELS: Record<ColumnId, string> = {
-  value: "Value",
-  changePrior: "Change from prior year",
-  pctPrior: "Percent change from prior year",
-  changeFive: "Change from five years ago",
-  cagr: "5-year CAGR",
-};
-
-/** Measure names for the selector, table and caption. */
-export const MEASURE_LABELS: Record<MeasureId, string> = {
-  linesPerOrder: "Lines per order",
-  orders: "Orders",
-  revenue: "Revenue",
-  profit: "Profit",
-};
 
 /**
  * The state shown on first load: first state, revenue, value column, latest period, all industries.
@@ -92,29 +75,6 @@ function sumFacts(stateId: StateId, zips: string[], industryId: string, period: 
   return total;
 }
 
-/**
- * Derives all five column cells from facts at the period, a year earlier and five years earlier.
- * Facts are summed before this point; the measure is derived here, so ratios are never averaged.
- * A missing counterpart period (before Y2 or Y6) yields null cells.
- */
-export function cellsFrom(
-  m: MeasureId,
-  now: BaseFacts,
-  prior: BaseFacts | null,
-  five: BaseFacts | null,
-): Record<ColumnId, number | null> {
-  const value = measureOf(now, m);
-  const priorValue = prior ? measureOf(prior, m) : null;
-  const fiveValue = five ? measureOf(five, m) : null;
-  return {
-    value,
-    changePrior: delta(value, priorValue),
-    pctPrior: pctChange(value, priorValue),
-    changeFive: delta(value, fiveValue),
-    cagr: cagr(value, fiveValue, 5),
-  };
-}
-
 /** Cells for one cell-set: facts come from `factsAt`, summed by the caller. */
 function cellsAt(
   s: DashboardState,
@@ -123,20 +83,6 @@ function cellsAt(
   const p = priorYear(s.period);
   const f = fiveYearsAgo(s.period);
   return cellsFrom(s.measure, factsAt(s.period), p ? factsAt(p) : null, f ? factsAt(f) : null);
-}
-
-/**
- * Comparator for sorting nullable numbers: nulls go last in both directions.
- * @param x First value.
- * @param y Second value.
- * @param dir Sort direction applied to non-null values.
- * @returns Negative, zero or positive, as for Array.prototype.sort.
- */
-export function compareNullsLast(x: number | null, y: number | null, dir: "asc" | "desc"): number {
-  if (x === null && y === null) return 0;
-  if (x === null) return 1;
-  if (y === null) return -1;
-  return dir === "asc" ? x - y : y - x;
 }
 
 /**
@@ -182,15 +128,6 @@ export function series(s: DashboardState, industryId: string): { period: PeriodI
     value: measureOf(sumFacts(s.stateId, zips, industryId, period), s.measure),
   }));
 }
-
-/** Mid-sentence phrase per non-value column; keeps the CAGR acronym capitalised. */
-export const CAPTION_PHRASES: Record<ColumnId, string> = {
-  value: "value",
-  changePrior: "change from prior year",
-  pctPrior: "percent change from prior year",
-  changeFive: "change from five years ago",
-  cagr: "5-year CAGR",
-};
 
 /**
  * The selected industry's name, or "all industries" when none is selected.

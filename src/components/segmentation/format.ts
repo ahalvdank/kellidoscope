@@ -1,4 +1,4 @@
-import type { ColumnId } from "../../lib/segmentation/dashboard";
+import type { ColumnId } from "../../lib/segmentation/queries";
 import type { MeasureId } from "../../lib/segmentation/metrics";
 
 // Locale is pinned: the island is server-rendered in Node and hydrated in the browser, so a

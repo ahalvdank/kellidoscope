@@ -5,7 +5,11 @@ import { LATEST, PERIODS, fiveYearsAgo, priorYear, type PeriodId } from "../src/
 import { ZERO_FACTS, addFacts, type BaseFacts, type MeasureId } from "../src/lib/segmentation/metrics";
 import { cellsIn, children, parent, placeName, type Place } from "../src/lib/segmentation/places";
 import {
+  COLUMN_LABELS,
+  MEASURE_LABELS,
   caption,
+  cellsFrom,
+  compareNullsLast,
   companyRows,
   industryRows,
   placeRows,
@@ -360,6 +364,45 @@ describe("topN", () => {
     const ids = new Set(cellsIn(US).flatMap((c) => companiesIn(c).filter((x) => x.industry === industry).map((x) => x.id)));
     expect(rows).toHaveLength(10);
     expect(rows.every((r) => ids.has(r.id))).toBe(true);
+  });
+});
+
+describe("labels", () => {
+  it("exposes the agreed column and measure labels", () => {
+    expect(COLUMN_LABELS.changeFive).toBe("Change from five years ago");
+    expect(COLUMN_LABELS.value).toBe("Value");
+    expect(MEASURE_LABELS.linesPerOrder).toBe("Lines per order");
+  });
+});
+
+describe("compareNullsLast", () => {
+  const sorted = (dir: "asc" | "desc") => [3, null, 1, null, 2].sort((a, b) => compareNullsLast(a, b, dir));
+  it("puts nulls last when ascending", () => {
+    expect(sorted("asc")).toEqual([1, 2, 3, null, null]);
+  });
+  it("puts nulls last when descending", () => {
+    expect(sorted("desc")).toEqual([3, 2, 1, null, null]);
+  });
+});
+
+describe("cellsFrom", () => {
+  const facts = (orders: number): BaseFacts => ({ orders, lines: orders * 2, revenue: orders * 10, profit: orders });
+  it("derives the change columns from the prior-year and five-year facts", () => {
+    const cells = cellsFrom("orders", facts(121), facts(110), facts(100));
+    expect(cells.value).toBe(121);
+    expect(cells.changePrior).toBe(11);
+    expect(cells.pctPrior).toBeCloseTo(0.1, 12);
+    expect(cells.changeFive).toBe(21);
+    expect(cells.cagr).toBeCloseTo(1.21 ** (1 / 5) - 1, 12);
+  });
+  it("gives null change cells when the counterpart quarter is missing", () => {
+    expect(cellsFrom("revenue", facts(5), null, null)).toEqual({
+      value: 50,
+      changePrior: null,
+      pctPrior: null,
+      changeFive: null,
+      cagr: null,
+    });
   });
 });
 

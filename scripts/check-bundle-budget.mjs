@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 // Post-build size gates for the segmentation dashboard.
 //   node scripts/check-bundle-budget.mjs dist 250000 [80000 [source.json ...]]
-// First load: the island chunk (SegmentationDashboard.<hash>.js), plus any geometry module Vite splits
-// into its own chunk or asset, plus each extra source file named after the per-file limit, must total at
-// most <budget> gzipped bytes. Vite inlines statically imported JSON into the island chunk; the extra
-// files let the gate count national shapes and the cell list before the island imports them (once it
-// does, drop them from the command, or they are counted twice).
+// First load: the island chunk (SegmentationDashboard.<hash>.js), plus each extra file named after the
+// per-file limit, must total at most <budget> gzipped bytes. Vite inlines the statically imported
+// national shapes and cell list (us.json, cells.json) into the island chunk, so the chunk alone carries
+// them; if they were ever split into a shared chunk, name it as an extra or the gate undercounts.
 // Per state: with a per-file limit, every <dist>/geo/segmentation/*.json must gzip to at most that many
 // bytes. Fails when no island chunk (or, with a limit, no state file) is found, so a rename cannot
 // silently turn a gate into a no-op.
@@ -14,8 +13,6 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-/** A geometry module split into its own chunk or asset: Vite names it <source name>.<hash>.<ext>. */
-const GEOMETRY_RE = /^(us|cells)\.[\w-]+\.(js|json)$/;
 /** The dashboard island chunk(s), named after src/components/segmentation/SegmentationDashboard.tsx. */
 export const ISLAND_RE = /^SegmentationDashboard\.[\w-]+\.js$/;
 
@@ -37,7 +34,7 @@ function* walk(dir) {
 }
 
 /**
- * Finds the geometry and island files in a built site's _astro directory.
+ * Finds the island chunk(s) in a built site's _astro directory.
  * @param {string} distDir
  * @returns {string[]} empty when dist has no _astro directory.
  * @throws {Error} when distDir is not a directory.
@@ -49,7 +46,7 @@ export function findBudgetedFiles(distDir) {
   const out = [];
   for (const file of walk(assets)) {
     const name = basename(file);
-    if (GEOMETRY_RE.test(name) || ISLAND_RE.test(name)) out.push(file);
+    if (ISLAND_RE.test(name)) out.push(file);
   }
   return out;
 }

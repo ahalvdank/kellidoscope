@@ -342,12 +342,12 @@ describe("check-bundle-budget", () => {
     expect(() => gzip(["/nonexistent/file.json"])).toThrow();
   });
 
-  it("findBudgetedFiles picks geometry and island chunks and ignores other assets", () => {
+  it("findBudgetedFiles picks the island chunk and ignores other assets", () => {
     const dir = tmp();
     try {
       mkdirSync(join(dir, "_astro"));
       // Names as Vite emits them (hashes may contain - and _), plus real neighbours that must not count.
-      // The removed three-state geometry (oh, ga, pa) is no longer a first-load file.
+      // National shapes and cells are inlined into the island, so a file named after them is not counted.
       const files = [
         "us.AbC123.json",
         "cells.B1_x-9.js",
@@ -363,13 +363,7 @@ describe("check-bundle-budget", () => {
       ];
       for (const n of files) writeFileSync(join(dir, "_astro", n), "{}");
       const names = find(dir).map((p) => p.split("/").pop()).sort();
-      expect(names).toEqual([
-        "SegmentationDashboard.L6CLggN-.js",
-        "cells.B1_x-9.js",
-        "cells.Zz_09.json",
-        "us.AbC123.json",
-        "us.Q9z-1a.js",
-      ]);
+      expect(names).toEqual(["SegmentationDashboard.L6CLggN-.js"]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -409,7 +403,8 @@ describe("check-bundle-budget", () => {
       writeFileSync(join(dir, "_astro", "SegmentationDashboard.xyz.js"), "export {};");
       const ok = run(dir, "250000");
       expect(ok.status).toBe(0);
-      expect(ok.stdout).toMatch(/across 2 file\(s\)/);
+      // Only the island counts; the stray us.*.json beside it is not a first-load file.
+      expect(ok.stdout).toMatch(/across 1 file\(s\)/);
 
       expect(run(dir, "1").status).toBe(1);
     } finally {

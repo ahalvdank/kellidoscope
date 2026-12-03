@@ -226,6 +226,24 @@ describe("Segmentation dashboard case study copy", () => {
     expect(read).toMatch(/does not apply to the industry tables? or/);
   });
 
+  it("describes the rebuild as it behaves: layout, header scope, Return to geography and the company cap", () => {
+    const read = section(headings.howToRead);
+    expect(read).toContain("the list below the map");
+    expect(read).not.toMatch(/beside/);
+    expect(read).toMatch(/measure and change column headers?/);
+    expect(read).toMatch(/re-?ranks/);
+    expect(read).toContain("switches between Top and Bottom");
+    expect(read).toContain("first 100 in table order");
+    expect(read).toMatch(/Return to geography[^.]*clears the industry filter[^.]*closes an open industry/);
+    const design = section(headings.design);
+    expect(design).toContain("On the original's map I used hue as the pre-attentive attribute, with value labels for magnitude.");
+    expect(design).not.toMatch(/exact figures|before reading any number|beside/);
+    expect(design).toContain("above the table");
+    expect(section(headings.limits)).toMatch(/On the state and ZIP3 views, land with no ZIP code data/);
+    const intro = segBody.slice(0, segBody.indexOf("\n## "));
+    expect(intro.match(/\bused\b/g)).toHaveLength(1);
+  });
+
   it("design decisions put the caption, hover chart and quarter select after a neutral lead-in", () => {
     const design = section(headings.design);
     const leadIn = design.indexOf("\nThis rebuild also adds:\n");

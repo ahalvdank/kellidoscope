@@ -9,7 +9,8 @@ export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}
 
 /** Rules for every copy file and every rendered page. Each returns true when the text violates it. */
 const GLOBAL_RULES = [
-  // Only the AI-agents clause may say "wrote"; Andrew never wrote or coded anything himself.
+  // Andrew wrote code himself; AI agents multiplied that work and were not the only coders.
+  // This rule still flags "coded" anywhere, and "wrote" outside the AI-agents clause.
   ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(AI_AGENTS_CLAUSE).join(""))],
   [
     "team-lead-outside-role-sentence",

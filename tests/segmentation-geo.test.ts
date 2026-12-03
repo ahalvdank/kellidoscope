@@ -7,11 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 import { findBudgetedFiles, gzipBytes } from "../scripts/check-bundle-budget.mjs";
 import cellsJson from "../src/data/segmentation/geo/cells.json";
 import {
-  STATES,
   STATE_LIST,
   STATE_LOAD_TIMEOUT_MS,
   US,
-  getGeo,
   loadStateGeo,
   stateOfCounty,
   type StateShapes,
@@ -300,28 +298,6 @@ describe("loadStateGeo", () => {
     await expect(loadStateGeo("pr", fetcher as unknown as typeof fetch)).rejects.toThrow(/pr/);
     await expect(loadStateGeo("../x", fetcher as unknown as typeof fetch)).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
-  });
-});
-
-// The three-state geometry below feeds the current dashboard until the rebuild replaces it (Task 6).
-describe("legacy three-state geometry", () => {
-  it("offers three states", () => {
-    expect(STATES).toHaveLength(3);
-  });
-
-  for (const state of STATES) {
-    it(`${state.name} matches its STATES entry and has unique ZIP3 regions`, () => {
-      const geo = getGeo(state.id);
-      expect(geo.stateId).toBe(state.id);
-      expect(geo.viewBox).toBe(state.viewBox);
-      const codes = geo.regions.map((r) => r.zip3);
-      expect(codes.length).toBeGreaterThanOrEqual(20);
-      expect(new Set(codes).size).toBe(codes.length);
-    });
-  }
-
-  it("getGeo rejects an unknown state", () => {
-    expect(() => getGeo("zz")).toThrow(/zz/);
   });
 });
 

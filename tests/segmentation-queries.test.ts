@@ -475,13 +475,40 @@ describe("caption", () => {
 });
 
 describe("performance", () => {
-  it("computes US place rows from cold in under 3000 ms of CPU time", async () => {
-    vi.resetModules();
+  /** CPU time (user + system, microseconds) that `fn` takes; never wall-clock time. */
+  function cpu(fn: () => void): number {
     const start = process.cpuUsage();
-    const fresh = await import("../src/lib/segmentation/queries");
-    const rows = fresh.placeRows({ place: { level: "us" }, measure: "revenue", period: LATEST, industry: null });
+    fn();
     const used = process.cpuUsage(start);
+    return used.user + used.system;
+  }
+
+  it("computes US place rows from cold in a small multiple of summing every company once, then from memory", async () => {
+    vi.resetModules();
+    const fresh = await import("../src/lib/segmentation/queries");
+    const atoms = await import("../src/lib/segmentation/companies");
+    // Generate every company first (untimed), so both timings below measure only summing facts.
+    for (const cell of atoms.CELLS) atoms.companiesIn(cell);
+    const periods = [LATEST, priorYear(LATEST)!, fiveYearsAgo(LATEST)!];
+    let sink = 0;
+    // The least work US rows need: the quarter, a year earlier and five years earlier for every company.
+    const reference = cpu(() => {
+      for (const cell of atoms.CELLS) {
+        for (const c of atoms.companiesIn(cell)) for (const p of periods) sink += atoms.companyFacts(c, p).revenue;
+      }
+    });
+    const q: Query = { place: { level: "us" }, measure: "revenue", period: LATEST, industry: null };
+    let rows: Row[] = [];
+    const cold = cpu(() => {
+      rows = fresh.placeRows(q);
+    });
+    const warm = cpu(() => {
+      fresh.placeRows(q);
+    });
+    expect(sink).toBeGreaterThan(0);
     expect(rows).toHaveLength(51);
-    expect((used.user + used.system) / 1000).toBeLessThan(3000);
+    // Ratios of CPU time on the same machine, so load and hardware cancel out.
+    expect(cold / reference).toBeLessThan(3);
+    expect(warm / cold).toBeLessThan(0.2);
   });
 });

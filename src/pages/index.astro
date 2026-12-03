@@ -11,12 +11,12 @@ import { emphasize } from "../lib/emphasis";
 import { buildHeroTrace, HERO_TRACE } from "../lib/heroTrace";
 import { homeJsonLd } from "../lib/jsonld";
 import { resolveHref } from "../lib/links";
-import { assertPublicAssets, resolveClip, resolvePreview } from "../lib/assets";
+import { assertPublicAssets, findHeadshot, resolveClip, resolvePreview } from "../lib/assets";
 
 const { data, sections } = await loadCopy("copy-home");
-const { hero, flagships, moreWork, background, howIBuild, builds, contact } = data;
-if (!hero || !flagships || !moreWork || !background || !howIBuild || !builds || !contact) {
-  throw new Error("content/copy-home.md needs hero, flagships, moreWork, background, howIBuild, builds and contact");
+const { hero, flagships, background, howIBuild, builds, contact } = data;
+if (!hero || !flagships || !background || !howIBuild || !builds || !contact) {
+  throw new Error("content/copy-home.md needs hero, flagships, background, howIBuild, builds and contact");
 }
 sections.assertAllUsed();
 
@@ -37,6 +37,7 @@ const buildCards = builds.cards.map(({ preview, previewAlt, clip, clipCaption, s
 });
 assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
+const headshot = findHeadshot();
 const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
 
 const jsonLd = homeJsonLd({
@@ -106,48 +107,53 @@ const SECONDARY_BUTTON =
     </div>
   </section>
 
-  <section id="systems" class={`mt-16 ${ANCHOR}`} aria-labelledby="systems-heading">
-    <h2 id="systems-heading" class="text-2xl font-semibold tracking-tight">Systems</h2>
+  <section id="work" class={`mt-16 ${ANCHOR}`} aria-labelledby="work-heading">
+    <span id="systems" class={ANCHOR} aria-hidden="true"></span>
+    <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
+    <h2 id="work-heading" class="text-2xl font-semibold tracking-tight">Selected work</h2>
     <div class="mt-6 space-y-8">
       {flagships.map((card) => <SystemCard {...card} />)}
     </div>
   </section>
 
-  <section id="work" class={`mt-12 ${ANCHOR}`} aria-labelledby="work-heading">
-    <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
-    <h2 id="work-heading" class="text-xl font-semibold tracking-tight">{moreWork.heading}</h2>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      {moreWork.cards.map((card) => <ProjectCard {...card} size="secondary" />)}
-    </div>
-  </section>
-
   <section id="background" class={`mt-16 grid gap-6 lg:grid-cols-12 ${ANCHOR}`} aria-labelledby="background-heading">
     <div class="lg:col-span-8">
-      <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
+      <div class="flex items-center gap-4">
+        {headshot && <img src={headshot} alt="Andrew Kell" width="80" height="80" class="h-20 w-20 rounded-xl border border-editorial-border object-cover" />}
+        <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
+      </div>
       <ol class="mt-5 space-y-5">
         {
-          background.roles.map((role) => (
-            <li class="border-l-2 border-editorial-border pl-4">
-              <p class="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span class="font-semibold text-editorial-ink">{role.org}</span>
-                <span class="font-mono text-xs text-editorial-muted">{role.dates}</span>
-              </p>
-              <p class="text-sm italic text-editorial-muted">{role.title}</p>
-              <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
-              {
-                role.links && (
-                  <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    <span class="text-editorial-muted">See the work:</span>
-                    {role.links.map((link) => (
-                      <a href={resolveHref(link.href)} class="font-medium text-editorial-accent hover:underline">
-                        {link.label} →
-                      </a>
-                    ))}
+          background.roles.map((role) => {
+            const operating = role.track === "Full-Time Operating";
+            return (
+              <li data-track={role.track} class:list={["pl-4", operating ? "border-l-4 border-editorial-accent" : "border-l-4 border-slate-200"]}>
+                <p class="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span class="font-semibold text-editorial-ink">{role.org}</span>
+                  <span class="font-mono text-xs text-editorial-muted">{role.dates}</span>
+                </p>
+                <p class="mt-1">
+                  <span
+                    class:list={[
+                      "inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-medium",
+                      operating ? "border-editorial-accent bg-editorial-accent text-white" : "border-slate-300 bg-white text-editorial-muted",
+                    ]}
+                  >
+                    {role.track}
+                  </span>
+                </p>
+                <p class="mt-1 text-sm italic text-editorial-muted">{role.title}</p>
+                <p class="mt-1.5 text-sm leading-relaxed text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
+                {role.artifact && (
+                  <p class="mt-1.5 text-sm">
+                    <a href={resolveHref(role.artifact.href)} class="font-medium text-editorial-accent hover:underline">
+                      {role.artifact.label} →
+                    </a>
                   </p>
-                )
-              }
-            </li>
-          ))
+                )}
+              </li>
+            );
+          })
         }
       </ol>
       <p class="mt-5 text-sm text-editorial-muted">{background.education}</p>
@@ -164,15 +170,26 @@ const SECONDARY_BUTTON =
     <aside class="self-start rounded-lg border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
       <h3 id="how-i-build" class="text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
       <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
-      <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Stack">
+      <h3 class="mt-6 border-t border-editorial-border pt-5 text-lg font-semibold tracking-tight">{howIBuild.principles.heading}</h3>
+      <ul class="mt-3 space-y-3">
+        {
+          howIBuild.principles.items.map((principle) => (
+            <li class="border-l-2 border-indigo-200 pl-3 text-sm leading-relaxed text-editorial-ink">
+              <strong class="font-semibold">{principle.title}:</strong> {principle.detail}
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
         {howIBuild.stack.map((tag) => <li class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-ink">{tag}</li>)}
       </ul>
     </aside>
   </section>
 
-  <section id="builds" class={`mt-16 ${ANCHOR}`} aria-labelledby="builds-heading">
+  <section id="experiments" class={`mt-16 ${ANCHOR}`} aria-labelledby="experiments-heading">
+    <span id="builds" class={ANCHOR} aria-hidden="true"></span>
     <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
-    <h2 id="builds-heading" class="text-xl font-semibold tracking-tight">{builds.heading}</h2>
+    <h2 id="experiments-heading" class="text-2xl font-semibold tracking-tight">{builds.heading}</h2>
     <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{builds.subtitle}</p>
     <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {buildCards.map((card) => <ProjectCard {...card} size="secondary" />)}

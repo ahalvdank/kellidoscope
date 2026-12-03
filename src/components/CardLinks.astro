@@ -7,8 +7,10 @@ import type { CountedEvent } from "../lib/analytics";
 interface Props {
   links: { label: string; href: string; event?: CountedEvent }[];
   class?: string;
+  /** The card's name, read after each link so repeated labels ("How it works") stay distinct to screen readers. */
+  context?: string;
 }
-const { links, class: className } = Astro.props;
+const { links, class: className, context } = Astro.props;
 const resolved = links.map((link) => ({ ...link, url: resolveHref(link.href) }));
 
 const BUTTON = "rounded-md bg-editorial-accent px-3 py-1.5 text-white hover:opacity-90";
@@ -21,11 +23,11 @@ const TEXT_LINK = "text-editorial-accent hover:underline";
       const cls = index === 0 ? BUTTON : TEXT_LINK;
       return isExternal(link.url) ? (
         <a href={link.url} target="_blank" rel="noopener noreferrer" data-goatcounter-click={link.event} class={cls}>
-          {link.label} ↗
+          {link.label}{context && <span class="sr-only">: {context}</span>} ↗
         </a>
       ) : (
         <a href={link.url} class={cls}>
-          {link.label} →
+          {link.label}{context && <span class="sr-only">: {context}</span>} →
         </a>
       );
     })

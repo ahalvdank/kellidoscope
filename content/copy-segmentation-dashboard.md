@@ -4,7 +4,7 @@ description: Andrew Kell built the original dashboard in Tableau; this page rebu
 disclaimer: Rebuilt on synthetic data. The original was a Tableau workbook and is confidential.
 ---
 
-An orders-by-state-and-industry dashboard I built in Tableau in spring 2024 for an industrial supplier. Its users were finance planning and analysis staff and some marketing staff, at an early stage of implementation. The version on this page is a rebuild on synthetic data, so the interaction can be inspected.
+The commercial problem is territory coverage: which industries an industrial supplier is winning in each area, down to three-digit ZIP codes, and which are under-served and have room to grow. I built the original dashboard in Tableau; its audience included finance planning and analysis, senior leadership, and the customer service and marketing staff who managed customer accounts. This page is a rebuild on synthetic data: filter the map by industry, sort the table by any measure, and read a caption that restates the current view.
 
 ## The questions it answers
 

@@ -57,10 +57,11 @@ const ALL_COPY = [...CONTENT_MD, ...ASTRO_SOURCES];
 const VC_ROLE = "designed, directed and approved";
 const VC_DISCLAIMER = "All deal data, company names and fund figures omitted.";
 const PM_DISCLAIMER = "Personal research project; not investment advice.";
+// PJ3, PJ3a and PJ3b as reworded on Andrew's instruction (2026-12-03); same agreed facts.
 const PJ3 =
-  "A phone-motion practice round for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, fill in the tasting sheet, and get a 25-point scored report.";
+  "Phone-motion practice app for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, submit your tasting sheet and get a 25-point rubric breakdown.";
 const PJ3A =
-  "A journal of my own tastings with stock tracking, a 3D cellar of photo-labeled bottles and an atlas of wine regions.";
+  "Full-stack cellar manager pairing tasting notes and inventory tracking with a 3D rack of photo-labeled bottles and an interactive terrain atlas of wine regions.";
 
 describe("copy-rules inputs", () => {
   it("finds every page, every rendered copy file and the components", () => {
@@ -181,7 +182,7 @@ describe("fixed copy", () => {
   it("home carries the class-tasting card from PJ3b", () => {
     const home = read("content/copy-home.md");
     expect(home).toContain(
-      "A shared Wine Professional 25-point tasting sheet for a wine class. Each student's sheet is scored against the instructor's answer key, with point-by-point feedback. Students can never read the answer key.",
+      "Live Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.",
     );
     expect(home).toContain("Built for a Level III class; first pilot not yet run.");
     expect(home).toContain("label: See how it works");
@@ -202,8 +203,8 @@ describe("fixed copy", () => {
     expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
     expect(home).toContain("Senior Associate (part-time)");
     expect(home).toContain("40–60% across 10 pilots");
-    expect(home).toContain("throughput rose about 33%");
-    expect(home).toContain("copy effort per product page about 75%");
+    expect(home).toContain("throughput rose ~33%");
+    expect(home).toContain("copy effort per product page ~75%");
     expect(home).toContain("Designed, directed and approved the fund's multi-agent diligence platform");
     expect(home).toContain("help capture $7M margin");
     expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+/);
@@ -226,16 +227,17 @@ describe("fixed copy", () => {
     expect(read("content/copy-home.md")).toContain("4 deals before and 4 after");
   });
 
-  it("the top bar lists the four home sections and Query Traces", () => {
+  it("the top bar lists three home sections and Query Traces", () => {
     const topBar = read("src/components/TopBar.astro");
     for (const [label, href] of [
-      ["Systems", "/#systems"],
+      ["Work", "/#work"],
       ["Query Traces", "/demos/10k-kb"],
       ["Background", "/#background"],
-      ["Builds", "/#builds"],
+      ["Experiments", "/#experiments"],
     ]) {
       expect(topBar).toContain(`{ label: "${label}", href: "${href}"`);
     }
+    expect(topBar.match(/\{ label: "/g)).toHaveLength(4);
   });
 
   it("the top bar says Résumé", () => {

@@ -1,13 +1,13 @@
 ---
 title: Andrew Kell | Auditable AI decision systems
-description: "Andrew Kell architects and ships auditable AI systems: a 10-K research knowledge base, a VC diligence platform and a portfolio manager, with how each one works and, where it was tested, the results."
+description: "Andrew Kell architects and ships auditable AI systems: a 10-K research knowledge base, a VC diligence platform, catalog content pipelines and a portfolio manager, with how each one works and, where it was tested, the results."
 hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Enterprise operator working across AI transformation, analytics and venture diligence, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
+  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil with agentic systems across SEC research, merchandising, and venture diligence.
   credentials:
     - Kellogg MBA '26
-    - Ex-McMaster-Carr (Research & Strategy Manager)
+    - Ex-McMaster-Carr (Research & Strategy Mgr)
     - Ex-ExxonMobil
     - Georgia Tech ChemE
   cta:
@@ -19,8 +19,8 @@ hero:
 flagships:
   - name: 10-K / 10-Q research knowledge base
     metric: 973 filings · 186 companies
-    status: In daily use, as part of my portfolio manager.
-    summary: Semantic search plus a bitemporal knowledge graph over SEC filings dated 2022 to 2026, with the source filing and section on every chunk.
+    status: In daily use
+    summary: Point-in-time SEC research engine over filings dated 2022 to 2026. It pairs semantic search with a bitemporal knowledge graph, so every chunk carries its source filing and section and a query can see what was known at that time.
     schematic:
       label: Knowledge base pipeline, from SEC filings to a cited answer
       stages:
@@ -33,14 +33,14 @@ flagships:
           highlight: true
       footer: "Point-in-time queries: see what was known at that time"
     links:
-      - label: Inspect the query traces
+      - label: Inspect query traces
         href: /demos/10k-kb
-      - label: How the knowledge base works
+      - label: How it works
         href: /projects/10k-kb
   - name: VC deal-diligence platform
     metric: ~60h → ~25h per deal
-    status: Adopted as the fund's standard diligence process.
-    summary: A multi-agent diligence and investment-memo platform for an early-stage CPG venture fund. Specialist agents draft and review the work, and average diligence time per deal fell by more than half.
+    status: Fund's standard workflow
+    summary: Multi-agent diligence engine adopted as an early-stage CPG fund's standard workflow. It pins deal facts to their source and page, builds live-formula financial models and puts the IC memo through adversarial review. Average diligence time per deal fell by more than half.
     schematic:
       label: Diligence workflow, from deal documents to a reviewed memo
       stages:
@@ -55,85 +55,100 @@ flagships:
           highlight: true
       footer: ~60h → ~25h per deal, on 4 deals before and 4 after
     links:
-      - label: How the diligence platform works
+      - label: How it works
         href: /projects/vc-diligence
+  - name: Catalog content pipelines
+    metric: ~75% less copy effort per page
+    status: Part of a wider system run on 10 pilots
+    summary: A new product page needs the right attributes and copy that explains them. I owned and designed two connected LLM pipelines for an industrial supplier's catalog that do both, cutting total copy effort per page about 75%. They are part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
+    schematic:
+      label: Catalog content pipelines, from catalog source data to finished copy
+      stages:
+        - title: Catalog source data
+          detail: Product specs, family attributes and similar pages' copy
+        - title: Stage 1 · Attribute discovery
+          detail: Finds which attributes define a new product page and labels each one's role
+        - title: Stage 2 · Copy generation
+          detail: Drafts, scores and revises copy against a quality rubric
+        - title: Finished copy, ready for review
+          detail: Saved with its quality score
+          highlight: true
+      footer: ~75% less copy effort per page, in a time study of about 100 pages
+    links:
+      - label: See the pipelines
+        href: /projects/catalog-pipelines
   - name: Portfolio manager
     metric: Daily use since spring 2025
-    status: Human-in-the-loop.
-    summary: A personal monitoring and decision-support system that combines gradient-boosted tree ensembles, hidden Markov regime models and a committee of specialist agents. Every trade recommendation needs human approval.
+    status: Human-in-the-loop
+    summary: Systematic equity research and decision support, pairing regime-aware ML ensembles with a committee of specialist agents on fundamentals, valuation, macro, catalysts and the devil's-advocate case. The committee runs in shadow mode, a model has to pass promotion gates before it is used, and every trade recommendation needs human approval.
     schematic:
       label: Portfolio manager decision loop, ending at human approval
       stages:
         - title: Market data
         - title: Model ensembles + regime models
-          nodes: [LightGBM / XGBoost / CatBoost, Random forest, LSTM / transformer, Hidden Markov regimes]
-        - title: Specialist agent committee
-          detail: Fundamentals, valuation, macro, catalyst and devil's advocate
+          nodes: [LightGBM / XGBoost, Random forest, LSTM volatility forecaster, Hidden Markov regimes]
+        - title: Specialist agent committee (shadow mode)
+          detail: Fundamentals, valuation, macro, catalyst, devil's advocate and knowledge base
         - title: Human approval required
           detail: Every trade recommendation, approved over Telegram
           highlight: true
       footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
     links:
-      - label: How the portfolio manager works
+      - label: How it works
         href: /projects/portfolio-manager
-moreWork:
-  heading: Enterprise work
-  cards:
-    - name: Catalog content pipelines
-      summary: "Two connected LLM pipelines for an industrial supplier's product catalog: one discovers which attributes define a new product presentation, the other drafts the presentation copy."
-      links:
-        - label: See the pipelines
-          href: /projects/catalog-pipelines
-    - name: Segmentation dashboard
-      summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau. The rebuild has a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."
-      links:
-        - label: Try the dashboard
-          href: /projects/segmentation-dashboard/#dashboard
 background:
   heading: Operating background
   roles:
     - org: Tyree & D'Angelo Partners
       title: MBA Investment Intern, Lower Middle Market Buyouts
       dates: Sep 2026 – Dec 2026
-      summary: "Supporting the Fund IV staffing thesis: location-quotient market sizing, a scorecard that ranks hundreds of staffing firms per metro, and reusable AI screening workflows (Claude skills) so the firm can keep screening after the internship."
+      track: MBA Investing
+      summary: "Supporting the **Fund IV staffing thesis**: location-quotient market sizing, a quantitative scorecard that ranks hundreds of staffing firms per metro, and reusable AI screening workflows (Claude skills) so the deal team can keep screening after the internship."
     - org: Early-stage CPG venture fund (Fund I)
       title: Senior Associate (part-time)
       dates: Mar 2025 – present
-      summary: Led diligence and IC memos with partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, which cut average diligence time from **about 60 hours per deal to about 25**.
-      links:
-        - label: VC deal-diligence platform
-          href: /projects/vc-diligence
+      track: MBA Investing
+      summary: Led deal diligence, IC memos and partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, cutting average diligence time from **~60 hours per deal to ~25**.
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: 2023 – 2026
-      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60%** across 10 pilots. Managed the 6-person analytics team as its throughput rose **about 33%**, and cut copy effort per product page **about 75%** with an LLM copy workflow.
-      links:
-        - label: Catalog content pipelines
-          href: /projects/catalog-pipelines
-        - label: Segmentation dashboard
-          href: /projects/segmentation-dashboard
+      track: Full-Time Operating
+      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team as its throughput rose **~33%**, and designed an LLM copy workflow that cut copy effort per product page **~75%**.
+      artifact:
+        label: "Interactive artifact: Customer segmentation dashboard (synthetic-data rebuild of my Tableau dashboard)"
+        href: /projects/segmentation-dashboard/#dashboard
     - org: ExxonMobil
       title: Commercial Scheduler (Ethane & Ethylene) · Strategic Business Analyst · Process Engineer
       dates: 2018 – 2023
-      summary: Process engineering, business analysis and commercial scheduling in Houston, Corpus Christi and Baton Rouge. Coordinated 53 term and spot contracts with the trader to help capture **$7M margin** during Winter Storm Uri.
+      track: Full-Time Operating
+      summary: Process engineering, strategic analysis and commercial scheduling across Houston, Corpus Christi and Baton Rouge. Coordinated **53 term and spot contracts** with the trader to help capture **$7M margin** during Winter Storm Uri.
   education: MBA, Northwestern University Kellogg School of Management (expected Dec 2026) · B.S. Chemical & Biomolecular Engineering, Georgia Institute of Technology (2018)
   link:
     label: Full work history on the résumé
     href: resumePath
 howIBuild:
   heading: How I build
-  body: I own system architecture, data modeling, evaluation design and adversarial reviews end to end. I direct multi-agent coding workflows for implementation, treating AI coding agents as execution multipliers while keeping human ownership of correctness, auditability and reliability.
+  body: I own system architecture, data modeling, evaluation harnesses and adversarial reviews end to end. I direct multi-agent coding workflows to accelerate implementation, treating coding agents as execution multipliers while retaining full ownership of correctness, auditability and reliability.
   stack: [Python, SQL / Postgres, LightGBM / XGBoost, Knowledge graphs / RAG, TypeScript / React, Astro, Supabase]
+  principles:
+    heading: Operating principles
+    items:
+      - title: Provenance over fluency
+        detail: Every claim traces to a primary source, filing section or page number, never ungrounded prose.
+      - title: Promotion gates over demos
+        detail: Models and agent workflows prove themselves in shadow mode or side-by-side evals before touching live decisions.
+      - title: Human sign-off on high-stakes actions
+        detail: Agents do the heavy lifting on synthesis, modeling and adversarial critique; humans own final approval.
 builds:
-  heading: Interactive product builds
-  subtitle: Full-stack consumer apps, a 3D cellar and a multi-user class app, built for wine education and collection management.
+  heading: Product experiments
+  subtitle: Full-stack consumer, 3D spatial and live multi-user apps built for wine education and collection management.
   cards:
     - name: Wine journal
       preview: cellarPreview
       previewAlt: Screenshot of the wine journal's 3D cellar
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
-      summary: A journal of my own tastings with stock tracking, a 3D cellar of photo-labeled bottles and an atlas of wine regions.
+      summary: Full-stack cellar manager pairing tasting notes and inventory tracking with a 3D rack of photo-labeled bottles and an interactive terrain atlas of wine regions.
       links:
         - label: Open the demo collection
           href: cellarApp
@@ -142,7 +157,7 @@ builds:
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet
       clip: classTastingClip
       clipCaption: "Screen recording of a staged class on a local copy of the app: invented instructor and students, one wine, reveal and scoring. The instructor's console is on the left, one student's phone on the right."
-      summary: A shared Wine Professional 25-point tasting sheet for a wine class. Each student's sheet is scored against the instructor's answer key, with point-by-point feedback. Students can never read the answer key.
+      summary: Live Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.
       status: Built for a Level III class; first pilot not yet run.
       links:
         - label: Try the demo class
@@ -155,7 +170,7 @@ builds:
       previewAlt: Screenshot of the blind-tasting game
       clip: blindTastingClip
       clipCaption: "Screen recording of the live blind-tasting game, one practice round. The recording script simulated the phone's motion sensors for the swirl, nose and sip."
-      summary: "A phone-motion practice round for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, fill in the tasting sheet, and get a 25-point scored report."
+      summary: "Phone-motion practice app for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, submit your tasting sheet and get a 25-point rubric breakdown."
       links:
         - label: Play it
           href: blindTastingApp

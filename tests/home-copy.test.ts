@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { copyViolations } from "../scripts/copy-rules.mjs";
 
-// The home page's "Enterprise work" band and the McMaster role's "See the work" links point at the two
-// McMaster case studies, without changing the hero or the three flagship systems' content.
+// The home page's structure: four flagship cards under Selected work, a background timeline that
+// separates full-time operating roles from MBA-era investing roles, and the operating principles.
 
 const home = readFileSync("content/copy-home.md", "utf8");
 
@@ -14,14 +14,14 @@ function block(key: string): string {
   return match[0];
 }
 
-// The hero as it stands (subhead reworded 2026-12-02 on Andrew's request). The band must not change it.
+// The hero as agreed on 2026-12-03. A change here is a deliberate copy decision.
 const HERO = `hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Enterprise operator working across AI transformation, analytics and venture diligence, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
+  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil with agentic systems across SEC research, merchandising, and venture diligence.
   credentials:
     - Kellogg MBA '26
-    - Ex-McMaster-Carr (Research & Strategy Manager)
+    - Ex-McMaster-Carr (Research & Strategy Mgr)
     - Ex-ExxonMobil
     - Georgia Tech ChemE
   cta:
@@ -35,65 +35,78 @@ const HERO = `hero:
 const CATALOG = "/projects/catalog-pipelines";
 const SEGMENTATION = "/projects/segmentation-dashboard";
 
-describe("home page entry for the McMaster case studies", () => {
-  it("leaves the hero block unchanged", () => {
+/** One list item of a block, from its `- <key>: <value>` line to the next item. */
+function item(blockText: string, marker: string): string {
+  const start = blockText.indexOf(marker);
+  if (start === -1) throw new Error(`no "${marker}"`);
+  // The next item at the same indent: nested lists are indented further, so they do not match.
+  const next = blockText.indexOf(`\n${marker.slice(0, marker.indexOf("- ") + 2)}`, start + marker.length);
+  return blockText.slice(start, next === -1 ? undefined : next + 1);
+}
+
+describe("home page structure", () => {
+  it("carries the agreed hero", () => {
     expect(block("hero")).toBe(HERO);
   });
 
-  it("keeps exactly three flagship systems, none of them a McMaster case study", () => {
+  it("shows four selected-work cards in order, each with a metric, a status and a schematic", () => {
     const flagships = block("flagships");
-    expect(flagships.match(/^ {2}- name: /gm)).toHaveLength(3);
-    expect(flagships).not.toContain(CATALOG);
-    expect(flagships).not.toContain(SEGMENTATION);
+    expect([...flagships.matchAll(/^ {2}- name: (.*)$/gm)].map((m) => m[1])).toEqual([
+      "10-K / 10-Q research knowledge base",
+      "VC deal-diligence platform",
+      "Catalog content pipelines",
+      "Portfolio manager",
+    ]);
+    for (const key of ["metric", "status", "schematic"]) {
+      expect(flagships.match(new RegExp(`^ {4}${key}:`, "gm")), key).toHaveLength(4);
+    }
   });
 
-  it("each flagship's case-study link has its own label, and no home link says just \"Case study\"", () => {
+  it("has no separate Enterprise work band", () => {
+    expect(home).not.toMatch(/^moreWork:|Enterprise work/m);
+  });
+
+  it("credits the launch-time result to the wider system, not to the two catalog pipelines", () => {
+    const card = item(block("flagships"), "  - name: Catalog content pipelines");
+    expect(card).toContain("wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots");
+    expect(card).toContain("metric: ~75% less copy effort per page\n");
+    expect(card).not.toMatch(/metric:.*40/);
+    expect(card).toContain(`- label: See the pipelines\n        href: ${CATALOG}\n`);
+  });
+
+  it("tags the two full-time operating roles and the two MBA investing roles", () => {
+    const roles = [...block("background").matchAll(/^ {4}- org: (.*)\n(?: {6}.*\n)*? {6}track: (.*)$/gm)];
+    expect(roles.map((m) => [m[1], m[2]])).toEqual([
+      ["Tyree & D'Angelo Partners", "MBA Investing"],
+      ["Early-stage CPG venture fund (Fund I)", "MBA Investing"],
+      ["McMaster-Carr", "Full-Time Operating"],
+      ["ExxonMobil", "Full-Time Operating"],
+    ]);
+  });
+
+  it("links only the segmentation dashboard from the background, under McMaster-Carr", () => {
+    const background = block("background");
+    expect(background.match(/^ {6}artifact:/gm)).toHaveLength(1);
+    expect(item(background, "    - org: McMaster-Carr")).toContain(`href: ${SEGMENTATION}/#dashboard\n`);
+    expect(background).not.toContain(CATALOG);
+    expect(background).not.toContain("/projects/vc-diligence");
+  });
+
+  it("lists only model families in live use, and says the committee runs in shadow mode", () => {
+    const card = item(block("flagships"), "  - name: Portfolio manager");
+    expect(card).toContain("nodes: [LightGBM / XGBoost, Random forest, LSTM volatility forecaster, Hidden Markov regimes]\n");
+    expect(card).not.toMatch(/catboost|transformer/i);
+    expect(card).toContain("Specialist agent committee (shadow mode)");
+    expect(readFileSync("content/copy-portfolio-manager.md", "utf8")).not.toMatch(/catboost|transformer/i);
+  });
+
+  it("states three operating principles", () => {
+    expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(3);
+  });
+
+  it("the selected-work cards pass the home page's copy rules and never name the employer", () => {
     const flagships = block("flagships");
-    expect(flagships).toContain("- label: How the knowledge base works\n        href: /projects/10k-kb\n");
-    expect(flagships).toContain("- label: How the diligence platform works\n        href: /projects/vc-diligence\n");
-    expect(flagships).toContain("- label: How the portfolio manager works\n        href: /projects/portfolio-manager\n");
-    expect(home).not.toMatch(/label: Case study\b/);
-  });
-
-  it("places the Enterprise work band between the flagships and the background", () => {
-    expect(home.indexOf("\nflagships:")).toBeLessThan(home.indexOf("\nmoreWork:"));
-    expect(home.indexOf("\nmoreWork:")).toBeLessThan(home.indexOf("\nbackground:"));
-  });
-
-  it("the Enterprise work band has two cards, each with one specific link to its page", () => {
-    const band = block("moreWork");
-    expect(band).toContain("  heading: Enterprise work\n");
-    expect(band.match(/^ {4}- name: /gm)).toHaveLength(2);
-    expect(band).toContain(`- name: Catalog content pipelines`);
-    expect(band).toContain(`- name: Segmentation dashboard`);
-    expect(band).toContain(`- label: See the pipelines\n          href: ${CATALOG}\n`);
-    expect(band).toContain(`- label: Try the dashboard\n          href: ${SEGMENTATION}/#dashboard\n`);
-  });
-
-  it("the segmentation card says the rebuild, not the original Tableau dashboard, has the map, table and caption", () => {
-    const band = block("moreWork");
-    expect(band).toContain(
-      'summary: "An interactive rebuild, on synthetic data, of a dashboard I built in Tableau. The rebuild has a map by three-digit ZIP code, a sortable table by industry and a caption that restates the selections."',
-    );
-    expect(band).not.toMatch(/built in Tableau:/);
-  });
-
-  it("the Enterprise work band passes the home page's copy rules and never names the employer", () => {
-    const band = block("moreWork");
-    expect(copyViolations(band, { rendered: true, production: true })).toEqual([]);
-    expect(band).not.toMatch(/McMaster/i);
-  });
-
-  it("the Fund I role links to the VC diligence case study", () => {
-    const background = block("background");
-    const role = background.slice(background.indexOf("- org: Early-stage CPG venture fund (Fund I)"), background.indexOf("- org: McMaster-Carr"));
-    expect(role).toContain("- label: VC deal-diligence platform\n          href: /projects/vc-diligence\n");
-  });
-
-  it("the McMaster role links to both case studies", () => {
-    const background = block("background");
-    const role = background.slice(background.indexOf("- org: McMaster-Carr"), background.indexOf("- org: ExxonMobil"));
-    expect(role).toContain(`- label: Catalog content pipelines\n          href: ${CATALOG}\n`);
-    expect(role).toContain(`- label: Segmentation dashboard\n          href: ${SEGMENTATION}\n`);
+    expect(copyViolations(flagships, { rendered: true, production: true })).toEqual([]);
+    expect(flagships).not.toMatch(/McMaster/i);
   });
 });

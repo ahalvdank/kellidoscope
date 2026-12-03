@@ -52,8 +52,8 @@ describe("SystemCard", () => {
     for (const text of ["Daily use since spring 2025", "Human-in-the-loop.", "Portfolio manager", "A summary.", "Pipeline from A to C"]) {
       expect(html).toContain(text);
     }
-    expect(html).toMatch(/<a href="\/projects\/portfolio-manager"[^>]*bg-editorial-accent[^>]*>\s*Case study →/);
-    expect(html).toMatch(/<a href="https:\/\/github\.com\/ahalvdank\/blind-tasting-public" target="_blank" rel="noopener noreferrer"[^>]*>\s*Code ↗/);
+    expect(html).toMatch(/<a href="\/projects\/portfolio-manager"[^>]*bg-editorial-accent[^>]*>\s*Case study<span class="sr-only"[^>]*>: Portfolio manager<\/span>\s*→/);
+    expect(html).toMatch(/<a href="https:\/\/github\.com\/ahalvdank\/blind-tasting-public" target="_blank" rel="noopener noreferrer"[^>]*>\s*Code<span class="sr-only"[^>]*>: Portfolio manager<\/span>\s*↗/);
   });
 
   it("puts the schematic first on phones and second from lg up", async () => {

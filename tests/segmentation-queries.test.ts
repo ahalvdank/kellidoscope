@@ -502,9 +502,12 @@ describe("performance", () => {
     const cold = cpu(() => {
       rows = fresh.placeRows(q);
     });
-    const warm = cpu(() => {
-      fresh.placeRows(q);
-    });
+    // Averaged over repeats, so one garbage-collection pause cannot dominate a sub-millisecond reading.
+    const REPEATS = 20;
+    const warm =
+      cpu(() => {
+        for (let i = 0; i < REPEATS; i++) fresh.placeRows(q);
+      }) / REPEATS;
     expect(sink).toBeGreaterThan(0);
     expect(rows).toHaveLength(51);
     // Ratios of CPU time on the same machine, so load and hardware cancel out.

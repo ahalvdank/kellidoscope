@@ -29,3 +29,21 @@ export function formatCell(value: number | null, column: ColumnId, measure: Meas
   if (column === "value") return new Intl.NumberFormat(LOCALE, options).format(value);
   return new Intl.NumberFormat(LOCALE, { ...options, signDisplay: "exceptZero" }).format(value);
 }
+
+/**
+ * Short form of a value for a label drawn on a map shape: "$1.2M", "4.5K", "+3%". Same units and signs
+ * as formatCell, fewer digits; the shape's title and the place list carry the full value.
+ * @param value The value (callers do not label nulls).
+ * @param column Which column it belongs to.
+ * @param measure The measure, which sets the unit.
+ * @returns Display text.
+ */
+export function formatCompact(value: number, column: ColumnId, measure: MeasureId): string {
+  const sign: Intl.NumberFormatOptions = column === "value" ? {} : { signDisplay: "exceptZero" };
+  if (column === "pctPrior" || column === "cagr") {
+    return new Intl.NumberFormat(LOCALE, { ...PERCENT, maximumFractionDigits: 0 }).format(value);
+  }
+  if (measure === "linesPerOrder") return new Intl.NumberFormat(LOCALE, { ...MEASURE_FORMATS.linesPerOrder, ...sign }).format(value);
+  const money: Intl.NumberFormatOptions = measure === "orders" ? {} : { style: "currency", currency: "USD" };
+  return new Intl.NumberFormat(LOCALE, { ...money, notation: "compact", maximumFractionDigits: 1, ...sign }).format(value);
+}

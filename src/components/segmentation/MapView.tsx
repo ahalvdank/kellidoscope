@@ -1,4 +1,7 @@
 import type { StateGeo } from "../../data/segmentation/states";
+import { MID_T, rampColour } from "./ramp";
+
+export { rampColour };
 
 interface Props {
   geo: StateGeo;
@@ -14,24 +17,6 @@ interface Props {
 /** Fill for regions with no data: a hatched pattern, so "no data" never looks like a low value. */
 export const NO_DATA_FILL = "url(#seg-no-data)";
 const NO_DATA_PATTERN_ID = "seg-no-data";
-
-// Single-hue sequential green, light (low) to dark (high).
-const LOW = { s: 40, l: 92 };
-const HIGH = { s: 65, l: 22 };
-const HUE = 142;
-/** Used when every visible value is equal, so there is no range to spread over. */
-const MID_T = 0.5;
-
-/**
- * Colour for a position on the ramp.
- * @param t 0 (lowest visible value) to 1 (highest).
- * @returns A CSS hsl() colour.
- */
-export function rampColour(t: number): string {
-  const s = LOW.s + (HIGH.s - LOW.s) * t;
-  const l = LOW.l + (HIGH.l - LOW.l) * t;
-  return `hsl(${HUE} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
-}
 
 /** Choropleth of one state's ZIP3 regions, coloured over the visible (non-null) values. */
 export default function MapView({ geo, stateName, values, format, legendTitle }: Props): JSX.Element {

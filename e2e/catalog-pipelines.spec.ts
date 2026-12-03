@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The catalog pipelines case study: three process diagrams and the synthetic QA explorer island,
-// served with the production CSP.
+// The catalog pipelines case study: three process diagrams in a click-to-open box and the synthetic
+// QA explorer island, served with the production CSP.
 
 const PAGE = "/projects/catalog-pipelines/";
 const PHONE = { width: 390, height: 844 };
@@ -13,9 +13,25 @@ const DIAGRAMS = [
   "Attribute discovery pipeline, detailed flow",
 ];
 const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Prompt refactor", "My role", "Known limits"];
+/** Sections shown without opening anything; the rest sit in click-to-open boxes. */
+const OPEN_SECTIONS = ["Architecture", "Two connected pipelines", "QA view", "My role"];
+const DIAGRAM_BOX = "Click for the step-by-step pipeline diagrams";
 
-/** Every diagram is on the page and every one of its steps is rendered visible, with nothing to open first. */
+/** Opens every closed box in the case study by clicking its summary. */
+async function openAllBoxes(page: Page): Promise<void> {
+  // The locator re-queries after each click, so always open the first box still closed.
+  const closed = page.locator("article details:not([open]) > summary");
+  while ((await closed.count()) > 0) await closed.first().click();
+}
+
+/** All three diagrams sit in one closed box; opened, every diagram and every one of its steps is visible. */
 async function expectDiagramsVisible(page: Page): Promise<void> {
+  const box = page.locator("article details", { has: page.locator("summary", { hasText: DIAGRAM_BOX }) });
+  await expect(box).toHaveCount(1);
+  expect(await box.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
+  for (const label of DIAGRAMS) await expect(box.getByRole("figure", { name: label, includeHidden: true })).toHaveCount(1);
+  await expect(page.getByRole("figure", { name: DIAGRAMS[0] })).toBeHidden();
+  await box.locator("summary").click();
   for (const label of DIAGRAMS) {
     const figure = page.getByRole("figure", { name: label });
     await expect(figure, label).toBeVisible();
@@ -23,8 +39,7 @@ async function expectDiagramsVisible(page: Page): Promise<void> {
     expect(await nodes.count(), label).toBeGreaterThanOrEqual(8);
     for (const node of await nodes.all()) await expect(node, label).toBeVisible();
   }
-  // No disclosure widget or tab in the case study hides a diagram (the site's phone menu is outside <article>).
-  await expect(page.locator("article details")).toHaveCount(0);
+  // No tab hides a diagram.
   await expect(page.locator("article").getByRole("tab")).toHaveCount(0);
 }
 
@@ -41,6 +56,7 @@ test("hydrates under the production CSP with no console errors; visible text car
   await expect(page.getByRole("group", { name: "Interactive QA view on synthetic data" })).toContainText("Synthetic data");
   await expect(page.getByText(LOADING_HINT)).toHaveCount(0);
 
+  await openAllBoxes(page);
   const text = await page.locator("body").innerText();
   for (const banned of [/2\.5 minutes/, /pass rate/i, /embedding/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
     expect(text).not.toMatch(banned);
@@ -51,10 +67,12 @@ test("hydrates under the production CSP with no console errors; visible text car
 test.describe("phone layout at 390 px", () => {
   test.use({ viewport: PHONE });
 
-  test("no horizontal page scroll and all three diagrams visible without interaction", async ({ page }) => {
+  test("no horizontal page scroll, and all three diagrams visible once their box is opened", async ({ page }) => {
     await page.goto(PAGE);
     await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
     await expectDiagramsVisible(page);
+    await openAllBoxes(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
   });
 });
@@ -62,16 +80,18 @@ test.describe("phone layout at 390 px", () => {
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the noscript notice, every section's prose and the diagram lists are visible", async ({ page }) => {
+  test("the noscript notice and the open sections are visible, and the boxes open to the rest and the diagrams", async ({ page }) => {
     await page.goto(PAGE);
     // getByText skips <noscript> content, so locate the rendered paragraph directly.
     const notice = page.getByRole("group", { name: "Interactive QA view on synthetic data" }).locator("noscript p");
     await expect(notice).toHaveText(NOSCRIPT);
     await expect(notice).toBeVisible();
     await expect(page.getByText(LOADING_HINT)).toBeVisible();
-    for (const name of SECTIONS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    for (const name of OPEN_SECTIONS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
     await expect(page.getByText("led the team that built the wider")).toBeVisible();
     await expectDiagramsVisible(page);
+    await openAllBoxes(page);
+    for (const name of SECTIONS) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
   });
 });
 
@@ -86,11 +106,14 @@ test.describe("in-page navigation", () => {
     expect(hrefs).toEqual(h2Ids.map((id) => `#${id}`));
     for (const id of h2Ids) await expect(page.locator(`#${id}`)).toHaveCount(1);
 
-    // Keyboard: focus the "Known limits" link and press Enter.
+    // Keyboard: focus the "Known limits" link and press Enter; its closed box opens.
+    const limitsBox = page.locator("article details").filter({ has: page.locator("#known-limits") });
+    expect(await limitsBox.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
     const last = links.last();
     await last.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#known-limits$/);
+    await expect.poll(() => limitsBox.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(true);
     const heading = page.locator("#known-limits");
     await expect(heading).toBeInViewport();
     const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);

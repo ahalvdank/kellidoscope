@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import Disclosure from "../../components/Disclosure.astro";
+import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import SystemSchematic from "../../components/SystemSchematic.astro";
 import PortfolioClip from "../../components/PortfolioClip.astro";
 import TelegramApprovalPreview from "../../components/TelegramApprovalPreview.astro";
@@ -67,12 +69,17 @@ assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
     <PortfolioClip src={siteConfig.portfolioClipUrl} poster={siteConfig.portfolioClipPoster} />
 
     <Prose html={html.how} />
-    <Prose html={html.encoder} />
-    <Prose html={html.regimes} />
-    <Prose html={html.engines} />
-    <Prose html={html.tax} />
-    <Prose html={html.gates} />
+    <Disclosure summary="Click for the models: regime encoder, regimes and engines">
+      <Prose html={html.encoder} />
+      <Prose html={html.regimes} />
+      <Prose html={html.engines} />
+    </Disclosure>
+    <Disclosure summary="Click for safeguards: tax checks and promotion gates">
+      <Prose html={html.tax} />
+      <Prose html={html.gates} />
+    </Disclosure>
     <Prose html={html.role} />
     <Prose html={html.omitted} />
   </article>
+  <DisclosureAnchors />
 </BaseLayout>

@@ -99,7 +99,7 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     );
   });
 
-  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, shown above the clip and the preview", () => {
+  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, boxed above the clip and the preview", () => {
     const start = at(vcBody, "Methods");
     expect(start).toBeGreaterThan(-1);
     const afterHeading = vcBody.slice(start + "\n## Methods\n".length);
@@ -113,9 +113,9 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
       ].join(" "),
     );
     const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
-    // Order: Methods paragraph, workbook download link, workbook clip, six-tab preview, and nothing else between them.
+    // Order: the boxed Methods paragraph, workbook download link, workbook clip, six-tab preview, and nothing else between them.
     expect(page).toMatch(
-      /<Prose html=\{html\.methods\}[^>]*\/>\s*<p\b[^>]*>\s*<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>\s*<\/p>\s*<VcModelClip\b[^>]*\/>\s*<VcFlowPreview \/>/,
+      /<Disclosure summary="Click for valuation methods"[^>]*>\s*<Prose html=\{html\.methods\}[^>]*\/>\s*<\/Disclosure>\s*<p\b[^>]*>\s*<a\b[^>]*>Download the Example Crisps model \(\.xlsx, synthetic\)<\/a>\s*<\/p>\s*<VcModelClip\b[^>]*\/>\s*<VcFlowPreview \/>/,
     );
   });
 
@@ -449,11 +449,37 @@ describe("Catalog pipelines case study copy", () => {
     expect(refactor).toMatch(/^\| Stage \| Role in pipeline \| Notes \|$/m);
   });
 
-  it("the page places the diagrams after their sections, the QA explorer after its section, with a noscript notice", () => {
+  it("the page shows the overview, boxes the diagrams with their sections, then the QA explorer, the boxed refactor, my role and boxed limits", () => {
     const page = readFileSync("src/pages/projects/catalog-pipelines.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section id="architecture"[\s\S]*?<SystemSchematic \{\.\.\.data\.schematic\} \/>\s*<\/section>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.refactor\} \/>\s*<Prose html=\{html\.role\} \/>\s*<Prose html=\{html\.limits\} \/>\s*<\/section>\s*<nav aria-label="Next case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
+      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section id="architecture"[\s\S]*?<SystemSchematic \{\.\.\.data\.schematic\} \/>\s*<\/section>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Disclosure summary="Click for the step-by-step pipeline diagrams">\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<\/Disclosure>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Disclosure summary="Click for the prompt refactor">\s*<Prose html=\{html\.refactor\} \/>\s*<\/Disclosure>\s*<Prose html=\{html\.role\} \/>\s*<Disclosure summary="Click for known limits">\s*<Prose html=\{html\.limits\} \/>\s*<\/Disclosure>\s*<\/section>\s*<nav aria-label="Next case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
     );
     expect(page).not.toMatch(/placeholder|<details|role="tab"/);
+  });
+});
+
+describe("Case-study click-to-open boxes", () => {
+  const boxed = {
+    "catalog-pipelines": ["Click for the step-by-step pipeline diagrams", "Click for the prompt refactor", "Click for known limits"],
+    "10k-kb": ["Click for why not a simpler solution", "Click for how the pipeline and its filing signals work", "Click for known limits & sample caveats"],
+    "vc-diligence": ["Click for valuation methods", "Click for how it works", "Click for how it was evaluated"],
+    "portfolio-manager": ["Click for the models: regime encoder, regimes and engines", "Click for safeguards: tax checks and promotion gates"],
+  };
+
+  it.each(Object.entries(boxed))("%s boxes its depth in named Disclosures and loads the anchor opener once", (page, summaries) => {
+    const source = readFileSync(`src/pages/projects/${page}.astro`, "utf8");
+    expect([...source.matchAll(/<Disclosure summary="([^"]+)"/g)].map((m) => m[1])).toEqual(summaries);
+    expect(source.match(/<DisclosureAnchors \/>/g)).toHaveLength(1);
+    // Hand-rolled <details> would miss the shared focus, print and anchor behaviour.
+    expect(source).not.toContain("<details");
+  });
+
+  it.each(Object.keys(boxed))("%s keeps its header, disclaimer, architecture and My role outside every box", (page) => {
+    const source = readFileSync(`src/pages/projects/${page}.astro`, "utf8");
+    const inside = [...source.matchAll(/<Disclosure\b[\s\S]*?<\/Disclosure>/g)].map((m) => m[0]).join("\n");
+    for (const kept of ["{data.disclaimer}", "html.intro", "html.role", 'id="architecture"', "<h1"]) {
+      expect(inside, kept).not.toContain(kept);
+    }
+    if (page !== "10k-kb") expect(source).toContain("{data.disclaimer}");
   });
 });

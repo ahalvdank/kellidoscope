@@ -1,7 +1,9 @@
 ---
 // A closed-by-default box opened by its summary: native <details>, so it needs no JavaScript and the
 // content stays in the HTML. Paper shows the content (::details-content) and drops the click label,
-// so the slotted copy needs its own headings.
+// so the slotted copy needs its own headings. A browser without ::details-content cannot print the
+// closed content, so there the click label stays on paper to show that something was left closed.
+// A link to a heading inside a box opens the box: natively in current browsers, else through DisclosureAnchors.
 interface Props {
   summary: string;
   class?: string;
@@ -11,11 +13,11 @@ const { summary, class: className } = Astro.props;
 
 <details
   class:list={[
-    "rounded-md border border-editorial-border bg-white print:border-0 print:[&::details-content]:block print:[&::details-content]:[content-visibility:visible]",
+    "scroll-mt-20 rounded-md border border-editorial-border bg-white sm:scroll-mt-24 [&_h2]:scroll-mt-20 sm:[&_h2]:scroll-mt-24 print:border-0 print:[&::details-content]:block print:[&::details-content]:[content-visibility:visible]",
     className,
   ]}
 >
-  <summary class="cursor-pointer rounded-md px-4 py-3 font-medium text-editorial-accent hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-editorial-accent print:hidden">
+  <summary class="cursor-pointer rounded-md px-4 py-3 font-medium text-editorial-accent hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-editorial-accent print:supports-[selector(::details-content)]:hidden">
     {summary}
   </summary>
   <div class="space-y-8 px-4 pb-4 pt-2 print:p-0">

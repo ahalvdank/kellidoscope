@@ -20,7 +20,9 @@ describe("Disclosure", () => {
     const html = await render();
     const summary = html.match(/<summary\b[^>]*>/)?.[0] ?? "";
     expect(summary).toContain("focus-visible:outline");
-    expect(summary).toContain("print:hidden");
+    // The click label leaves paper only where ::details-content can print the closed content.
+    expect(summary).toContain("print:supports-[selector(::details-content)]:hidden");
+    expect(summary).not.toMatch(/(^|\s)print:hidden(\s|")/);
     expect(html).toContain("::details-content]:[content-visibility:visible]");
   });
 });

@@ -61,7 +61,7 @@ test("10-K case study prints its last paragraph and hides the top bar", async ({
 
 test("10-K case study prints the closed Known limits disclosure", async ({ page }) => {
   await page.goto("/projects/10k-kb/");
-  const details = page.locator("details", { has: page.locator("summary", { hasText: "Known limits & sample caveats" }) });
+  const details = page.locator("details", { has: page.locator("summary", { hasText: "Click for known limits & sample caveats" }) });
   expect(await details.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
   // textContent, not innerText: the closed disclosure's body is not rendered on screen.
   const limits = (await details.locator(":scope > :not(summary)").first().textContent()) ?? "";
@@ -183,6 +183,32 @@ test("segmentation dashboard prints the whole place list and industry table, unc
   // The last state in the list sits far below a screen-sized scroll box.
   expect(printed).toContain(compact(await list.locator("li").last().innerText()));
 });
+
+for (const path of ["/projects/catalog-pipelines/", "/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/"]) {
+  test(`${path} prints every closed box's text, without the click labels`, async ({ page }) => {
+    await page.goto(path);
+    const boxes = page.locator("article details");
+    expect(await boxes.count()).toBeGreaterThanOrEqual(2);
+    // textContent, not innerText: a closed box's body is not rendered on screen. Table cells, code
+    // and diagram steps are skipped: pdftotext lays them out in its own order (the catalog diagram
+    // test above checks steps line by line). Lower-cased on both sides for CSS capitals.
+    const blocks = (
+      await boxes.locator("h2, h3, p, li").evaluateAll((els) => els.filter((el) => !el.closest("figure")).map((el) => el.textContent ?? ""))
+    )
+      .filter((b) => compact(b).length > 0)
+      .map((b) => b.toLowerCase());
+    expect(blocks.length).toBeGreaterThan(3);
+    await page.emulateMedia({ media: "print" });
+    const printed = (await printedText(page)).toLowerCase();
+    for (const block of blocks) {
+      if (compact(block).length > EDGE * 2) expectEndsPrinted(printed, block, block.slice(0, 30));
+      else expect(compact(printed), block).toContain(compact(block));
+    }
+    expect(printed).not.toMatch(/click for/);
+    // Screen behaviour is unchanged: every box is still closed.
+    expect(new Set(await boxes.evaluateAll((els) => els.map((el) => (el as HTMLDetailsElement).open)))).toEqual(new Set([false]));
+  });
+}
 
 test("case-study jump links and the next-case-study link do not print", async ({ page }) => {
   for (const [path, hidden] of [

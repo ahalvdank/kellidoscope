@@ -18,7 +18,7 @@ import DrillMap from "../src/components/segmentation/DrillMap";
 import PlaceList from "../src/components/segmentation/PlaceList";
 import { labelAnchor, shapeGeometry } from "../src/components/segmentation/mapGeometry";
 import { useStateGeo } from "../src/components/segmentation/useStateGeo";
-import { cellValue, formatCompact } from "../src/components/segmentation/format";
+import { cellValue, formatCell, formatCompact } from "../src/components/segmentation/format";
 import { contrastRatio, labelInk, rampColour } from "../src/components/segmentation/ramp";
 import { placeRows } from "../src/lib/segmentation/queries";
 import { LATEST } from "../src/lib/segmentation/generate";
@@ -601,6 +601,16 @@ describe("DrillMap with real place rows", () => {
       const row = rows.find((r) => r.id === p.dataset.placeId)!;
       if (row.cells.value !== null) expect(p.getAttribute("fill")).toMatch(/^hsl\(/);
     }
+  });
+});
+
+describe("formatCell", () => {
+  it("shows percentages with exactly one decimal, so values in a column line up", () => {
+    expect(formatCell(0.05, "pctPrior", "revenue")).toBe("+5.0%");
+    expect(formatCell(0.1234, "cagr", "orders")).toBe("+12.3%");
+    expect(formatCell(-0.02, "pctPrior", "profit")).toBe("-2.0%");
+    expect(formatCell(0, "cagr", "revenue")).toBe("0.0%");
+    expect(formatCell(0.00049, "pctPrior", "revenue")).toBe("0.0%");
   });
 });
 

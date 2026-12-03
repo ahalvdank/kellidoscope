@@ -563,7 +563,7 @@ describe("IndustryTable", () => {
       />,
     );
     const cells = [...bodyRows()[0].querySelectorAll("td")].map((c) => c.textContent);
-    expect(cells).toEqual(["n/a", "n/a", "n/a", "n/a", "+5%"]);
+    expect(cells).toEqual(["n/a", "n/a", "n/a", "n/a", "+5.0%"]);
   });
 });
 

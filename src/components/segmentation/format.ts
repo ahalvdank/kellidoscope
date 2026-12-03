@@ -24,7 +24,10 @@ const PERCENT: Intl.NumberFormatOptions = { style: "percent", maximumFractionDig
  */
 export function formatCell(value: number | null, column: ColumnId, measure: MeasureId): string {
   if (value === null) return "n/a";
-  if (column === "pctPrior" || column === "cagr") return new Intl.NumberFormat(LOCALE, PERCENT).format(value);
+  // Always one decimal in tables ("+5.0%", not "+5%"), so percentages in a column line up.
+  if (column === "pctPrior" || column === "cagr") {
+    return new Intl.NumberFormat(LOCALE, { ...PERCENT, minimumFractionDigits: 1 }).format(value);
+  }
   const options = MEASURE_FORMATS[measure];
   if (column === "value") return new Intl.NumberFormat(LOCALE, options).format(value);
   return new Intl.NumberFormat(LOCALE, { ...options, signDisplay: "exceptZero" }).format(value);

@@ -141,6 +141,25 @@ test("segmentation dashboard case study prints its synthetic-data badge and disc
   expectEndsPrinted(printed, last, "last paragraph");
 });
 
+test("segmentation dashboard prints both closed boxes, without their click labels", async ({ page }) => {
+  await page.goto("/projects/segmentation-dashboard/");
+  await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
+  const boxes = page.locator("article details");
+  await expect(boxes).toHaveCount(2);
+  // textContent, not innerText: a closed box's body is not rendered on screen.
+  const blocks = await boxes.locator("h2, p, li").allTextContents();
+  expect(blocks.length).toBeGreaterThan(10);
+  await page.emulateMedia({ media: "print" });
+  const printed = await printedText(page);
+  for (const block of blocks) {
+    if (compact(block).length > EDGE * 2) expectEndsPrinted(printed, block, block.slice(0, 30));
+    else expect(compact(printed), block).toContain(compact(block));
+  }
+  expect(printed).not.toMatch(/Click for/);
+  // Screen behaviour is unchanged: both boxes are still closed.
+  expect(await boxes.evaluateAll((els) => els.map((el) => (el as HTMLDetailsElement).open))).toEqual([false, false]);
+});
+
 test("segmentation dashboard prints the whole place list and industry table, unclipped", async ({ page }) => {
   await page.goto("/projects/segmentation-dashboard/");
   await expect(page.locator("astro-island")).not.toHaveAttribute("ssr", /.*/, { timeout: 30_000 });
@@ -168,7 +187,7 @@ test("segmentation dashboard prints the whole place list and industry table, unc
 test("case-study jump links and the next-case-study link do not print", async ({ page }) => {
   for (const [path, hidden] of [
     ["/projects/catalog-pipelines/", ["On this page", "Next case study"]],
-    ["/projects/segmentation-dashboard/", ["Jump to the dashboard"]],
+    ["/projects/segmentation-dashboard/", ["Click for instructions", "Click for additional details"]],
   ] as const) {
     await page.goto(path);
     await page.emulateMedia({ media: "print" });

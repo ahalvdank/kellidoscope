@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import Disclosure from "../../components/Disclosure.astro";
 import ProductFrame from "../../components/ProductFrame.astro";
 import SegmentationDashboard from "../../components/segmentation/SegmentationDashboard";
 import { loadCopy } from "../../lib/copy";
@@ -11,10 +12,10 @@ if (!data.disclaimer) throw new Error("content/copy-segmentation-dashboard.md ne
 
 const html = {
   intro: sections.get("intro"),
-  questions: sections.get("the-questions-it-answers"),
   howToUse: sections.get("how-to-use-it"),
-  design: sections.get("design-decisions"),
   role: sections.get("my-role"),
+  questions: sections.get("the-questions-it-answers"),
+  design: sections.get("design-decisions"),
   about: sections.get("about-this-data"),
 };
 sections.assertAllUsed();
@@ -31,14 +32,10 @@ sections.assertAllUsed();
       <h1 class="text-3xl font-semibold tracking-tight">Segmentation dashboard</h1>
       <p class="text-xs italic text-editorial-muted">{data.disclaimer}</p>
       <Prose html={html.intro} />
-      <a href="#dashboard" class="no-print inline-block text-sm font-medium text-editorial-accent hover:underline">
-        Jump to the dashboard ↓
-      </a>
+      <Disclosure summary="Click for instructions">
+        <Prose html={html.howToUse} class="[&_h2]:sr-only print:[&_h2]:not-sr-only" />
+      </Disclosure>
     </header>
-    <section class="max-w-3xl space-y-10">
-      <Prose html={html.questions} />
-      <Prose html={html.howToUse} />
-    </section>
     <ProductFrame id="dashboard" label="Interactive dashboard on synthetic data" badge="Synthetic data" class="scroll-mt-20 sm:scroll-mt-24">
       <noscript>
         <p class="p-4 text-sm text-slate-700">The interactive dashboard needs JavaScript. It shows synthetic data only.</p>
@@ -46,9 +43,12 @@ sections.assertAllUsed();
       <SegmentationDashboard client:load />
     </ProductFrame>
     <section class="max-w-3xl space-y-10">
-      <Prose html={html.design} />
       <Prose html={html.role} />
-      <Prose html={html.about} />
+      <Disclosure summary="Click for additional details">
+        <Prose html={html.questions} />
+        <Prose html={html.design} />
+        <Prose html={html.about} />
+      </Disclosure>
     </section>
   </article>
 </BaseLayout>

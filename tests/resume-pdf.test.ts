@@ -25,6 +25,13 @@ describe("public résumé PDF", () => {
     expect(uris).toContain("mailto:andrew@kellidoscope.com");
     expect(uris.some((uri) => uri.includes("linkedin.com/in/andrewhkell"))).toBe(true);
   });
+
+  it("links bullet phrases to the matching case studies", () => {
+    const uris = [...readFileSync(RESUME_PDF).toString("latin1").matchAll(/\/URI\s*\(([^)]*)\)/g)].map((m) => m[1]);
+    for (const slug of ["vc-diligence", "catalog-pipelines", "segmentation-dashboard", "portfolio-manager", "10k-kb"]) {
+      expect(uris).toContain(`https://portfolio.kellidoscope.com/projects/${slug}/`);
+    }
+  });
 });
 
 // The résumé is a public file on the site, so its text gets the same guard as a page: no phone

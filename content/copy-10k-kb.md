@@ -46,7 +46,7 @@ The public repository is a rewrite of the private pipeline: the code is rewritte
 
 ## My role
 
-I was the architect, product manager and engineering team lead; AI coding agents worked like my staff engineers and wrote most of the code.
+I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.
 
 ## Known limits
 

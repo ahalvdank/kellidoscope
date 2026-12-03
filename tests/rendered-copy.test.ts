@@ -111,4 +111,12 @@ describe("copyViolations", () => {
     expect(copyViolations(`${AI_BUILD_ROLE_SENTENCE}.`)).toEqual([]);
     expect(copyViolations("I was the engineering team lead.")).toEqual(["team-lead-outside-role-sentence"]);
   });
+
+  it("allows 'wrote' only inside the approved role sentence", () => {
+    expect(AI_BUILD_ROLE_SENTENCE).toBe(
+      "I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers",
+    );
+    expect(copyViolations("I wrote code.")).toEqual(["wrote-or-coded"]);
+    expect(copyViolations("AI coding agents wrote most of the code.")).toEqual(["wrote-or-coded"]);
+  });
 });

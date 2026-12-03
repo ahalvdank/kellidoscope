@@ -37,7 +37,7 @@ export function columnLabel(column: ColumnId, measure: MeasureId): string {
 export default function IndustryTable(props: Props): JSX.Element {
   const { rows, measure, column, sortDir, onSort, onActivateRow, activeRowId, onOpenRow, ranked } = props;
   return (
-    <div data-testid="table-scroll" className="max-w-full overflow-x-auto rounded border border-slate-200">
+    <div data-testid="table-scroll" className="max-w-full overflow-x-auto rounded border border-slate-200 print:overflow-visible">
       <table className="w-full border-collapse text-left text-xs">
         <caption className="sr-only">{props.caption}</caption>
         <thead className="bg-slate-50">

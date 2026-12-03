@@ -65,7 +65,7 @@ export default function PlaceList({ place, rows, column, measure, onSelect }: Pr
       <p id={titleId} className="text-xs font-medium text-slate-700">
         {listTitle(place)}
       </p>
-      <ul aria-labelledby={titleId} className="max-h-80 divide-y divide-slate-100 overflow-auto rounded border border-slate-200">
+      <ul aria-labelledby={titleId} className="max-h-80 divide-y divide-slate-100 overflow-auto rounded border border-slate-200 print:max-h-none print:overflow-visible">
         {items.map((child) => {
           const id = childRowId(child);
           const value = cellValue(byId.get(id), column);

@@ -1,21 +1,22 @@
 // Banned-copy rules shared by tests/copy-rules.test.ts (source files) and
 // scripts/check-rendered-copy.mjs (visible text of the built pages).
 
-export const PJ4_AGENTS = "AI coding agents worked like my staff engineers and wrote most of the code";
-export const PJ4_FULL = `I was the architect, product manager and engineering team lead; ${PJ4_AGENTS}`;
+export const AI_AGENTS_CLAUSE = "AI coding agents worked like my staff engineers and wrote most of the code";
+export const AI_BUILD_ROLE_SENTENCE = `I was the architect, product manager and engineering team lead; ${AI_AGENTS_CLAUSE}`;
 
 /** A North-American style number: 404-357-9516, (404) 357 9516, +1 404.357.9516. */
 export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
 
 /** Rules for every copy file and every rendered page. Each returns true when the text violates it. */
 const GLOBAL_RULES = [
-  // Only the PJ4 agents clause may say "wrote"; Andrew never wrote or coded anything himself.
-  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(PJ4_AGENTS).join(""))],
+  // Andrew wrote code himself; AI agents multiplied that work and were not the only coders.
+  // This rule still flags "coded" anywhere, and "wrote" outside the AI-agents clause.
+  ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(AI_AGENTS_CLAUSE).join(""))],
   [
-    "team-lead-outside-pj4",
-    (t) => (t.match(/engineering team lead/gi) ?? []).length !== t.split(PJ4_FULL).length - 1,
+    "team-lead-outside-role-sentence",
+    (t) => (t.match(/engineering team lead/gi) ?? []).length !== t.split(AI_BUILD_ROLE_SENTENCE).length - 1,
   ],
-  // PJ4: the staff-engineer comparison is a metaphor; never imply he managed human engineers.
+  // The staff-engineer comparison is a metaphor; never imply he managed human engineers.
   ["my-team", (t) => /\bmy team\b|managed (a |my )?team/i.test(t)],
   ["vendor-or-deal-figure", (t) => /PitchBook|Mintel|IBISWorld|Euromonitor|\$4M|\$50M|8 deals|6 closed|SPV/.test(t)],
   ["partner-permission", (t) => /partner permission/i.test(t)],
@@ -27,7 +28,7 @@ const GLOBAL_RULES = [
   ["parity-recall-figure", (t) => /\b(87\.3|97\.1|77\.8|79\.5|86\.4|84\.8|95\.9|73\.6|84\.1)%/.test(t)],
 ];
 
-/** Rules the public résumé PDF is exempt from: it carries the BK4 deal figures by Andrew's decision. */
+/** Rules the public résumé PDF is exempt from: it carries the fund's deal figures by Andrew's decision. */
 const RESUME_EXEMPT = new Set(["vendor-or-deal-figure"]);
 
 /** Rules for copy that reaches the site (not the internal content/ planning files). */

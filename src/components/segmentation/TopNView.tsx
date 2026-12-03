@@ -2,7 +2,7 @@
 // Rows whose ranked value is n/a never appear, so fewer than N may be shown; the count line says so.
 import { useMemo, useState } from "react";
 import { INDUSTRIES } from "../../data/segmentation/industries";
-import { CAPTION_PHRASES, MEASURE_LABELS, series, topN } from "../../lib/segmentation/queries";
+import { CAPTION_PHRASES, MEASURE_LABELS, pickRanked, rankedRows, series } from "../../lib/segmentation/queries";
 import { placeName, type Place } from "../../lib/segmentation/places";
 import type { View } from "../../lib/segmentation/view";
 import Breadcrumb from "./Breadcrumb";
@@ -70,10 +70,9 @@ export default function TopNView(props: ViewPanelProps): JSX.Element {
   useFocusRescue(props);
   const { place, measure, column, period, topKind, topDir, topCount } = view;
   const [active, setActive] = useState<string | null>(null);
-  const rows = useMemo(
-    () => topN(query, { kind: topKind, direction: topDir, n: topCount, column }),
-    [query, topKind, topDir, topCount, column],
-  );
+  // Reading every company is the slow part; End and How many only re-sort what it found.
+  const candidates = useMemo(() => rankedRows(query, topKind, column), [query, topKind, column]);
+  const rows = useMemo(() => pickRanked(candidates, column, topDir, topCount), [candidates, column, topDir, topCount]);
   const activeRow = rows.find((r) => r.id === active) ?? null;
   const points = useMemo(() => {
     if (activeRow === null) return null;

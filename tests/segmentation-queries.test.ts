@@ -13,7 +13,9 @@ import {
   companyRows,
   industryRows,
   placeRows,
+  pickRanked,
   placeTotal,
+  rankedRows,
   series,
   sortRows,
   topN,
@@ -364,6 +366,38 @@ describe("topN", () => {
     const ids = new Set(cellsIn(US).flatMap((c) => companiesIn(c).filter((x) => x.industry === industry).map((x) => x.id)));
     expect(rows).toHaveLength(10);
     expect(rows.every((r) => ids.has(r.id))).toBe(true);
+  });
+});
+
+describe("rankedRows and pickRanked", () => {
+  const row = (id: string, value: number): Row => ({
+    id,
+    name: id,
+    cells: { value, changePrior: null, pctPrior: null, changeFive: null, cagr: null },
+  });
+
+  it("rankedRows keeps only rows with a ranked value, and topN is pickRanked of them", () => {
+    for (const kind of ["customers", "industries"] as const) {
+      for (const column of ["value", "pctPrior"] as const) {
+        const rows = rankedRows(query(OHIO), kind, column);
+        expect(rows.length).toBeGreaterThan(0);
+        expect(rows.every((r) => r.cells[column] !== null)).toBe(true);
+        for (const direction of ["top", "bottom"] as const) {
+          for (const n of [5, 10, 20] as const) {
+            expect(pickRanked(rows, column, direction, n)).toEqual(topN(query(OHIO), { kind, direction, n, column }));
+          }
+        }
+      }
+    }
+  });
+
+  it("breaks ties by ascending id in both directions and never changes its input", () => {
+    const rows = [row("d", 2), row("b", 1), row("c", 2), row("a", 1), row("e", 3)];
+    const before = rows.map((r) => r.id);
+    expect(pickRanked(rows, "value", "top", 5).map((r) => r.id)).toEqual(["e", "c", "d", "a", "b"]);
+    expect(pickRanked(rows, "value", "bottom", 5).map((r) => r.id)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(pickRanked(rows, "value", "bottom", 3).map((r) => r.id)).toEqual(["a", "b", "c"]);
+    expect(rows.map((r) => r.id)).toEqual(before);
   });
 });
 

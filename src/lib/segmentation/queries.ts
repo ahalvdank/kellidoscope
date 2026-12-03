@@ -378,23 +378,22 @@ export function sortRows(rows: readonly Row[], column: ColumnId, dir: "asc" | "d
 }
 
 /**
- * The top or bottom N customers or industries of the place by one column.
+ * Every customer or industry of the place that can be ranked by one column, unsorted. This is the
+ * expensive part of a ranking (it reads every company in the place), so callers can keep it while
+ * only the end or the count changes, and pass it to pickRanked.
  * @param q The query; for customers its industry filter applies, for industries it does not.
- * @param opts What to rank, which end, how many and by which column.
- * @returns At most n rows, best first for "top" and smallest first for "bottom", ties broken by id.
- *   Rows whose ranked cell is null are excluded, so fewer than n may come back. Ranking by the value
- *   column also excludes rows without orders in q.period (a customer or industry with no activity
- *   that quarter); the change columns keep them, since a drop to nothing is a real change.
+ * @param kind What to rank.
+ * @param column The column to rank by.
+ * @returns Rows whose ranked cell is not null. Ranking by the value column also excludes rows without
+ *   orders in q.period (a customer or industry with no activity that quarter); the change columns keep
+ *   them, since a drop to nothing is a real change.
  * @throws Error for an unknown industry.
  */
-export function topN(
-  q: Query,
-  opts: { kind: "customers" | "industries"; direction: "top" | "bottom"; n: 5 | 10 | 20; column: ColumnId },
-): Row[] {
+export function rankedRows(q: Query, kind: "customers" | "industries", column: ColumnId): Row[] {
   const industry = filterOf(q);
-  const activeOnly = opts.column === "value";
+  const activeOnly = column === "value";
   let rows: Row[];
-  if (opts.kind === "industries") {
+  if (kind === "industries") {
     const now = placeAggs(q.place, q.period);
     rows = industryRows(q).filter((r) => !activeOnly || now[industryIndex(r.id)].orders > 0);
   } else {
@@ -405,11 +404,37 @@ export function topN(
         (!activeOnly || companyFacts(c, q.period).orders > 0),
     );
   }
-  const dir = opts.direction === "top" ? "desc" : "asc";
-  return rows
-    .filter((r) => r.cells[opts.column] !== null)
-    .sort((a, b) => compareNullsLast(a.cells[opts.column], b.cells[opts.column], dir) || (a.id < b.id ? -1 : 1))
-    .slice(0, opts.n);
+  return rows.filter((r) => r.cells[column] !== null);
+}
+
+/**
+ * The top or bottom n of rows from rankedRows, without changing the input.
+ * @param rows Rows whose cell in `column` is not null.
+ * @param column The column to rank by.
+ * @param direction "top" for largest first, "bottom" for smallest first.
+ * @param n How many to keep.
+ * @returns At most n rows; ties are broken by ascending id in both directions.
+ */
+export function pickRanked(rows: readonly Row[], column: ColumnId, direction: "top" | "bottom", n: number): Row[] {
+  const dir = direction === "top" ? "desc" : "asc";
+  return [...rows]
+    .sort((a, b) => compareNullsLast(a.cells[column], b.cells[column], dir) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .slice(0, n);
+}
+
+/**
+ * The top or bottom N customers or industries of the place by one column: pickRanked of rankedRows.
+ * @param q The query; for customers its industry filter applies, for industries it does not.
+ * @param opts What to rank, which end, how many and by which column.
+ * @returns At most n rows, best first for "top" and smallest first for "bottom", ties broken by id.
+ *   Rows whose ranked cell is null are excluded, so fewer than n may come back (see rankedRows).
+ * @throws Error for an unknown industry.
+ */
+export function topN(
+  q: Query,
+  opts: { kind: "customers" | "industries"; direction: "top" | "bottom"; n: 5 | 10 | 20; column: ColumnId },
+): Row[] {
+  return pickRanked(rankedRows(q, opts.kind, opts.column), opts.column, opts.direction, opts.n);
 }
 
 // ---- Caption ----

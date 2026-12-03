@@ -456,6 +456,12 @@ describe("sortRows", () => {
 });
 
 describe("caption", () => {
+  it("restates the selection without repeating the instructions", () => {
+    for (const place of [US, FRANKLIN]) {
+      expect(caption(query(place), "value")).not.toMatch(/click|hover/i);
+    }
+  });
+
   it("names the place, measure, quarter and column", () => {
     const text = caption(query(FRANKLIN, "revenue"), "pctPrior");
     expect(text).toContain("Franklin County, Ohio");

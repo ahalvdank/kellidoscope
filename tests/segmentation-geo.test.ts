@@ -347,11 +347,14 @@ describe("check-bundle-budget", () => {
     try {
       mkdirSync(join(dir, "_astro"));
       // Names as Vite emits them (hashes may contain - and _), plus real neighbours that must not count.
+      // The removed three-state geometry (oh, ga, pa) is no longer a first-load file.
       const files = [
-        "oh.AbC123.json",
-        "pa.B1_x-9.js",
+        "us.AbC123.json",
+        "cells.B1_x-9.js",
         "us.Q9z-1a.js",
         "cells.Zz_09.json",
+        "oh.AbC123.json",
+        "pa.B1_x-9.js",
         "SegmentationDashboard.L6CLggN-.js",
         "TraceViewer.Mn06sZhs.js",
         "client.Bz692-Ao.js",
@@ -362,9 +365,9 @@ describe("check-bundle-budget", () => {
       const names = find(dir).map((p) => p.split("/").pop()).sort();
       expect(names).toEqual([
         "SegmentationDashboard.L6CLggN-.js",
+        "cells.B1_x-9.js",
         "cells.Zz_09.json",
-        "oh.AbC123.json",
-        "pa.B1_x-9.js",
+        "us.AbC123.json",
         "us.Q9z-1a.js",
       ]);
     } finally {
@@ -376,7 +379,7 @@ describe("check-bundle-budget", () => {
     const dir = tmp();
     try {
       mkdirSync(join(dir, "data"));
-      writeFileSync(join(dir, "data", "oh.AbC123.json"), "{}");
+      writeFileSync(join(dir, "data", "us.AbC123.json"), "{}");
       writeFileSync(join(dir, "SegmentationDashboard.xyz.js"), "{}");
       expect(find(dir)).toEqual([]);
     } finally {
@@ -398,7 +401,7 @@ describe("check-bundle-budget", () => {
     const dir = tmp();
     try {
       mkdirSync(join(dir, "_astro"));
-      writeFileSync(join(dir, "_astro", "oh.AbC123.json"), "{}");
+      writeFileSync(join(dir, "_astro", "us.AbC123.json"), "{}");
       const missing = run(dir, "250000");
       expect(missing.status).toBe(1);
       expect(missing.stderr).toMatch(/no SegmentationDashboard island chunk/);

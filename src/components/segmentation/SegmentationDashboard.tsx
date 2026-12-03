@@ -36,19 +36,34 @@ function Field(props: {
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  /** When set, the select is disabled and this note, shown under it, says why. */
+  disabledNote?: string;
 }): JSX.Element {
+  const noteId = `${props.id}-note`;
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={props.id} className="text-xs font-medium text-slate-700">
         {props.label}
       </label>
-      <select id={props.id} value={props.value} onChange={(e) => props.onChange(e.target.value)} className={SELECT_CLASS}>
+      <select
+        id={props.id}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        disabled={props.disabledNote !== undefined}
+        aria-describedby={props.disabledNote !== undefined ? noteId : undefined}
+        className={`${SELECT_CLASS} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
+      >
         {props.options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
       </select>
+      {props.disabledNote !== undefined && (
+        <p id={noteId} className="text-xs text-slate-600">
+          {props.disabledNote}
+        </p>
+      )}
     </div>
   );
 }
@@ -97,6 +112,8 @@ export default function SegmentationDashboard(): JSX.Element {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** True once the hash belongs to the dashboard: it was a dashboard link, or the user changed the view. */
   const ownsHash = useRef(false);
+  /** True between restoring a linked view and the render that shows it: nothing is written meanwhile. */
+  const restoring = useRef(false);
   /** True when the update in flight may remove the focused control. */
   const focusArmed = useRef(false);
 
@@ -119,6 +136,7 @@ export default function SegmentationDashboard(): JSX.Element {
     const restore = (): boolean => {
       if (!window.location.hash.startsWith(DASHBOARD_HASH)) return false;
       ownsHash.current = true;
+      restoring.current = true;
       dispatch({ type: "restore", view: decodeHash(window.location.hash) });
       const frame = rootRef.current?.closest("#dashboard") ?? rootRef.current;
       frame?.scrollIntoView?.({ block: "start" });
@@ -133,6 +151,12 @@ export default function SegmentationDashboard(): JSX.Element {
   // anchor until the dashboard owns the hash.
   useEffect(() => {
     if (!ownsHash.current) return;
+    // The restore runs in the same commit as this effect, which still sees the view it replaces; the
+    // next render (the restored view) may write, but the incoming link is never overwritten meanwhile.
+    if (restoring.current) {
+      restoring.current = false;
+      return;
+    }
     const hash = encodeHash(view);
     if (window.location.hash !== hash) {
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
@@ -168,6 +192,8 @@ export default function SegmentationDashboard(): JSX.Element {
     tabRefs.current[next]?.focus();
   };
 
+  // Industry tables and industry rankings always list every industry, so the filter is set aside there.
+  const filterApplies = !(view.tab === "industries" || (view.tab === "topn" && view.topKind === "industries"));
   const panelProps = { view, query, act, armFocus, focusArmed, headingRef };
   const measureLabel = MEASURE_LABELS[view.measure];
   const shadedBy =
@@ -216,6 +242,7 @@ export default function SegmentationDashboard(): JSX.Element {
           value={view.industry ?? ""}
           onChange={(id) => act({ type: "industry", industry: id === "" ? null : id })}
           options={[{ value: "", label: "All industries" }, ...INDUSTRIES.map((i) => ({ value: i.id, label: i.name }))]}
+          disabledNote={filterApplies ? undefined : "Industry filter does not apply to this view"}
         />
         {view.tab !== "topn" && (
           <div role="group" aria-label="Sort direction" className="flex gap-1">
@@ -242,7 +269,7 @@ export default function SegmentationDashboard(): JSX.Element {
         </button>
       </div>
 
-      <div role="tablist" aria-label="Dashboard views" className="flex flex-wrap gap-1 border-b border-slate-200">
+      <div role="tablist" aria-label="Dashboard views" className="flex flex-nowrap gap-1 border-b border-slate-200">
         {TABS.map((t, i) => {
           const selected = t.id === view.tab;
           return (
@@ -259,7 +286,7 @@ export default function SegmentationDashboard(): JSX.Element {
               tabIndex={selected ? 0 : -1}
               onClick={() => act({ type: "tab", tab: t.id })}
               onKeyDown={onTabKey}
-              className={`-mb-px rounded-t border px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 ${
+              className={`-mb-px whitespace-nowrap rounded-t border px-2 py-1.5 text-sm sm:px-3 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 ${
                 selected ? "border-slate-200 border-b-white bg-white text-green-800" : "border-transparent text-slate-700 hover:text-slate-900"
               }`}
             >

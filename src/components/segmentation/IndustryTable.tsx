@@ -57,12 +57,12 @@ export default function IndustryTable(props: Props): JSX.Element {
                   key={c}
                   scope="col"
                   aria-sort={selected ? (sortDir === "asc" ? "ascending" : "descending") : "none"}
-                  className="whitespace-nowrap px-1 py-1 text-right"
+                  className="px-0.5 py-1 text-right align-bottom"
                 >
                   <button
                     type="button"
                     onClick={() => onSort(c)}
-                    className={`rounded px-2 py-1 font-medium hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 ${
+                    className={`whitespace-nowrap rounded px-1.5 py-1 font-medium hover:bg-slate-200 lg:max-w-[7rem] lg:whitespace-normal lg:leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-700 ${
                       selected ? "text-green-800 underline decoration-2 underline-offset-4" : "text-slate-700"
                     }`}
                   >
@@ -90,7 +90,7 @@ export default function IndustryTable(props: Props): JSX.Element {
               }`}
             >
               {ranked && <td className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums text-slate-700">{i + 1}</td>}
-              <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-normal text-slate-900">
+              <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-normal text-slate-900 lg:min-w-[9rem] lg:whitespace-normal">
                 {onOpenRow ? (
                   <button
                     type="button"
@@ -104,7 +104,7 @@ export default function IndustryTable(props: Props): JSX.Element {
                 )}
               </th>
               {COLUMNS.map((c) => (
-                <td key={c} className="whitespace-nowrap px-3 py-1.5 text-right tabular-nums text-slate-800">
+                <td key={c} className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums text-slate-800">
                   {formatCell(cellValue(row, c), c, measure)}
                 </td>
               ))}

@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 /** A geometry module split into its own chunk or asset: Vite names it <source name>.<hash>.<ext>. */
-const GEOMETRY_RE = /^(oh|ga|pa|us|cells)\.[\w-]+\.(js|json)$/;
+const GEOMETRY_RE = /^(us|cells)\.[\w-]+\.(js|json)$/;
 /** The dashboard island chunk(s), named after src/components/segmentation/SegmentationDashboard.tsx. */
 export const ISLAND_RE = /^SegmentationDashboard\.[\w-]+\.js$/;
 

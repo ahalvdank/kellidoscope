@@ -58,15 +58,21 @@ async function clickShape(page: Page, id: string): Promise<void> {
   await expect(shape).toHaveCount(1);
   await shape.scrollIntoViewIfNeeded();
   const point = await shape.evaluate((el) => {
+    // Of the sample points where the shape is topmost, take the one nearest its centre: points near an
+    // edge can land on a neighbour once the browser rounds (WebKit does).
     const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let best: { x: number; y: number; d: number } | null = null;
     for (let i = 1; i < 12; i++) {
       for (let j = 1; j < 12; j++) {
         const x = r.left + (r.width * i) / 12;
         const y = r.top + (r.height * j) / 12;
-        if (document.elementFromPoint(x, y) === el) return { x, y };
+        const d = (x - cx) ** 2 + (y - cy) ** 2;
+        if (document.elementFromPoint(x, y) === el && (best === null || d < best.d)) best = { x, y, d };
       }
     }
-    return null;
+    return best;
   });
   expect(point, `a clickable point on ${id}`).not.toBeNull();
   await page.mouse.click(point!.x, point!.y);
@@ -165,6 +171,8 @@ test("choosing an industry lists its companies, labelled as invented; Back retur
   await openHydrated(page, "#dashboard/oh");
   await frame(page).getByRole("tab", { name: "Industries" }).click();
   await expect(heading3(page)).toHaveText("Industries in Ohio");
+  await expect(page.getByLabel("Industry", { exact: true })).toBeDisabled();
+  await expect(frame(page).getByText("Industry filter does not apply to this view")).toBeVisible();
   // Showing a trend on hover must not move the table under the pointer.
   const top = () => table(page).evaluate((el) => el.getBoundingClientRect().top - el.closest("[role='tabpanel']")!.getBoundingClientRect().top);
   const before = await top();
@@ -193,7 +201,7 @@ test("Bottom 5 customers ranks five customers from the smallest, labelled as inv
   await frame(page).getByRole("button", { name: "5", exact: true }).click();
   await expect(heading3(page)).toHaveText("Bottom 5 customers by revenue in the United States");
   await expect(frame(page).getByText(SYNTHETIC_COMPANIES)).toBeVisible();
-  await expect(frame(page).getByTestId("topn-count")).toHaveText("5 shown.");
+  await expect(frame(page).getByTestId("topn-count")).toHaveText("5 customers shown.");
   const rows = table(page).locator("tbody tr");
   await expect(rows).toHaveCount(5);
   const values = await rows.evaluateAll((trs) => trs.map((tr) => Number((tr.children[2]?.textContent ?? "").replace(/[^\d.-]/g, ""))));
@@ -234,6 +242,18 @@ test("a blocked state file shows a readable error, the list keeps working, and T
   await expect(mapAt(page, "state", "ri")).toBeVisible();
   await expect(frame(page).getByRole("button", { name: "Try again" })).toHaveCount(0);
   expect((await focusedHeading(page)).tag).toBe("H3");
+});
+
+test("at 1280 px the industry table shows all five columns beside the map, without sideways scroll", async ({ page }) => {
+  for (const hash of ["", "#dashboard/oh/432", "#dashboard/oh/432/39049"]) {
+    await openHydrated(page, hash);
+    await expect(table(page).locator("tbody tr")).toHaveCount(20);
+    const m = await table(page).evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
+    expect(m.scroll, hash || "US").toBeLessThanOrEqual(m.client);
+    const map = await page.getByTestId("map-panel").boundingBox();
+    const box = await table(page).boundingBox();
+    expect(map!.x + map!.width, `map left of table ${hash}`).toBeLessThanOrEqual(box!.x);
+  }
 });
 
 test("choosing a measure and a column header re-sorts the table and updates the caption", async ({ page }) => {
@@ -316,6 +336,8 @@ test.describe("phone layout at 390 px", () => {
       expect(th.left, th.text).toBeGreaterThanOrEqual(m.left - 0.5);
       expect(th.scrollW, th.text).toBeLessThanOrEqual(th.clientW);
     }
+    const tops = await frame(page).getByRole("tab").evaluateAll((tabs) => tabs.map((t) => Math.round(t.getBoundingClientRect().top)));
+    expect(new Set(tops).size, "tabs on one row").toBe(1);
     for (const name of ["Industries", "Top / Bottom N"]) {
       await frame(page).getByRole("tab", { name }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(PHONE.width);

@@ -36,7 +36,6 @@ const query = (over: Partial<Query> = {}): Query => ({
 beforeEach(() => {
   loadMock.mockReset();
   loadMock.mockImplementation(async (st) => SYNTH_FILE(st));
-  vi.spyOn(console, "warn").mockImplementation(() => {});
   window.history.replaceState(null, "", "/projects/segmentation-dashboard/");
 });
 afterEach(() => {
@@ -59,6 +58,21 @@ const crumbs = (): string => screen.getByRole("navigation", { name: "Map level" 
 const current = (): string => screen.getByRole("navigation", { name: "Map level" }).querySelector("[aria-current]")!.textContent ?? "";
 const listButton = (name: string): HTMLElement => screen.getByRole("button", { name: new RegExp(`^${name}\\b`) });
 const tab = (name: string): HTMLElement => screen.getByRole("tab", { name });
+const noCrumbs = (): boolean => screen.queryByRole("navigation", { name: "Map level" }) === null;
+const industrySelect = (): HTMLSelectElement => screen.getByLabelText("Industry") as HTMLSelectElement;
+const FILTER_NOTE = "Industry filter does not apply to this view";
+
+interface Deferred<T> {
+  promise: Promise<T>;
+  resolve(value: T): void;
+}
+function deferred<T>(): Deferred<T> {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
 
 describe("SegmentationDashboard: tabs", () => {
   it("has a tablist of three tabs, Geography selected, and switches panels on click", () => {
@@ -98,7 +112,9 @@ describe("SegmentationDashboard: geography drill", () => {
     expect(live.closest("[aria-live='polite']")).not.toBeNull();
     expect(screen.getAllByText(/Synthetic data/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Periods are fictional: Q4 Y6 is the latest quarter/)).toBeTruthy();
-    expect(current()).toBe("United States");
+    // At the US level there is nothing to go back to, so no breadcrumb repeats the heading.
+    expect(noCrumbs()).toBe(true);
+    expect(screen.getAllByText("United States", { selector: "span, h3" })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2, name: `Revenue, ${LATEST}` })).toBeTruthy();
     expect(screen.getByText("Color scale and sort: Revenue")).toBeTruthy();
     expect(screen.getByRole("img", { name: /^Map of the United States by state/ })).toBeTruthy();
@@ -154,11 +170,13 @@ describe("SegmentationDashboard: geography drill", () => {
   });
 
   it("a state file that fails shows Try again; retrying draws the state and keeps focus in the dashboard", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     loadMock.mockRejectedValueOnce(new Error("HTTP 503"));
     render(<SegmentationDashboard />);
     fireEvent.click(listButton("Rhode Island"));
     await settle();
     expect(screen.getByRole("status").textContent).toMatch(/map of Rhode Island could not be loaded/);
+    expect(warn).toHaveBeenCalledTimes(1);
     // The list and the industry table still work while the map is unavailable.
     expect(screen.getByText("ZIP3 areas in Rhode Island")).toBeTruthy();
     expect(bodyRows()).toHaveLength(INDUSTRIES.length);
@@ -169,6 +187,28 @@ describe("SegmentationDashboard: geography drill", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 3, name: "Rhode Island" }));
     await settle();
     expect(document.querySelector("svg[data-level='state'][data-st='ri']")).not.toBeNull();
+  });
+
+  it("a late load for an earlier state never replaces the current one (Review Focus 5)", async () => {
+    const loads = new Map<string, Deferred<StateShapes>>();
+    loadMock.mockImplementation((st) => {
+      const d = deferred<StateShapes>();
+      loads.set(st, d);
+      return d.promise;
+    });
+    render(<SegmentationDashboard />);
+    fireEvent.click(listButton("Ohio"));
+    fireEvent.change(screen.getByLabelText("State"), { target: { value: "tx" } });
+    await settle();
+    expect(current()).toBe("Texas");
+    loads.get("tx")!.resolve(SYNTH_FILE("tx"));
+    await settle();
+    expect(document.querySelector("svg[data-level='state'][data-st='tx']")).not.toBeNull();
+    loads.get("oh")!.resolve(SYNTH_FILE("oh"));
+    await settle();
+    expect(document.querySelector("svg[data-level='state'][data-st='tx']")).not.toBeNull();
+    expect(document.querySelector("svg[data-st='oh']")).toBeNull();
+    expect(current()).toBe("Texas");
   });
 
   it("hovering or focusing an industry row shows its trend", () => {
@@ -250,6 +290,20 @@ describe("SegmentationDashboard: industries", () => {
     expect(screen.getByText(SYNTHETIC_COMPANIES)).toBeTruthy();
   });
 
+  it("disables the industry filter on the Industries tab with a note, and restores it on Geography", () => {
+    render(<SegmentationDashboard />);
+    fireEvent.change(industrySelect(), { target: { value: "mining" } });
+    fireEvent.click(tab("Industries"));
+    expect(industrySelect().disabled).toBe(true);
+    expect(industrySelect().value).toBe("mining");
+    expect(screen.getByText(FILTER_NOTE)).toBeTruthy();
+    expect(industrySelect().getAttribute("aria-describedby")).toBe(screen.getByText(FILTER_NOTE).id);
+    fireEvent.click(tab("Geography"));
+    expect(industrySelect().disabled).toBe(false);
+    expect(industrySelect().value).toBe("mining");
+    expect(screen.queryByText(FILTER_NOTE)).toBeNull();
+  });
+
   it("industry rows are reached through their name buttons, one tab stop per row", () => {
     render(<SegmentationDashboard />);
     fireEvent.click(tab("Industries"));
@@ -273,7 +327,7 @@ describe("SegmentationDashboard: Top / Bottom N", () => {
     fireEvent.click(tab("Top / Bottom N"));
     const opts = { kind: "customers", direction: "top", n: 10, column: "value" } as const;
     expect(rowNames()).toEqual(topN(query(), opts).map((r) => r.name));
-    expect(count()).toBe("10 shown.");
+    expect(count()).toBe("10 customers shown.");
     expect(screen.getByText(SYNTHETIC_COMPANIES)).toBeTruthy();
     expect(screen.getByRole("heading", { level: 3, name: "Top 10 customers by revenue in the United States" })).toBeTruthy();
 
@@ -282,7 +336,7 @@ describe("SegmentationDashboard: Top / Bottom N", () => {
     expect(screen.getByRole("button", { name: "Bottom" }).getAttribute("aria-pressed")).toBe("true");
     expect(rowNames()).toEqual(topN(query(), { ...opts, direction: "bottom", n: 5 }).map((r) => r.name));
     expect(bodyRows()).toHaveLength(5);
-    expect(count()).toBe("5 shown.");
+    expect(count()).toBe("5 customers shown.");
 
     fireEvent.click(screen.getByRole("button", { name: "Industries" }));
     fireEvent.click(screen.getByRole("button", { name: "20" }));
@@ -317,7 +371,33 @@ describe("SegmentationDashboard: Top / Bottom N", () => {
     render(<SegmentationDashboard />);
     const rows = ranked(industry);
     expect(bodyRows()).toHaveLength(rows.length);
-    expect(count()).toMatch(new RegExp(`^Only ${rows.length} customers in Franklin County, Ohio have a value for revenue in ${LATEST}`));
+    const name = INDUSTRIES.find((i) => i.id === industry)!.name;
+    expect(count()).toMatch(new RegExp(`^Only ${rows.length} ${name} customers in Franklin County, Ohio have a value for revenue in ${LATEST}`));
+    expect(screen.getByRole("heading", { level: 3, name: `Top 20 ${name} customers by revenue in Franklin County, Ohio` })).toBeTruthy();
+  });
+
+  it("customer rankings name the industry filter in the heading, the count and the caption", () => {
+    window.history.replaceState(null, "", "#dashboard/oh?tab=topn&industry=manufacturing");
+    render(<SegmentationDashboard />);
+    const rows = topN(query({ place: OHIO, industry: "manufacturing" }), { kind: "customers", direction: "top", n: 10, column: "value" });
+    expect(rowNames()).toEqual(rows.map((r) => r.name));
+    expect(screen.getByRole("heading", { level: 3, name: "Top 10 Manufacturing customers by revenue in Ohio" })).toBeTruthy();
+    expect(count()).toMatch(/Manufacturing customers/);
+    expect(screen.getByText(/^Top 10 Manufacturing customers by revenue in Ohio, /, { selector: "[aria-live]" })).toBeTruthy();
+    expect(industrySelect().disabled).toBe(false);
+    expect(screen.queryByText(FILTER_NOTE)).toBeNull();
+  });
+
+  it("industry rankings disable the industry filter with a note, keeping the chosen value", () => {
+    window.history.replaceState(null, "", "#dashboard/oh?tab=topn&industry=manufacturing");
+    render(<SegmentationDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: "Industries" }));
+    expect(industrySelect().disabled).toBe(true);
+    expect(industrySelect().value).toBe("manufacturing");
+    expect(screen.getByText(FILTER_NOTE)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "Top 10 industries by revenue in Ohio" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Customers" }));
+    expect(industrySelect().disabled).toBe(false);
   });
 
   it("the Whole US control resets the scope", () => {
@@ -357,6 +437,16 @@ describe("SegmentationDashboard: URL hash", () => {
     expect(window.location.hash).toBe("#dashboard/oh/432/39049?tab=industries&measure=orders");
   });
 
+  it("never writes the initial view over an incoming dashboard link", async () => {
+    window.history.replaceState(null, "", "#dashboard/oh/432?measure=orders");
+    const replace = vi.spyOn(window.history, "replaceState");
+    render(<SegmentationDashboard />);
+    await settle();
+    expect(replace.mock.calls.map((c) => String(c[2]))).toEqual([]);
+    expect(window.location.hash).toBe("#dashboard/oh/432?measure=orders");
+    expect(current()).toBe("ZIP3 432");
+  });
+
   it("scrolls the dashboard frame into view for a linked view only", () => {
     const scroll = vi.fn();
     Element.prototype.scrollIntoView = scroll;
@@ -377,7 +467,7 @@ describe("SegmentationDashboard: URL hash", () => {
     window.history.replaceState(null, "", "#work");
     render(<SegmentationDashboard />);
     expect(window.location.hash).toBe("#work");
-    expect(current()).toBe("United States");
+    expect(noCrumbs()).toBe(true);
     fireEvent.click(tab("Industries"));
     expect(window.location.hash).toBe("#dashboard/us?tab=industries");
   });

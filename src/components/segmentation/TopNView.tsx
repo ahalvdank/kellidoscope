@@ -1,6 +1,7 @@
 // The Top / Bottom N tab: customers or industries of the current place ranked by the selected column.
 // Rows whose ranked value is n/a never appear, so fewer than N may be shown; the count line says so.
 import { useMemo, useState } from "react";
+import { INDUSTRIES } from "../../data/segmentation/industries";
 import { CAPTION_PHRASES, MEASURE_LABELS, series, topN } from "../../lib/segmentation/queries";
 import { placeName, type Place } from "../../lib/segmentation/places";
 import type { View } from "../../lib/segmentation/view";
@@ -43,9 +44,18 @@ function Toggle<T extends string | number>(props: {
   );
 }
 
-/** "Top 10 customers", "Bottom 5 industries". */
-export function rankTitle(view: Pick<View, "topDir" | "topCount" | "topKind">): string {
-  return `${view.topDir === "top" ? "Top" : "Bottom"} ${view.topCount} ${view.topKind}`;
+/**
+ * What is ranked: "customers", "Manufacturing customers" (customer rankings follow the industry filter,
+ * so it is named) or "industries" (the filter does not apply).
+ */
+export function rankKind(view: Pick<View, "topKind" | "industry">): string {
+  const industry = view.topKind === "customers" ? INDUSTRIES.find((i) => i.id === view.industry) : undefined;
+  return industry ? `${industry.name} ${view.topKind}` : view.topKind;
+}
+
+/** "Top 10 customers", "Top 10 Manufacturing customers", "Bottom 5 industries". */
+export function rankTitle(view: Pick<View, "topDir" | "topCount" | "topKind" | "industry">): string {
+  return `${view.topDir === "top" ? "Top" : "Bottom"} ${view.topCount} ${rankKind(view)}`;
 }
 
 /** What the ranking is by: "revenue", "percent change from prior year in revenue". */
@@ -73,12 +83,13 @@ export default function TopNView(props: ViewPanelProps): JSX.Element {
   const name = placeName(place);
   const subject = rankSubject(view);
   const select = (next: Place): void => act({ type: "place", place: next });
+  const kind = rankKind(view);
   const count =
     rows.length === topCount
-      ? `${rows.length} shown.`
+      ? `${rows.length} ${kind} shown.`
       : rows.length === 0
-        ? `No ${topKind} in ${name} have a value for ${subject} in ${period}.`
-        : `Only ${rows.length} ${topKind} in ${name} have a value for ${subject} in ${period}.`;
+        ? `No ${kind} in ${name} have a value for ${subject} in ${period}.`
+        : `Only ${rows.length} ${kind} in ${name} have a value for ${subject} in ${period}.`;
 
   return (
     <div className="space-y-3">
@@ -108,9 +119,9 @@ export default function TopNView(props: ViewPanelProps): JSX.Element {
           onChange={(v) => act({ type: "topCount", topCount: v })}
         />
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Breadcrumb place={place} onSelect={select} />
-        {place.level !== "us" && (
+      {place.level !== "us" && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Breadcrumb place={place} onSelect={select} />
           <button
             type="button"
             onClick={() => select({ level: "us" })}
@@ -118,8 +129,8 @@ export default function TopNView(props: ViewPanelProps): JSX.Element {
           >
             Whole US
           </button>
-        )}
-      </div>
+        </div>
+      )}
       <h3 ref={headingRef} tabIndex={-1} className={HEADING_CLASS}>
         {rankTitle(view)} by {subject} in {name}
       </h3>
@@ -133,7 +144,7 @@ export default function TopNView(props: ViewPanelProps): JSX.Element {
             name={activeRow?.name ?? null}
             measureLower={MEASURE_LABELS[measure].toLowerCase()}
             points={points}
-            prompt={`Hover over or focus a ${topKind === "customers" ? "customer" : "industry"} to see its trend.`}
+            prompt={`Hover over or focus ${topKind === "customers" ? "a customer" : "an industry"} to see its trend.`}
           />
           <IndustryTable
             rows={rows}

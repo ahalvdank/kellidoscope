@@ -75,12 +75,12 @@ export default function GeographyView(props: ViewPanelProps): JSX.Element {
 
   return (
     <div className="space-y-3">
-      <Breadcrumb place={place} onSelect={select} />
+      {place.level !== "us" && <Breadcrumb place={place} onSelect={select} />}
       <h3 ref={headingRef} tabIndex={-1} className={HEADING_CLASS}>
         {name}
       </h3>
       <div className="flex flex-col gap-6 lg:flex-row">
-        <div data-testid="map-panel" className="min-w-0 space-y-3 lg:w-5/12 lg:shrink-0">
+        <div data-testid="map-panel" className="min-w-0 space-y-3 lg:w-1/3 lg:shrink-0">
           <DrillMap
             place={place}
             geo={geo}

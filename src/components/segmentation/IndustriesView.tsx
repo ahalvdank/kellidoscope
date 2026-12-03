@@ -51,7 +51,7 @@ export default function IndustriesView(props: ViewPanelProps): JSX.Element {
   if (industry === null) {
     return (
       <div className="space-y-3">
-        <Breadcrumb place={place} onSelect={select} />
+        {place.level !== "us" && <Breadcrumb place={place} onSelect={select} />}
         <h3 ref={headingRef} tabIndex={-1} className={HEADING_CLASS}>
           Industries in {name}
         </h3>
@@ -80,7 +80,7 @@ export default function IndustriesView(props: ViewPanelProps): JSX.Element {
 
   return (
     <div className="space-y-3">
-      <Breadcrumb place={place} onSelect={select} />
+      {place.level !== "us" && <Breadcrumb place={place} onSelect={select} />}
       <button type="button" onClick={() => act({ type: "openIndustry", industry: null })} className={LINK_BUTTON}>
         <span aria-hidden="true">← </span>Back to industries
       </button>

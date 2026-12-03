@@ -14,11 +14,11 @@ function block(key: string): string {
   return match[0];
 }
 
-// The hero as it stood before the band was added (2026-12-02). It must not change.
+// The hero as it stands (subhead reworded 2026-12-02 on Andrew's request). The band must not change it.
 const HERO = `hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Enterprise operator and AI systems builder across analytics, venture diligence and multi-agent engineering, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
+  subhead: Enterprise operator working across AI transformation, analytics and venture diligence, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
   credentials:
     - Kellogg MBA '26
     - Ex-McMaster-Carr (Research & Strategy Manager)

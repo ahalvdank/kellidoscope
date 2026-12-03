@@ -273,12 +273,12 @@ describe("Segmentation dashboard case study copy", () => {
     for (const banned of [/McMaster/i, /\bwrote\b/i, /\bcoded\b/i, /my team/i]) {
       expect(seg).not.toMatch(banned);
     }
+  });
+
+  it("the copy matches no term in the local denylist (skipped when the file is absent)", (ctx) => {
     // The map vendor's name is a local denylist term, so it is checked from there, not named here.
     const sections = loadDenylistSections();
-    if (sections === null) {
-      console.log("leak denylist absent: segmentation copy check skipped");
-      return;
-    }
+    if (sections === null) return ctx.skip("leak denylist absent");
     // Assert on the count only: a failure must never print a denylist term.
     expect(leakHits(seg, [...sections.global, ...sections.newPages]).length).toBe(0);
   });

@@ -180,12 +180,9 @@ describe("company names", () => {
     expect(names.filter((n) => !/^[A-Z][a-z]+ [A-Z][a-z]+ [1-9]\d*$/.test(n)).length).toBe(0);
   });
 
-  it("match no term in the local denylist (skipped when the file is absent)", () => {
+  it("match no term in the local denylist (skipped when the file is absent)", (ctx) => {
     const terms = load();
-    if (terms === null) {
-      console.log("leak denylist absent: company-name check skipped");
-      return;
-    }
+    if (terms === null) return ctx.skip("leak denylist absent");
     const names = all().map((c) => c.name);
     expect(names.length).toBeGreaterThan(0);
     // One pass over all names and over each part on its own (the parts ship as standalone strings).

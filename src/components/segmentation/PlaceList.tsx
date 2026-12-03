@@ -4,7 +4,7 @@ import type { MeasureId } from "../../lib/segmentation/metrics";
 import { children, type Place } from "../../lib/segmentation/places";
 import type { ColumnId, Row } from "../../lib/segmentation/queries";
 import { crumbName } from "./Breadcrumb";
-import { formatCell } from "./format";
+import { cellValue, formatCell } from "./format";
 
 interface Props {
   /** The current place; the list offers its children. */
@@ -68,7 +68,7 @@ export default function PlaceList({ place, rows, column, measure, onSelect }: Pr
       <ul aria-labelledby={titleId} className="max-h-80 divide-y divide-slate-100 overflow-auto rounded border border-slate-200">
         {items.map((child) => {
           const id = childRowId(child);
-          const value = byId.get(id)?.cells[column] ?? null;
+          const value = cellValue(byId.get(id), column);
           return (
             <li key={id}>
               <button

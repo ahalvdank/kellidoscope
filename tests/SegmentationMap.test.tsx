@@ -18,7 +18,8 @@ import DrillMap from "../src/components/segmentation/DrillMap";
 import PlaceList from "../src/components/segmentation/PlaceList";
 import { labelAnchor, shapeGeometry } from "../src/components/segmentation/mapGeometry";
 import { useStateGeo } from "../src/components/segmentation/useStateGeo";
-import { formatCompact } from "../src/components/segmentation/format";
+import { cellValue, formatCompact } from "../src/components/segmentation/format";
+import { contrastRatio, labelInk, rampColour } from "../src/components/segmentation/ramp";
 import { placeRows } from "../src/lib/segmentation/queries";
 import { LATEST } from "../src/lib/segmentation/generate";
 import { US } from "../src/data/segmentation/states";
@@ -529,7 +530,73 @@ describe("formatCompact", () => {
   });
 });
 
+describe("label ink", () => {
+  it("picks whichever of white and dark text has more contrast on the ramp colour", () => {
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20;
+      const ink = labelInk(t);
+      const other = ink === "#ffffff" ? "#0f172a" : "#ffffff";
+      expect(contrastRatio(ink, rampColour(t))).toBeGreaterThanOrEqual(contrastRatio(other, rampColour(t)));
+    }
+  });
+
+  it("uses dark text at mid-high positions and white only on the darkest greens", () => {
+    expect(labelInk(0.6)).toBe("#0f172a");
+    expect(labelInk(0.7)).toBe("#0f172a");
+    expect(labelInk(1)).toBe("#ffffff");
+    for (const t of [0, 0.5, 0.7, 1]) expect(contrastRatio(labelInk(t), rampColour(t))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("draws a label at t = 0.7 in dark text on the map", () => {
+    const us: Place = { level: "us" };
+    const rows = rowsFor(us, (_, id) => (id === "ne" ? 70 : id === "tx" ? 100 : id === "mt" ? 0 : null));
+    const { container } = renderReady(us, rows);
+    expect(container.querySelector('text[data-label-for="ne"]')!.getAttribute("fill")).toBe("#0f172a");
+    expect(container.querySelector('text[data-label-for="tx"]')!.getAttribute("fill")).toBe("#ffffff");
+  });
+});
+
+describe("non-finite values", () => {
+  it("cellValue turns NaN and infinities into null, keeping zero and negatives", () => {
+    const row: Row = { id: "x", name: "x", cells: { value: NaN, changePrior: Infinity, pctPrior: -Infinity, changeFive: 0, cagr: -2 } };
+    expect(cellValue(row, "value")).toBeNull();
+    expect(cellValue(row, "changePrior")).toBeNull();
+    expect(cellValue(row, "pctPrior")).toBeNull();
+    expect(cellValue(row, "changeFive")).toBe(0);
+    expect(cellValue(row, "cagr")).toBe(-2);
+    expect(cellValue(undefined, "value")).toBeNull();
+  });
+
+  it("shows a non-finite value as no data on the map (hatch, title, no label) and in the list", () => {
+    const us: Place = { level: "us" };
+    const rows = rowsFor(us, (_, id) => (id === "tx" ? NaN : 5_000_000));
+    const { container } = renderReady(us, rows);
+    const svg = mapSvg(container);
+    const tx = svg.querySelector('path[data-place-id="tx"]')!;
+    expect(tx.getAttribute("fill")).toBe(`url(#${svg.querySelector("pattern")!.id})`);
+    expect(tx.querySelector("title")!.textContent).toBe("Texas: no data");
+    expect(container.querySelector('text[data-label-for="tx"]')).toBeNull();
+    cleanup();
+    render(<PlaceList place={us} rows={rows} column="value" measure="revenue" onSelect={() => {}} />);
+    expect(screen.getByRole("button", { name: /^Texas/ }).textContent).toContain("no data");
+  });
+});
+
 describe("mapGeometry", () => {
+  it("rejects a position when a ring of the shape crosses the label box between probe points", () => {
+    // A small hole sits inside the label box but misses every probe point.
+    const holed = shapeGeometry("M0 0L100 0L100 100L0 100ZM55 49L57 49L57 51L55 51Z");
+    expect(labelAnchor(holed, 40, 10)).toBeNull();
+  });
+
+  it("rejects a position covered by a shape drawn later, and keeps it when the later shape is elsewhere", () => {
+    const square = shapeGeometry("M0 0L100 0L100 100L0 100Z");
+    const onTop = shapeGeometry("M60 46L62 46L62 48L60 48Z");
+    const away = shapeGeometry("M5 5L7 5L7 7L5 7Z");
+    expect(labelAnchor(square, 40, 10, undefined, [onTop])).toBeNull();
+    expect(labelAnchor(square, 40, 10, undefined, [away])).toEqual({ x: 50, y: 50 });
+  });
+
   it("computes a shape's box from M/L/Z path data", () => {
     const g = shapeGeometry("M0 0L10 0L10 4L0 4ZM20 20L22 20L22 22Z");
     expect(g.box).toEqual({ x0: 0, y0: 0, x1: 22, y1: 22 });
@@ -592,7 +659,10 @@ describe("PlaceList", () => {
     expect(buttons).toHaveLength(children(TX_ZIP3).length);
     expect(buttons[0].textContent).toContain("no data");
     expect(buttons[1].textContent).toContain("$2,500");
-    for (const b of buttons) expect(b.getAttribute("type")).toBe("button");
+    for (const b of buttons) {
+      expect(b.tagName).toBe("BUTTON");
+      expect(b.getAttribute("type")).toBe("button");
+    }
     // Enter on a native <button> fires click in browsers (checked in a real browser, see the task report).
     buttons[1].focus();
     expect(document.activeElement).toBe(buttons[1]);

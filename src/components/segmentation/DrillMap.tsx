@@ -8,10 +8,10 @@ import type { MeasureId } from "../../lib/segmentation/metrics";
 import { cellsIn, children, placeName, type Place } from "../../lib/segmentation/places";
 import { COLUMN_LABELS, MEASURE_LABELS, type ColumnId, type Row } from "../../lib/segmentation/queries";
 import { crumbName } from "./Breadcrumb";
-import { formatCell, formatCompact } from "./format";
+import { cellValue, formatCell, formatCompact } from "./format";
 import { boxesOverlap, labelAnchor, shapeGeometry, viewBoxAround, type Box, type ShapeGeometry } from "./mapGeometry";
 import { childRowId } from "./PlaceList";
-import { makeScale, rampColour, type Scale } from "./ramp";
+import { labelInk, makeScale, rampColour, type Scale } from "./ramp";
 import type { GeoStatus } from "./useStateGeo";
 
 export interface DrillMapProps {
@@ -81,7 +81,7 @@ function childShapes(
   const byId = new Map((rows ?? []).map((r) => [r.id, r]));
   return shapes.map(({ id, d, child }) => {
     if (rows === null) return { id, d, child, value: null, title: crumbName(child) };
-    const value = byId.get(id)?.cells[column] ?? null;
+    const value = cellValue(byId.get(id), column);
     return { id, d, child, value, title: `${crumbName(child)}: ${valueText(value, column, measure)}` };
   });
 }
@@ -186,7 +186,7 @@ interface Label {
   x: number;
   y: number;
   text: string;
-  dark: boolean;
+  ink: string;
   box: Box;
 }
 
@@ -195,22 +195,25 @@ const CHAR_WIDTH = 0.6;
 
 /**
  * Value labels for the children whose shape holds one: largest shapes first (array order), each label
- * entirely inside its shape (and the clip shape), none overlapping another.
+ * entirely inside its shape (and the clip shape), crossed by no boundary, not covered by a shape drawn
+ * later, and overlapping no other label. Text is white or dark, whichever contrasts more with the fill.
  */
 function placeLabels(scene: Scene, scale: Scale, fontSize: number, column: ColumnId, measure: MeasureId): Label[] {
   if (!scene.shaded) return [];
   const clip: ShapeGeometry | undefined = scene.clip ? shapeGeometry(scene.clip) : undefined;
+  const geometries = scene.children.map((c) => shapeGeometry(c.d));
   const labels: Label[] = [];
-  for (const shape of scene.children) {
+  for (const [i, shape] of scene.children.entries()) {
     if (shape.value === null) continue;
     const text = formatCompact(shape.value, column, measure);
     const w = (text.length * CHAR_WIDTH + 0.6) * fontSize;
     const h = fontSize * 1.3;
-    const anchor = labelAnchor(shapeGeometry(shape.d), w, h, clip);
+    // Shapes later in the array are drawn on top, so they must not cover the label.
+    const anchor = labelAnchor(geometries[i], w, h, clip, geometries.slice(i + 1));
     if (!anchor) continue;
     const box = { x0: anchor.x - w / 2, y0: anchor.y - h / 2, x1: anchor.x + w / 2, y1: anchor.y + h / 2 };
     if (labels.some((l) => boxesOverlap(l.box, box))) continue;
-    labels.push({ id: shape.id, x: anchor.x, y: anchor.y, text, dark: (scale.position(shape.value) ?? 0) > 0.55, box });
+    labels.push({ id: shape.id, x: anchor.x, y: anchor.y, text, ink: labelInk(scale.position(shape.value) ?? 0), box });
   }
   return labels;
 }
@@ -343,7 +346,7 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
               x={round2(l.x)}
               y={round2(l.y)}
               dominantBaseline="central"
-              fill={l.dark ? "#ffffff" : "#0f172a"}
+              fill={l.ink}
             >
               {l.text}
             </text>

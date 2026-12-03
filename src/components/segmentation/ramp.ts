@@ -45,3 +45,55 @@ export function makeScale(values: readonly (number | null)[]): Scale {
     },
   };
 }
+
+const WHITE_INK = "#ffffff";
+const DARK_INK = "#0f172a";
+
+/** sRGB channels 0-255 of "#rrggbb" or the "hsl(h s% l%)" text rampColour returns. */
+function rgbOf(colour: string): [number, number, number] {
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(colour);
+  if (hex) return [parseInt(hex[1], 16), parseInt(hex[2], 16), parseInt(hex[3], 16)];
+  const hsl = /^hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)$/.exec(colour);
+  if (!hsl) throw new Error(`Unsupported colour "${colour}"`);
+  const h = Number(hsl[1]);
+  const s = Number(hsl[2]) / 100;
+  const l = Number(hsl[3]) / 100;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number): number => {
+    const k = (n + h / 30) % 12;
+    return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  };
+  return [f(0), f(8), f(4)];
+}
+
+/** WCAG relative luminance. */
+function luminance(colour: string): number {
+  const [r, g, b] = rgbOf(colour).map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * WCAG contrast ratio between two colours.
+ * @param a "#rrggbb" or an hsl() colour from rampColour.
+ * @param b Same.
+ * @returns 1 (none) to 21.
+ * @throws {Error} for any other colour syntax.
+ */
+export function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Text colour for a value label on a ramp fill: white or dark, whichever contrasts more.
+ * @param t Position on the ramp, 0 to 1.
+ * @returns "#ffffff" or "#0f172a".
+ */
+export function labelInk(t: number): string {
+  const fill = rampColour(t);
+  return contrastRatio(WHITE_INK, fill) > contrastRatio(DARK_INK, fill) ? WHITE_INK : DARK_INK;
+}

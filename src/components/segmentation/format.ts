@@ -47,3 +47,15 @@ export function formatCompact(value: number, column: ColumnId, measure: MeasureI
   const money: Intl.NumberFormatOptions = measure === "orders" ? {} : { style: "currency", currency: "USD" };
   return new Intl.NumberFormat(LOCALE, { ...money, notation: "compact", maximumFractionDigits: 1, ...sign }).format(value);
 }
+
+/**
+ * The one place a row's cell becomes a shown value: missing rows and non-finite numbers are "no data".
+ * Map fills, titles, labels and the place list all read values through this.
+ * @param row The row, or undefined when the place has none.
+ * @param column The column to read.
+ * @returns A finite number, or null.
+ */
+export function cellValue(row: { cells: Record<ColumnId, number | null> } | undefined, column: ColumnId): number | null {
+  const v = row?.cells[column] ?? null;
+  return v !== null && Number.isFinite(v) ? v : null;
+}

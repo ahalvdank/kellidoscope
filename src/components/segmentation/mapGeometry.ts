@@ -118,14 +118,53 @@ function probePoints(x: number, y: number, w: number, h: number): [number, numbe
   ];
 }
 
+/** True when the segment from (ax, ay) to (bx, by) touches the box (Liang-Barsky clipping). */
+function segmentHitsBox(ax: number, ay: number, bx: number, by: number, r: Box): boolean {
+  const dx = bx - ax;
+  const dy = by - ay;
+  let t0 = 0;
+  let t1 = 1;
+  const edges: [number, number][] = [
+    [-dx, ax - r.x0],
+    [dx, r.x1 - ax],
+    [-dy, ay - r.y0],
+    [dy, r.y1 - ay],
+  ];
+  for (const [p, q] of edges) {
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const t = q / p;
+      if (p < 0) t0 = Math.max(t0, t);
+      else t1 = Math.min(t1, t);
+      if (t0 > t1) return false;
+    }
+  }
+  return true;
+}
+
+/** True when any edge of any ring of the shape touches the box. */
+function ringsTouchBox(shape: ShapeGeometry, r: Box): boolean {
+  if (!shape.box || !boxesOverlap(shape.box, r)) return false;
+  for (const ring of shape.rings) {
+    const n = ring.length / 2;
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      if (segmentHitsBox(ring[2 * j], ring[2 * j + 1], ring[2 * i], ring[2 * i + 1], r)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Where a w-by-h label can sit centred inside a shape, if anywhere. Tries the box centre, then the
- * largest ring's centroid; a candidate fits when the label's centre, corners and edge midpoints all lie
- * inside the shape (and inside `clip`, when given).
+ * largest ring's centroid (and, with a clip, the centre of the two boxes' overlap). A candidate fits
+ * when the label's centre, corners and edge midpoints lie inside the shape (and `clip`), no edge of the
+ * shape or the clip crosses the label box, and no `obstacle` (a shape drawn on top) touches or covers it.
  * @param shape The shape to label.
  * @param w Label width in the shape's units.
  * @param h Label height in the shape's units.
  * @param clip Optional second shape the label must also sit inside (the ZIP3 a county is clipped to).
+ * @param obstacles Shapes drawn after this one, which would hide the label.
  * @returns The label centre, or null when the label does not fit.
  */
 export function labelAnchor(
@@ -133,6 +172,7 @@ export function labelAnchor(
   w: number,
   h: number,
   clip?: ShapeGeometry,
+  obstacles: readonly ShapeGeometry[] = [],
 ): { x: number; y: number } | null {
   const { box } = shape;
   if (!box || box.x1 - box.x0 < w || box.y1 - box.y0 < h) return null;
@@ -143,10 +183,13 @@ export function labelAnchor(
     candidates.push({ x: (Math.max(box.x0, cb.x0) + Math.min(box.x1, cb.x1)) / 2, y: (Math.max(box.y0, cb.y0) + Math.min(box.y1, cb.y1)) / 2 });
   }
   for (const c of candidates) {
-    const fits = probePoints(c.x, c.y, w, h).every(
+    const rect = { x0: c.x - w / 2, y0: c.y - h / 2, x1: c.x + w / 2, y1: c.y + h / 2 };
+    const inside = probePoints(c.x, c.y, w, h).every(
       ([px, py]) => containsPoint(shape, px, py) && (!clip || containsPoint(clip, px, py)),
     );
-    if (fits) return c;
+    if (!inside || ringsTouchBox(shape, rect) || (clip && ringsTouchBox(clip, rect))) continue;
+    if (obstacles.some((o) => ringsTouchBox(o, rect) || containsPoint(o, c.x, c.y))) continue;
+    return c;
   }
   return null;
 }

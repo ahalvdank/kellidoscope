@@ -56,6 +56,33 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
   });
 });
 
+for (const width of [390, 640, 660, 700, 767, 768, 820, 1024, 1280]) {
+  test(`top bar at ${width}px: one row, every visible label on one line, no two items touching`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/projects/10k-kb/");
+    const m = await page.locator("header.site-topbar").evaluate((bar) => {
+      const visible = [...bar.querySelectorAll("a, summary")].filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && !el.closest("details nav");
+      });
+      const boxes = visible.map((el) => ({ text: (el.textContent ?? "").trim() || el.getAttribute("aria-label"), r: el.getBoundingClientRect(), lines: el.getClientRects().length }));
+      boxes.sort((a, b) => a.r.left - b.r.left);
+      const touching = boxes.slice(1).filter((b, i) => b.r.left - boxes[i].r.right < 8).map((b, i) => `${boxes[i].text}|${b.text}`);
+      const tops = new Set(boxes.map((b) => Math.round(b.r.top + b.r.height / 2)));
+      return {
+        height: bar.getBoundingClientRect().height,
+        wrapped: boxes.filter((b) => b.lines > 1 || b.r.height > 34).map((b) => b.text),
+        touching,
+        rowSpread: Math.max(...tops) - Math.min(...tops),
+      };
+    });
+    expect(m.wrapped, "labels on more than one line").toEqual([]);
+    expect(m.touching, "items closer than 8px").toEqual([]);
+    expect(m.rowSpread, "items not on one row").toBeLessThanOrEqual(4);
+    expect(m.height).toBeLessThanOrEqual(58);
+  });
+}
+
 for (const size of [
   { width: 1280, height: 900 },
   { width: 640, height: 900 },
@@ -65,7 +92,7 @@ for (const size of [
     await page.setViewportSize(size);
     await page.goto("/projects/10k-kb/");
     const bar = page.locator("header.site-topbar");
-    if (size.width < 640) await bar.locator("summary").click();
+    if (await bar.locator("summary").isVisible()) await bar.locator("summary").click();
     await bar.getByRole("link", { name: "Builds", exact: true }).click();
     await expect(page).toHaveURL(/\/#builds$/);
     await expect(page.locator("#builds")).toBeInViewport();
@@ -87,7 +114,7 @@ for (const size of [
     const bar = page.locator("header.site-topbar");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    if (size.width < 640) await bar.locator("summary").click();
+    if (await bar.locator("summary").isVisible()) await bar.locator("summary").click();
     await bar.getByRole("link", { name: "Work", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     const heading = page.locator("#work h2").first();

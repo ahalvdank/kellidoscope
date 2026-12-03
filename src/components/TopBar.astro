@@ -24,10 +24,10 @@ const ICON_PATHS = {
 <header class={`site-topbar sticky top-0 z-30 border-b border-editorial-border ${bgClass} backdrop-blur`}>
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
     <div class="flex items-center gap-6">
-      <a href="/" class="text-sm font-semibold tracking-tight text-editorial-ink hover:text-editorial-accent">
+      <a href="/" class="whitespace-nowrap text-sm font-semibold tracking-tight text-editorial-ink hover:text-editorial-accent">
         Andrew Kell
       </a>
-      <nav aria-label="Primary" class="hidden items-center gap-5 text-sm text-editorial-muted sm:flex">
+      <nav aria-label="Primary" class="hidden items-center gap-5 whitespace-nowrap text-sm text-editorial-muted md:flex">
         {
           NAV.map((item) => (
             <a href={item.href} class={item.accent ? "font-medium text-editorial-accent hover:underline" : "hover:text-editorial-ink"}>
@@ -39,8 +39,8 @@ const ICON_PATHS = {
     </div>
 
     <div class="flex items-center gap-3 text-xs sm:text-sm">
-      <!-- Phone menu: native <details>, so it works with JavaScript off. Hidden from sm: up, where the inline nav shows. -->
-      <details class="group sm:hidden">
+      <!-- Phone and small-tablet menu: native <details>, so it works with JavaScript off. Hidden from md: up, where the inline nav shows (below md the five section links do not fit on one line). -->
+      <details class="group md:hidden">
         <summary
           class="cursor-pointer list-none rounded border border-editorial-border px-2.5 py-1 font-medium text-editorial-ink marker:hidden [&::-webkit-details-marker]:hidden"
         >
@@ -84,7 +84,7 @@ const ICON_PATHS = {
             aria-label={name}
             title={name}
             data-goatcounter-click={event}
-            class="hidden text-editorial-muted hover:text-editorial-ink sm:inline-flex"
+            class="hidden text-editorial-muted hover:text-editorial-ink md:inline-flex"
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d={ICON_PATHS[name]} />

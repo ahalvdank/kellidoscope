@@ -21,7 +21,7 @@ const HERO = `hero:
   subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
   credentials:
     - Kellogg MBA '26
-    - Ex-McMaster-Carr (Research & Strategy Mgr)
+    - Ex-McMaster-Carr
     - Ex-ExxonMobil
     - Georgia Tech ChemE
   cta:
@@ -75,11 +75,12 @@ describe("home page structure", () => {
     expect(card).toContain(`- label: See the pipelines\n        href: ${CATALOG}\n`);
   });
 
-  it("tags the two full-time operating roles and the two MBA investing roles", () => {
+  it("tags full-time operating roles, MBA internships and the part-time fund role apart", () => {
     const roles = [...block("background").matchAll(/^ {4}- org: (.*)\n(?: {6}.*\n)*? {6}track: (.*)$/gm)];
     expect(roles.map((m) => [m[1], m[2]])).toEqual([
       ["Tyree & D'Angelo Partners", "MBA Investing"],
-      ["Early-stage CPG venture fund (Fund I)", "MBA Investing"],
+      ["Early-stage CPG venture fund (Fund I)", "Part-Time Investing"],
+      ["Impact Engine", "MBA Investing"],
       ["McMaster-Carr", "Full-Time Operating"],
       ["ExxonMobil", "Full-Time Operating"],
     ]);

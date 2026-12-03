@@ -7,7 +7,7 @@ hero:
   subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
   credentials:
     - Kellogg MBA '26
-    - Ex-McMaster-Carr (Research & Strategy Mgr)
+    - Ex-McMaster-Carr
     - Ex-ExxonMobil
     - Georgia Tech ChemE
   cta:
@@ -58,8 +58,13 @@ background:
     - org: Early-stage CPG venture fund (Fund I)
       title: Senior Associate (part-time)
       dates: Mar 2025 – present
-      track: MBA Investing
+      track: Part-Time Investing
       summary: Led deal diligence, IC memos and partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, cutting average diligence time from **~60 hours per deal to ~25**.
+    - org: Impact Engine
+      title: VC Lab Fellow
+      dates: Aug 2025 – Dec 2025
+      track: MBA Investing
+      summary: Authored a solar investment thesis by modeling project-level cash flows (residential, C&I, utility-scale) under rate, incentive and policy scenarios; community and utility-scale economics hold without federal tax credits.
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: 2023 – 2026

@@ -4,7 +4,7 @@ description: "Andrew Kell architects and ships auditable AI systems: a 10-K rese
 hero:
   eyebrow: Auditable AI decision systems
   headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Enterprise operator and AI systems builder across analytics, venture diligence and multi-agent engineering, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
+  subhead: Enterprise operator working across AI transformation, analytics and venture diligence, from a bitemporal SEC-filings knowledge graph to a venture fund's standard diligence workflow.
   credentials:
     - Kellogg MBA '26
     - Ex-McMaster-Carr (Research & Strategy Manager)

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Home page: hero above the fold, Systems outweighing the builds, and the clip lightbox.
+// Home page: hero above the fold, selected work outweighing the experiments, and the clip lightbox.
 
 const WINE_TRIGGER = 'a[data-clip-open][data-clip-title="Wine journal screen recording"]';
 
@@ -28,14 +28,14 @@ test("hero copy, CTAs and the trace card are above the fold at 1440x900", async 
   }
 });
 
-test("Systems takes more page area than the product builds", async ({ page }) => {
+test("Selected work takes more page area than the product experiments", async ({ page }) => {
   await page.goto("/");
   const area = (id: string) =>
     page.locator(`#${id}`).evaluate((el) => {
       const r = el.getBoundingClientRect();
       return r.width * r.height;
     });
-  expect(await area("systems")).toBeGreaterThan(2 * (await area("builds")));
+  expect(await area("work")).toBeGreaterThan(2 * (await area("experiments")));
 });
 
 test("no clip loads before a visitor opens one", async ({ page }) => {
@@ -78,7 +78,7 @@ test("the clip modal closes on a backdrop click and on the Close button", async 
 
 test("the class-tasting pilot note sits in the clip caption, not on the card", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#builds article").filter({ hasText: "Class tasting" })).not.toContainText("first pilot not yet run");
+  await expect(page.locator("#experiments article").filter({ hasText: "Class tasting" })).not.toContainText("first pilot not yet run");
   await page.locator('a[data-clip-open][data-clip-title="Class tasting screen recording"]').click();
   await expect(page.locator("dialog#clip-modal")).toContainText("first pilot not yet run");
 });
@@ -102,52 +102,46 @@ test("every external link on the home page opens in a new tab with noopener", as
   expect(bad).toEqual([]);
 });
 
-test.describe("McMaster case-study links", () => {
+test.describe("Selected work and background links", () => {
   const PAGES = ["/projects/catalog-pipelines", "/projects/segmentation-dashboard"];
 
-  test("the hero and the three Systems cards are unchanged", async ({ page }) => {
+  test("four selected-work cards, each with a metric and a schematic", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("I architect and ship auditable AI systems for high-stakes decisions.");
-    await expect(page.locator("#systems article")).toHaveCount(3);
-    for (const path of PAGES) await expect(page.locator(`#systems a[href="${path}"]`)).toHaveCount(0);
+    await expect(page.locator("#work h2")).toHaveText("Selected work");
+    await expect(page.locator("#work article")).toHaveCount(4);
+    await expect(page.locator("#work article figure")).toHaveCount(4);
+    await expect(page.locator(`#work a[href="${PAGES[0]}"]`)).toHaveCount(1);
   });
 
-  test("the Enterprise work band and the McMaster role both link to each page, and each page loads", async ({ page, request }) => {
+  test("the background links only the segmentation dashboard, and both McMaster pages load", async ({ page, request }) => {
     await page.goto("/");
-    const band = page.locator("#work");
-    await expect(band.getByRole("heading", { level: 2, name: "Enterprise work" })).toBeVisible();
-    await expect(band.locator("article")).toHaveCount(2);
     const role = page.locator("#background li").filter({ hasText: "McMaster-Carr" });
-    await expect(role).toContainText("See the work:");
-    await expect(band.locator(`a[href="${PAGES[0]}"]`)).toHaveCount(1);
-    await expect(band.locator(`a[href="${PAGES[1]}/#dashboard"]`)).toHaveCount(1);
-    for (const path of PAGES) {
-      await expect(role.locator(`a[href="${path}"]`)).toHaveCount(1);
-      expect((await request.get(`${path}/`)).status(), path).toBe(200);
-    }
-    // The band sits between Systems and Background.
-    const top = (id: string) => page.locator(`#${id}`).evaluate((el) => el.getBoundingClientRect().top);
-    expect(await top("systems")).toBeLessThan(await top("work"));
-    expect(await top("work")).toBeLessThan(await top("background"));
+    await expect(role.locator(`a[href="${PAGES[1]}/#dashboard"]`)).toHaveCount(1);
+    await expect(page.locator('#background a[href^="/projects/"]')).toHaveCount(1);
+    await expect(page.locator("main")).not.toContainText("See the work:");
+    await expect(page.locator('#background li[data-track="Full-Time Operating"]')).toHaveCount(2);
+    await expect(page.locator('#background li[data-track="MBA Investing"]')).toHaveCount(2);
+    for (const path of PAGES) expect((await request.get(`${path}/`)).status(), path).toBe(200);
   });
 
-  test("each case-study link has its own label, and none says just Case study", async ({ page }) => {
+  test("repeated card link labels stay distinct to screen readers", async ({ page }) => {
     await page.goto("/");
     for (const [name, href] of [
-      ["How the knowledge base works →", "/projects/10k-kb"],
-      ["How the diligence platform works →", "/projects/vc-diligence"],
-      ["How the portfolio manager works →", "/projects/portfolio-manager"],
-      ["See the pipelines →", "/projects/catalog-pipelines"],
-      ["Try the dashboard →", "/projects/segmentation-dashboard/#dashboard"],
+      ["How it works: 10-K / 10-Q research knowledge base →", "/projects/10k-kb"],
+      ["How it works: VC deal-diligence platform →", "/projects/vc-diligence"],
+      ["How it works: Portfolio manager →", "/projects/portfolio-manager"],
+      ["See the pipelines: Catalog content pipelines →", "/projects/catalog-pipelines"],
     ] as const) {
-      await expect(page.getByRole("link", { name, exact: true }), name).toHaveAttribute("href", href);
+      // Browsers differ on whether the visually hidden suffix adds a space before its colon.
+      const pattern = new RegExp(`^${name.replace(/[/]/g, "\\/").replace(": ", "\\s*: ").replace(" →", "\\s*→")}$`);
+      await expect(page.getByRole("link", { name: pattern }), name).toHaveAttribute("href", href);
     }
-    await expect(page.locator("main").getByRole("link", { name: /^Case study/ })).toHaveCount(0);
   });
 
-  test("Try the dashboard opens the segmentation page at the dashboard frame", async ({ page }) => {
+  test("the dashboard artifact link opens the segmentation page at the dashboard frame", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Try the dashboard →", exact: true }).click();
+    await page.getByRole("link", { name: /^Interactive artifact: Customer segmentation dashboard/ }).click();
     await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/#dashboard$/);
     const frame = page.getByRole("group", { name: "Interactive dashboard on synthetic data" });
     await expect(frame).toBeInViewport();
@@ -155,40 +149,27 @@ test.describe("McMaster case-study links", () => {
     await expect.poll(() => frame.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
   });
 
-  test("the old /#more-work anchor still lands on the Enterprise work band", async ({ page }) => {
-    await page.goto("/#more-work");
-    await expect(page.locator("#more-work")).toHaveCount(1);
-    const heading = page.locator("#work h2");
-    await expect(heading).toBeInViewport();
-    const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
-    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
-  });
-
-  test("the Fund I role links to the VC diligence case study", async ({ page }) => {
+  test("there is no portrait element while no portrait file exists", async ({ page }) => {
     await page.goto("/");
-    const role = page.locator("#background li").filter({ hasText: "Early-stage CPG venture fund" });
-    await expect(role).toContainText("See the work:");
-    await expect(role.getByRole("link", { name: "VC deal-diligence platform →" })).toHaveAttribute("href", "/projects/vc-diligence");
+    await expect(page.locator('#background img[alt="Andrew Kell"]')).toHaveCount(0);
   });
 
-  test("the top bar's Work link scrolls to the Enterprise work band with its heading clear of the bar", async ({ page }) => {
-    await page.goto("/projects/10k-kb/");
-    const bar = page.locator("header.site-topbar");
-    await bar.getByRole("link", { name: "Work", exact: true }).click();
-    await expect(page).toHaveURL(/\/#work$/);
-    const heading = page.locator("#work h2");
-    await expect(heading).toHaveText("Enterprise work");
-    await expect(heading).toBeInViewport();
-    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
-      await bar.evaluate((el) => el.getBoundingClientRect().bottom),
-    );
-  });
+  for (const anchor of ["work", "systems", "more-work", "background", "experiments", "builds", "wine-apps"]) {
+    test(`/#${anchor} lands on its section with the heading clear of the top bar`, async ({ page }) => {
+      await page.goto(`/#${anchor}`);
+      const section = page.locator("section", { has: page.locator(`#${anchor}`) }).or(page.locator(`section#${anchor}`)).first();
+      const heading = section.locator("h2").first();
+      await expect(heading).toBeInViewport();
+      const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
+      await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
+    });
+  }
 
-  test("the band and the role links do not overflow at 390 px", async ({ page }) => {
+  test("nothing overflows at 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    for (const selector of ["#work", '#background li:has-text("McMaster-Carr")', '#background li:has-text("Early-stage CPG venture fund")']) {
+    for (const selector of ["#work", "#background", "#experiments"]) {
       const right = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
       expect(right, selector).toBeLessThanOrEqual(390);
     }

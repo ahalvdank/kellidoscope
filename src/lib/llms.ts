@@ -17,10 +17,10 @@ export interface LlmsInputs {
     links: { label: string; href: string }[];
   }[];
   background: {
-    roles: { org: string; title: string; dates: string; summary: string; links?: { label: string; href: string }[] }[];
+    roles: { org: string; title: string; dates: string; track: string; summary: string; artifact?: { label: string; href: string; summary: string } }[];
     education: string;
   };
-  howIBuild: { body: string; stack: string[] };
+  howIBuild: { body: string; stack: string[]; principles: { heading: string; items: { title: string; detail: string }[] } };
   builds: { name: string; summary: string; status?: string; links: { label: string; href: string }[] }[];
   contact: { body: string };
   /** `appendix` is extra Markdown for /llms-full.txt (e.g. a diagram as text), placed after the body in the study's section. */
@@ -62,7 +62,7 @@ const stageLine = (stage: { title: string; detail?: string; nodes?: string[] }):
     .join(" ")
     .replace(" :", ":");
 
-/** /llms.txt: a short index of who this is, the three systems, and where the evidence lives. */
+/** /llms.txt: a short index of who this is, the selected work, and where the evidence lives. */
 export function buildLlmsTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",
@@ -71,7 +71,7 @@ export function buildLlmsTxt(input: LlmsInputs): string {
     "",
     input.hero.credentials.join(" · "),
     "",
-    "## Systems",
+    "## Selected work",
     "",
   ];
   const caseStudyPath = (name: string) =>
@@ -92,8 +92,8 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
   lines.push("", "## Background", "");
   for (const role of input.background.roles) {
-    const work = role.links?.map((l) => `[${l.label}](${link(input, l.href)})`).join(", ");
-    lines.push(`- ${role.org}: ${role.title} (${role.dates})${work ? `. See the work: ${work}` : ""}`);
+    const artifact = role.artifact ? `. [${role.artifact.label}](${link(input, role.artifact.href)})` : "";
+    lines.push(`- ${role.org}: ${role.title} (${role.dates}; ${role.track})${artifact}`);
   }
   lines.push(`- ${plainText(input.background.education)}`);
   lines.push("", "## Links", "");
@@ -115,7 +115,7 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     "",
     `Site: ${abs(input.site, "/")}`,
     "",
-    "## Systems",
+    "## Selected work",
     "",
   ];
   for (const card of input.flagships) {
@@ -134,13 +134,13 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
   }
   lines.push("## Operating background", "");
   for (const role of input.background.roles) {
-    lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates}`, "", plainText(role.summary), "");
-    if (role.links?.length) {
-      lines.push("See the work:", "", ...role.links.map((l) => `- [${l.label}](${link(input, l.href)})`), "");
-    }
+    lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates} (${role.track})`, "", plainText(role.summary), "");
+    if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)}): ${plainText(role.artifact.summary)}`, "");
   }
   lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
-  lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", "## Interactive product builds", "");
+  lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", `## ${input.howIBuild.principles.heading}`, "");
+  for (const principle of input.howIBuild.principles.items) lines.push(`- ${principle.title}: ${principle.detail}`);
+  lines.push("", "## Product experiments", "");
   for (const build of input.builds) {
     lines.push(`### ${build.name}`, "", build.summary);
     if (build.status) lines.push("", build.status);

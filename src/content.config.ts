@@ -64,8 +64,6 @@ const copy = defineCollection({
       })
       .optional(),
     flagships: z.array(card).optional(),
-    // A lighter band of further case studies, between the flagships and the background.
-    moreWork: z.object({ heading: z.string(), cards: z.array(card).min(1) }).optional(),
     background: z
       .object({
         heading: z.string(),
@@ -76,8 +74,10 @@ const copy = defineCollection({
               title: z.string(),
               dates: z.string(),
               summary: z.string(),
-              // Site pages that show this role's work, rendered after the summary as "See the work:".
-              links: z.array(textLink).min(1).optional(),
+              // Full-time operating roles are drawn with an accent so they stand out from MBA-era roles.
+              track: z.enum(["Full-Time Operating", "MBA Investing"]),
+              // A site page that supports this role and has no card of its own; the label is the whole link text.
+              artifact: textLink.extend({ summary: z.string() }).optional(),
             }),
           )
           .min(1),
@@ -85,7 +85,14 @@ const copy = defineCollection({
         link: textLink,
       })
       .optional(),
-    howIBuild: z.object({ heading: z.string(), body: z.string(), stack: z.array(z.string()).min(1) }).optional(),
+    howIBuild: z
+      .object({
+        heading: z.string(),
+        body: z.string(),
+        stack: z.array(z.string()).min(1),
+        principles: z.object({ heading: z.string(), items: z.array(z.object({ title: z.string(), detail: z.string() })).min(1) }),
+      })
+      .optional(),
     builds: z.object({ heading: z.string(), subtitle: z.string(), cards: z.array(card) }).optional(),
     contact: z.object({ heading: z.string(), body: z.string() }).optional(),
   }),

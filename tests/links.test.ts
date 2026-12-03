@@ -36,7 +36,7 @@ describe("home copy site paths", () => {
 
   it("links to both McMaster case studies", () => {
     expect(paths).toContain("/projects/catalog-pipelines");
-    expect(paths).toContain("/projects/segmentation-dashboard");
+    expect(paths).toContain("/projects/segmentation-dashboard/#dashboard");
   });
 
   it("every site path in copy-home.md is a page in src/pages", () => {

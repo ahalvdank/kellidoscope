@@ -4,7 +4,7 @@ description: Two pipelines Andrew Kell owned and designed for an industrial supp
 disclaimer: Sanitized for portfolio use. Names, tables and data are omitted or synthetic.
 ---
 
-Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product presentation; the other drafts the presentation copy. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
+Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *presentation*: the way a set of related products is laid out and described for buyers. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
 
 ## Two connected pipelines
 

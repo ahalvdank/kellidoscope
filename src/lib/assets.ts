@@ -59,3 +59,11 @@ export function resolveClip(
   const src = config[key as keyof SiteConfig];
   return src === null ? null : { src, poster: config[posterKey as keyof SiteConfig] };
 }
+
+/** Where a portrait may be added; the first file that exists is shown. None exists: no portrait element. */
+export const HEADSHOT_PATHS = ["/headshot.jpg", "/headshot.webp", "/headshot.png"];
+
+/** The portrait's site path, or null while no portrait file is in public/. */
+export function findHeadshot(): string | null {
+  return HEADSHOT_PATHS.find((path) => publicAssetExists(path)) ?? null;
+}

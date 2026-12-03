@@ -21,12 +21,12 @@ const INPUT: LlmsInputs = {
   ],
   background: {
     roles: [
-      { org: "Acme", title: "Manager", dates: "2020 – 2022", summary: "Cut time **40%**.", links: [{ label: "Acme work", href: "/projects/acme" }] },
-      { org: "Beta", title: "Analyst", dates: "2018 – 2020", summary: "Did analysis." },
+      { org: "Acme", title: "Manager", dates: "2020 – 2022", track: "Full-Time Operating", summary: "Cut time **40%**.", artifact: { label: "Acme work", href: "/projects/acme", summary: "A **tool** I built." } },
+      { org: "Beta", title: "Analyst", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis." },
     ],
     education: "BS, **Tech** (2018)",
   },
-  howIBuild: { body: "I own **design**.", stack: ["Python", "SQL"] },
+  howIBuild: { body: "I own **design**.", stack: ["Python", "SQL"], principles: { heading: "Principles", items: [{ title: "Proof", detail: "Show it." }] } },
   builds: [{ name: "App", summary: "An app.", status: "Pilot not yet run.", links: [{ label: "Open", href: "repoKey" }] }],
   contact: { body: "Open to **roles**." },
   caseStudies: [
@@ -73,9 +73,9 @@ describe("buildLlmsTxt", () => {
     expect(text).not.toContain("**");
   });
 
-  it("lists a role's See the work links as absolute URLs, and leaves the line plain for a role without links", () => {
-    expect(text).toContain("- Acme: Manager (2020 – 2022). See the work: [Acme work](https://example.test/projects/acme/)\n");
-    expect(text).toContain("- Beta: Analyst (2018 – 2020)\n");
+  it("lists each role with its track, and its supporting artifact as an absolute URL", () => {
+    expect(text).toContain("- Acme: Manager (2020 – 2022; Full-Time Operating). [Acme work](https://example.test/projects/acme/)\n");
+    expect(text).toContain("- Beta: Analyst (2018 – 2020; MBA Investing)\n");
   });
 
   it("lists a case study that no system card links to, and does not repeat one that a card links to", () => {
@@ -105,7 +105,8 @@ describe("buildLlmsFullTxt", () => {
   });
 
   it("includes the background, how-I-build text and the stack", () => {
-    expect(text).toContain("### Acme\n\nManager, 2020 – 2022\n\nCut time 40%.");
+    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.");
+    expect(text).toContain("## Principles\n\n- Proof: Show it.");
     expect(text).toContain("I own design.");
     expect(text).toContain("Stack: Python, SQL");
     expect(text).toContain("BS, Tech (2018)");
@@ -120,10 +121,9 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("[link](https://example.test/demos/x/)");
   });
 
-  it("lists a role's See the work links after its summary, as absolute URLs", () => {
-    expect(text).toContain("### Acme\n\nManager, 2020 – 2022\n\nCut time 40%.\n\nSee the work:\n\n- [Acme work](https://example.test/projects/acme/)\n\n### Beta");
-    expect(text).toContain("### Beta\n\nAnalyst, 2018 – 2020\n\nDid analysis.\n\n");
-    expect(text).not.toContain("Did analysis.\n\nSee the work");
+  it("lists a role's supporting artifact after its summary, as an absolute URL", () => {
+    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\n- [Acme work](https://example.test/projects/acme/): A tool I built.\n\n### Beta");
+    expect(text).toContain("### Beta\n\nAnalyst, 2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n");
   });
 
   it("puts a case study's appendix inside its own section, after the body", () => {

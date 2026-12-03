@@ -1,8 +1,8 @@
 // Plain-text versions of the catalog case study's diagrams and QA summary for /llms-full.txt, rendered
 // from the same data the page draws, so the text cannot drift from the page.
-import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH, FLOW_LABELS, type FlowNode, type FlowRow } from "../../data/catalog/flows";
+import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH, FADED_ROW_NOTE, FLOW_LABELS, type FlowNode, type FlowRow } from "../../data/catalog/flows";
 import { QA_FAMILIES } from "../../data/catalog/qaDataset";
-import { ROLLUP_CAPTION, ROLLUP_HEADERS, familyRollup, summary, type QaFamily } from "./qaStats";
+import { QA_SYNTHETIC_NOTE, ROLLUP_CAPTION, ROLLUP_HEADERS, familyRollup, summary, type QaFamily } from "./qaStats";
 
 function nodeLines(node: FlowNode): string[] {
   const lines = [`- ${node.badge}: ${node.title}${node.tag ? ` (${node.tag})` : ""}`, ...node.bullets.map((b) => `  - ${b}`)];
@@ -18,7 +18,7 @@ function nodeLines(node: FlowNode): string[] {
  */
 export function flowText(title: string, rows: FlowRow[]): string {
   const blocks = rows.map((row) =>
-    [`${row.label}${row.faded ? " (upstream preparation)" : ""}:`, "", ...row.nodes.flatMap(nodeLines)].join("\n"),
+    [`${row.label}${row.faded ? ` ${FADED_ROW_NOTE}` : ""}:`, "", ...row.nodes.flatMap(nodeLines)].join("\n"),
   );
   return [`#### ${title}`, ...blocks].join("\n\n");
 }
@@ -37,7 +37,7 @@ export function qaSummaryText(families: QaFamily[]): string {
   return [
     "### QA view summary (synthetic data)",
     "",
-    "Synthetic data. Invented families, presentations and attributes.",
+    `Synthetic data. ${QA_SYNTHETIC_NOTE}`,
     "",
     `All families: ${t.presentations} presentations, ${t.candidates} candidate attributes, ${t.kept} kept, ${t.excluded} excluded, ${t.keptStablePct}% kept and stable (4/5+).`,
     "",

@@ -5,7 +5,7 @@
 // layout-only change); below that every row stacks into one column. Arrows, and the turn connector
 // that sits under a row's last node, are decorative SVG hidden from assistive technology. A faded row
 // fades only its nodes (opacity 0.8, text slate-700 or darker keeps AA); its label stays full contrast.
-import type { FlowNode, FlowRow } from "../../data/catalog/flows";
+import { FADED_ROW_NOTE, type FlowNode, type FlowRow } from "../../data/catalog/flows";
 
 interface Props {
   rows: FlowRow[];
@@ -61,7 +61,7 @@ const ROW_LAYOUT: Record<FlowRow["direction"], string> = {
         <div data-row data-faded={row.faded ? "" : undefined}>
           <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wide text-editorial-muted">
             {row.label}
-            {row.faded && <span class="font-normal normal-case tracking-normal"> (upstream preparation)</span>}
+            {row.faded && <span class="font-normal normal-case tracking-normal">{` ${FADED_ROW_NOTE}`}</span>}
           </p>
           <ol
             data-direction={row.direction}

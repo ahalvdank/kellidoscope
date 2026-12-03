@@ -6,6 +6,9 @@ export interface QaFamily {
   presentations: QaPresentation[];
 }
 
+/** The note beside the QA view's "Synthetic data" badge, shared with /llms-full.txt. */
+export const QA_SYNTHETIC_NOTE = "Invented families, presentations and attributes.";
+
 /** The leadership roll-up table's caption and column headers, shared by the view and /llms-full.txt. */
 export const ROLLUP_CAPTION = "Leadership summary by family (synthetic)";
 export const ROLLUP_HEADERS = ["Family", "Presentations", "Avg kept attrs", "Kept and stable (4/5+)", "Excluded"] as const;

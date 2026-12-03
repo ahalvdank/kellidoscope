@@ -3,7 +3,7 @@
 // see each candidate attribute's role, confidence and run-to-run stability. All data is synthetic.
 import { useId, useState } from "react";
 import { FLOORS, QA_FAMILIES, type QaAttribute, type QaPresentation, type Role } from "../../data/catalog/qaDataset";
-import { ROLLUP_CAPTION, ROLLUP_HEADERS, STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
+import { QA_SYNTHETIC_NOTE, ROLLUP_CAPTION, ROLLUP_HEADERS, STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
 import LoadingHint from "../LoadingHint";
 
 type Show = "all" | "kept" | "excluded";
@@ -214,7 +214,7 @@ export default function QaExplorer(): JSX.Element {
     <div className="space-y-4 p-4 text-sm text-slate-900">
       <p className="flex flex-wrap items-center gap-2 text-xs text-slate-700">
         <span className="rounded-full border border-green-700 px-2 py-0.5 font-medium text-green-800">Synthetic data</span>
-        <span>Invented families, presentations and attributes.</span>
+        <span>{QA_SYNTHETIC_NOTE}</span>
       </p>
       <LoadingHint />
 

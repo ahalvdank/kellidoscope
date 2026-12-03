@@ -24,6 +24,9 @@ export interface FlowRow {
   faded?: boolean;
 }
 
+/** Shown after a faded row's label, on the page and in /llms-full.txt. */
+export const FADED_ROW_NOTE = "(upstream preparation)";
+
 /** Each diagram's accessible name on the page, also its heading in /llms-full.txt. */
 export const FLOW_LABELS = {
   copy: "Copy generation pipeline",

@@ -9,8 +9,8 @@ export interface BaseFacts {
   profit: number;
 }
 
-/** The additive identity: facts for an empty cell. */
-export const ZERO_FACTS: BaseFacts = { orders: 0, lines: 0, revenue: 0, profit: 0 };
+/** The additive identity: facts for an empty cell. Frozen, because it is shared by reference. */
+export const ZERO_FACTS: Readonly<BaseFacts> = Object.freeze({ orders: 0, lines: 0, revenue: 0, profit: 0 });
 
 /**
  * Sums two sets of base facts field by field.

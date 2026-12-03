@@ -57,6 +57,18 @@ test("llms.txt and llms-full.txt both list the segmentation and catalog case stu
   }
 });
 
+test("the llms files describe the segmentation dashboard as it really was", async ({ request }) => {
+  // llms.txt lists each page with its description; llms-full.txt carries the page body instead.
+  const index = await (await request.get("/llms.txt")).text();
+  expect(index).toContain("Andrew Kell built the original dashboard in Tableau; this page rebuilds it on synthetic data");
+  for (const file of ["/llms.txt", "/llms-full.txt"]) {
+    const text = await (await request.get(file)).text();
+    expect(text, file).not.toMatch(/three states|Ohio, Georgia|early stage of|one view of|some marketing|external economic/i);
+  }
+  const full = await (await request.get("/llms-full.txt")).text();
+  expect(full).toContain("roughly 100-person customer service department");
+});
+
 test("each new case study's JSON-LD headline is visible text on its page", async ({ page }) => {
   for (const path of MCMASTER_PAGES) {
     await page.goto(path);

@@ -256,6 +256,30 @@ test("at 1280 px the industry table shows all five columns beside the map, witho
   }
 });
 
+test("at 1280 px map value labels are about 11 px on screen at every level", async ({ page }) => {
+  for (const [hash, level] of [
+    ["", "us"],
+    ["#dashboard/oh", "state"],
+    ["#dashboard/oh/432", "zip3"],
+  ] as const) {
+    await openHydrated(page, hash);
+    const svg = mapAt(page, level);
+    await expect(svg).toBeVisible();
+    await expect(svg.locator("text[data-label-for]").first()).toBeVisible();
+    // Labels are sized after the map is measured, so poll until the measured size is in place.
+    await expect
+      .poll(
+        () =>
+          svg.evaluate((el: SVGSVGElement) => {
+            const size = Number(el.querySelector("g[font-size]")!.getAttribute("font-size"));
+            return Math.round(size * el.getScreenCTM()!.a * 10) / 10;
+          }),
+        { message: `label size on screen ${hash || "US"}` },
+      )
+      .toBeCloseTo(11, 0);
+  }
+});
+
 test("choosing a measure and a column header re-sorts the table and updates the caption", async ({ page }) => {
   await openHydrated(page);
   const before = await firstRowName(page);

@@ -2,7 +2,7 @@
 // and clipped to the ZIP3), and a single county highlighted. Shapes are clickable with a pointer; the
 // keyboard path is PlaceList, so no shape is a tab stop. While a state's shapes load or after they fail,
 // the US level stays drawn and clickable, with a status line and a "Try again" button.
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { US, STATE_LIST, type StateShapes } from "../../data/segmentation/states";
 import type { MeasureId } from "../../lib/segmentation/metrics";
 import { cellsIn, children, placeName, type Place } from "../../lib/segmentation/places";
@@ -220,6 +220,47 @@ function placeLabels(scene: Scene, scale: Scale, fontSize: number, column: Colum
 
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
+/** Value labels' size on screen, in CSS pixels. */
+const LABEL_PX = 11;
+
+/** The map's drawn size in CSS pixels. */
+interface RenderedSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * The svg's size on screen, measured after mount and on every resize; null before the first
+ * measurement (and so during server rendering and hydration), without ResizeObserver, or while the
+ * map has no size (hidden).
+ */
+function useRenderedSize(ref: RefObject<SVGSVGElement>): RenderedSize | null {
+  const [size, setSize] = useState<RenderedSize | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[entries.length - 1]?.contentRect;
+      if (!rect) return;
+      setSize(rect.width > 0 && rect.height > 0 ? { width: rect.width, height: rect.height } : null);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+}
+
+/**
+ * Label font size in viewBox units. Before the map is measured: 1.7% of the viewBox width (the value
+ * the server renders, so hydration matches). Once measured: LABEL_PX on screen, at the scale the svg
+ * draws its viewBox ("meet": the smaller of the width and height ratios).
+ */
+function labelFontSize(vbWidth: number, vbHeight: number, shown: RenderedSize | null): number {
+  if (shown === null) return round2(vbWidth * 0.017);
+  const pxPerUnit = Math.min(shown.width / vbWidth, shown.height / vbHeight);
+  return round2(LABEL_PX / pxPerUnit);
+}
+
 function legendTitle(column: ColumnId, measure: MeasureId): string {
   const m = MEASURE_LABELS[measure];
   return column === "value" ? m : `${COLUMN_LABELS[column]} in ${m.toLowerCase()}`;
@@ -231,6 +272,7 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
   const hatchId = `seg-hatch-${uid}`;
   const clipId = `seg-clip-${uid}`;
   const hatch = `url(#${hatchId})`;
+  const svgRef = useRef<SVGSVGElement>(null);
 
   const ready = place.level === "us" || (status === "ready" && geo !== null && geo.st === place.st);
   const scene = useMemo(
@@ -238,8 +280,10 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
     [place, ready, geo, rows, column, measure],
   );
   const scale = useMemo(() => makeScale(scene.shaded ? scene.children.map((c) => c.value) : []), [scene]);
-  const vbWidth = Number(scene.viewBox.split(" ")[2]) || 1000;
-  const fontSize = round2(vbWidth * 0.017);
+  const [, , vbW, vbH] = scene.viewBox.split(" ").map(Number);
+  const vbWidth = vbW || 1000;
+  const shown = useRenderedSize(svgRef);
+  const fontSize = labelFontSize(vbWidth, vbH || vbWidth, shown);
   const labels = useMemo(() => placeLabels(scene, scale, fontSize, column, measure), [scene, scale, fontSize, column, measure]);
   const hatchSize = round2(vbWidth / 170);
 
@@ -249,8 +293,8 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
     : status === "error"
       ? `The map of ${stateName} could not be loaded. The national map and the list still work.`
       : `Loading the map of ${stateName}…`;
-  const splitCounty =
-    place.level === "county" && ready && new Set(cellsIn(place).map((c) => c.zip3)).size > 1;
+  // From the cell list, not the shapes: the note holds while the state's shapes load or after they fail.
+  const splitCounty = place.level === "county" && new Set(cellsIn(place).map((c) => c.zip3)).size > 1;
 
   const fillOf = (value: number | null): string => {
     if (!scene.shaded) return NEUTRAL_FILL;
@@ -296,6 +340,7 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
         )}
       </div>
       <svg
+        ref={svgRef}
         role="img"
         aria-label={ariaLabel}
         viewBox={scene.viewBox}

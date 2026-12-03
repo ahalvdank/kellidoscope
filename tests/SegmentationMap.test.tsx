@@ -385,6 +385,15 @@ describe("DrillMap levels", () => {
     expect(screen.queryByText(/Parts of this county/)).toBeNull();
   });
 
+  it("shows the split-county note while the state's shapes are still loading or failed", () => {
+    const county: Place = { level: "county", st: "tx", county: SPLIT_COUNTY };
+    for (const status of ["loading", "error"] as const) {
+      renderReady(county, [], { geo: null, status });
+      expect(screen.getByText(/^Parts of this county are in other ZIP3 areas/)).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it("clicking a shape selects that child place", () => {
     const onSelect = vi.fn();
     const { container } = renderReady(TX_ZIP3, rowsFor(TX_ZIP3, (i) => i), { onSelect });
@@ -453,6 +462,83 @@ describe("DrillMap shading and labels", () => {
     const us: Place = { level: "us" };
     const { container } = renderReady(us, rowsFor(us, () => null));
     expect(container.querySelectorAll("text[data-label-for]")).toHaveLength(0);
+  });
+
+  describe("label size on screen", () => {
+    /** A ResizeObserver stand-in that reports the size the test chooses. */
+    const observers: { callback: ResizeObserverCallback; target: Element | null; disconnected: boolean }[] = [];
+    class FakeResizeObserver {
+      private readonly record: (typeof observers)[number];
+      constructor(callback: ResizeObserverCallback) {
+        this.record = { callback, target: null, disconnected: false };
+        observers.push(this.record);
+      }
+      observe(target: Element): void {
+        this.record.target = target;
+      }
+      unobserve(): void {}
+      disconnect(): void {
+        this.record.disconnected = true;
+      }
+    }
+    function resize(width: number, height: number): void {
+      act(() => {
+        for (const o of observers.filter((x) => !x.disconnected && x.target)) {
+          const entry = { target: o.target, contentRect: { width, height } } as unknown as ResizeObserverEntry;
+          o.callback([entry], o as unknown as ResizeObserver);
+        }
+      });
+    }
+    const fontSize = (container: HTMLElement): number =>
+      Number(container.querySelector("g[font-size]")!.getAttribute("font-size"));
+    const [, , VB_W, VB_H] = US.viewBox.split(" ").map(Number);
+    const us: Place = { level: "us" };
+
+    beforeEach(() => {
+      observers.length = 0;
+      vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("starts at the server size, so hydration matches, then sets labels to 11 px on screen", () => {
+      const { container } = renderReady(us, rowsFor(us, () => 5_000_000));
+      const serverSize = Math.round(VB_W * 0.017 * 100) / 100;
+      expect(fontSize(container)).toBe(serverSize);
+      expect(observers.map((o) => o.target)).toEqual([mapSvg(container)]);
+
+      // A 1/3-wide desktop column: about 370 px, the height following the aspect ratio.
+      resize(370, (370 * VB_H) / VB_W);
+      const scale = 370 / VB_W;
+      expect(fontSize(container) * scale).toBeCloseTo(11, 1);
+      expect(fontSize(container)).toBeGreaterThan(serverSize);
+    });
+
+    it("uses the height when the map is letterboxed by its maximum height", () => {
+      const { container } = renderReady(us, rowsFor(us, () => 5_000_000));
+      // Wider than tall: the drawing is scaled to fit the height.
+      resize(2000, 300);
+      expect(fontSize(container) * (300 / VB_H)).toBeCloseTo(11, 1);
+    });
+
+    it("drops labels that no longer fit at the larger size", () => {
+      const { container } = renderReady(us, rowsFor(us, () => 5_000_000));
+      const before = container.querySelectorAll("text[data-label-for]").length;
+      resize(300, (300 * VB_H) / VB_W);
+      const after = container.querySelectorAll("text[data-label-for]").length;
+      expect(after).toBeGreaterThan(0);
+      expect(after).toBeLessThan(before);
+    });
+
+    it("keeps the server size when the map has no size (hidden) and stops observing on unmount", () => {
+      const { container, unmount } = renderReady(us, rowsFor(us, () => 5_000_000));
+      const serverSize = fontSize(container);
+      resize(0, 0);
+      expect(fontSize(container)).toBe(serverSize);
+      unmount();
+      expect(observers.every((o) => o.disconnected)).toBe(true);
+    });
   });
 
   it("labels do not overlap one another", () => {

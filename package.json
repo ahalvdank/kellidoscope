@@ -4,12 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && node scripts/check-no-dev-leak.mjs dist && node scripts/check-rendered-copy.mjs dist && node scripts/check-machine-readable.mjs dist && node scripts/check-csp-hashes.mjs dist && node scripts/check-leak-denylist.mjs dist && node scripts/check-bundle-budget.mjs dist 250000",
+    "build": "astro check && astro build && node scripts/check-no-dev-leak.mjs dist && node scripts/check-rendered-copy.mjs dist && node scripts/check-machine-readable.mjs dist && node scripts/check-csp-hashes.mjs dist && node scripts/check-leak-denylist.mjs dist && node scripts/check-bundle-budget.mjs dist 250000 80000 src/data/segmentation/geo/us.json src/data/segmentation/geo/cells.json",
     "preview": "astro preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "workbook": "tsx scripts/workbook/build-example-crisps.mts",
-    "geo": "tsx scripts/geo/build-zip3.mts"
+    "geo": "tsx scripts/geo/build-us.mts",
+    "geo:zip3": "tsx scripts/geo/build-zip3.mts"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

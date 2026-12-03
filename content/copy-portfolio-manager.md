@@ -2,6 +2,21 @@
 title: Portfolio manager | Andrew Kell
 description: A personal research and portfolio-management system, running since spring 2025, with a custom transformer regime encoder, several model engines, tax-aware checks and an agent committee. Every trade recommendation needs human approval.
 disclaimer: Personal research project; not investment advice.
+schematic:
+  label: Portfolio manager decision loop, ending at human approval
+  stages:
+    - title: Market data
+      detail: 60-day windows of 15 market features feed the regime encoder
+    - title: Model engines + regime models
+      nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]
+    - title: Specialist agent committee (shadow mode)
+      detail: Fundamentals, valuation, macro, catalyst, devil's advocate and knowledge base
+    - title: Tax checks
+      detail: Wash sales across accounts, tax lots and holding periods
+    - title: Human approval required
+      detail: Every trade recommendation, approved over Telegram
+      highlight: true
+  footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
 ---
 
 A personal research and portfolio-management system, in daily use. It has been running since spring 2025, with new features added continuously. It trades some live money; new features run first in paper trading / shadow mode before they touch live money.

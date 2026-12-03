@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { copyViolations } from "../scripts/copy-rules.mjs";
-import { buildLlmsFullTxt, buildLlmsTxt, type LlmsInputs } from "../src/lib/llms";
+import { buildLlmsFullTxt, buildLlmsTxt, schematicMarkdown, type LlmsInputs } from "../src/lib/llms";
 
 const INPUT: LlmsInputs = {
   site: "https://example.test",
@@ -15,7 +15,6 @@ const INPUT: LlmsInputs = {
       metric: "973 filings",
       status: "In daily use.",
       summary: "Does a thing with **bold** figures.",
-      schematic: { stages: [{ title: "In" }, { title: "Agents", nodes: ["A", "B"], detail: "run in parallel" }, { title: "Out" }], footer: "Footer line" },
       links: [{ label: "Case study", href: "/projects/one" }, { label: "Code", href: "repoKey" }],
     },
   ],
@@ -95,9 +94,10 @@ describe("buildLlmsTxt", () => {
 describe("buildLlmsFullTxt", () => {
   const text = buildLlmsFullTxt(INPUT);
 
-  it("numbers each system's flow stages in order, with parallel nodes and details", () => {
-    expect(text).toContain("1. In\n2. Agents (A, B): run in parallel\n3. Out");
-    expect(text).toContain("Footer line");
+  it("writes a case study's architecture stages in order, with parallel nodes, details and footer", () => {
+    const markdown = schematicMarkdown({ stages: [{ title: "In" }, { title: "Agents", nodes: ["A", "B"], detail: "run in parallel" }, { title: "Out" }], footer: "Footer line" });
+    expect(markdown).toBe("### Architecture\n\n1. In\n2. Agents (A, B): run in parallel\n3. Out\n\nFooter line");
+    expect(schematicMarkdown({ stages: [{ title: "A" }, { title: "B" }] })).toBe("### Architecture\n\n1. A\n2. B");
   });
 
   it("resolves a siteConfig link key to its URL", () => {

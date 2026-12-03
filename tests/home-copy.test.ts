@@ -21,7 +21,7 @@ const HERO = `hero:
   subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
   credentials:
     - Kellogg MBA '26
-    - Ex-McMaster-Carr (Research & Strategy Mgr)
+    - Ex-McMaster-Carr
     - Ex-ExxonMobil
     - Georgia Tech ChemE
   cta:
@@ -49,7 +49,7 @@ describe("home page structure", () => {
     expect(block("hero")).toBe(HERO);
   });
 
-  it("shows four selected-work cards in order, each with a metric, a status and a schematic", () => {
+  it("shows four selected-work cards in order, each with a metric and a status and no diagram", () => {
     const flagships = block("flagships");
     expect([...flagships.matchAll(/^ {2}- name: (.*)$/gm)].map((m) => m[1])).toEqual([
       "10-K / 10-Q research knowledge base",
@@ -57,9 +57,10 @@ describe("home page structure", () => {
       "Catalog content pipelines",
       "Portfolio manager",
     ]);
-    for (const key of ["metric", "status", "schematic"]) {
+    for (const key of ["metric", "status", "summary"]) {
       expect(flagships.match(new RegExp(`^ {4}${key}:`, "gm")), key).toHaveLength(4);
     }
+    expect(flagships).not.toContain("schematic:");
   });
 
   it("has no separate Enterprise work band", () => {
@@ -69,16 +70,17 @@ describe("home page structure", () => {
   it("credits the launch-time result to the wider system, not to the two catalog pipelines", () => {
     const card = item(block("flagships"), "  - name: Catalog content pipelines");
     expect(card).toContain("wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots");
-    expect(card).toContain("metric: ~75% less copy effort per page\n");
+    expect(card).toContain("metric: ~75% less copy effort\n");
     expect(card).not.toMatch(/metric:.*40/);
     expect(card).toContain(`- label: See the pipelines\n        href: ${CATALOG}\n`);
   });
 
-  it("tags the two full-time operating roles and the two MBA investing roles", () => {
+  it("tags full-time operating roles, MBA internships and the part-time fund role apart", () => {
     const roles = [...block("background").matchAll(/^ {4}- org: (.*)\n(?: {6}.*\n)*? {6}track: (.*)$/gm)];
     expect(roles.map((m) => [m[1], m[2]])).toEqual([
       ["Tyree & D'Angelo Partners", "MBA Investing"],
-      ["Early-stage CPG venture fund (Fund I)", "MBA Investing"],
+      ["Early-stage CPG venture fund (Fund I)", "Part-Time Investing"],
+      ["Impact Engine", "MBA Investing"],
       ["McMaster-Carr", "Full-Time Operating"],
       ["ExxonMobil", "Full-Time Operating"],
     ]);
@@ -94,13 +96,15 @@ describe("home page structure", () => {
 
   it("shows the custom regime transformer, drops the retired CatBoost, and says the committee runs in shadow mode", () => {
     const card = item(block("flagships"), "  - name: Portfolio manager");
-    expect(card).toContain(
+    expect(card).toContain("custom transformer regime autoencoder");
+    expect(card).toContain("shadow-mode agent committee");
+    const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
+    expect(study).toContain(
       "nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]\n",
     );
-    expect(card).not.toMatch(/catboost/i);
-    expect(card).toContain("Specialist agent committee (shadow mode)");
-    const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
-    expect(study).not.toMatch(/catboost/i);
+    expect(study).toContain("60-day windows of 15 market features");
+    expect(study).toContain("Specialist agent committee (shadow mode)");
+    expect(`${card}${study}`).not.toMatch(/catboost/i);
     expect(study).toContain("## The regime encoder");
   });
 

@@ -34,12 +34,12 @@ const triggerData = recording
 ---
 
 <article
-  class="flex h-full flex-col overflow-hidden rounded-lg border border-editorial-border bg-white transition hover:border-slate-400 hover:shadow-sm"
+  class="group flex h-full flex-col overflow-hidden rounded-lg border border-editorial-border bg-white transition hover:border-slate-400 hover:shadow-sm"
 >
   {
     showThumbnail && (
       <div class="relative border-b border-editorial-border">
-        <img src={thumbnail} alt={thumbnailAlt} loading="lazy" class="aspect-[16/10] w-full object-cover" />
+        <img src={thumbnail} alt={thumbnailAlt} loading="lazy" class={`w-full object-cover ${size === "secondary" ? "aspect-[2/1] opacity-90 transition-opacity group-hover:opacity-100" : "aspect-[16/10]"}`} />
         {triggerData && (
           <a
             {...triggerData}
@@ -51,12 +51,12 @@ const triggerData = recording
       </div>
     )
   }
-  <div class="flex flex-1 flex-col p-5">
+  <div class={`flex flex-1 flex-col ${size === "secondary" ? "p-4" : "p-5"}`}>
     {metric && <p class="font-mono text-sm font-semibold text-editorial-ink">{metric}</p>}
     <h3 class={`${metric ? "mt-2 " : ""}${size === "flagship" ? "text-lg font-semibold tracking-tight" : "text-base font-semibold tracking-tight"}`}>
       {name}
     </h3>
-    <p class="mt-2 text-sm leading-relaxed text-editorial-ink">{summary}</p>
+    <p class={`mt-2 text-editorial-ink ${size === "secondary" ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>
     {status && <p class="mt-3 font-mono text-xs text-emerald-800">{status}</p>}
     {
       triggerData && !showThumbnail && (
@@ -65,6 +65,6 @@ const triggerData = recording
         </a>
       )
     }
-    <CardLinks links={links} class="mt-auto pt-4" />
+    <CardLinks links={links} class={`mt-auto ${size === "secondary" ? "pt-3" : "pt-4"}`} />
   </div>
 </article>

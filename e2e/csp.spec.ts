@@ -93,10 +93,10 @@ test("switching traces fetches JSON and updates the URL under the production CSP
 test("GoatCounter v5 loads with SRI and binds click events on static links", async ({ page }) => {
   await gotoWithProdHeaders(page, TRACE);
   await page.waitForFunction(() => typeof window.goatcounter?.count === "function");
-  await expect(page.locator('a[data-goatcounter-click="resume"]')).toHaveAttribute(
-    "data-goatcounter-bound",
-    "true",
-  );
+  // The top bar has two Résumé links (the pill and the phone menu's); both must be counted.
+  const resume = page.locator('header a[data-goatcounter-click="resume"]');
+  await expect(resume).toHaveCount(2);
+  for (const link of await resume.all()) await expect(link).toHaveAttribute("data-goatcounter-bound", "true");
 });
 
 test("top bar uses siteConfig links, counts resume/repo clicks, and has no email link", async ({ page }) => {

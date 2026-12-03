@@ -12,7 +12,7 @@ const DIAGRAMS = [
   "Attribute discovery pipeline, high-level flow",
   "Attribute discovery pipeline, detailed flow",
 ];
-const SECTIONS = ["Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Prompt refactor", "My role", "Known limits"];
+const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Prompt refactor", "My role", "Known limits"];
 
 /** Every diagram is on the page and every one of its steps is rendered visible, with nothing to open first. */
 async function expectDiagramsVisible(page: Page): Promise<void> {

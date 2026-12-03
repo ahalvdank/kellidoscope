@@ -35,7 +35,7 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
       ["Work", "/#work"],
       ["Query Traces", "/demos/10k-kb"],
       ["Background", "/#background"],
-      ["Experiments", "/#experiments"],
+      ["Contact", "/#contact"],
       ["LinkedIn", siteConfig.linkedin],
       ["GitHub", siteConfig.github],
     ] as const) {
@@ -43,7 +43,8 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
       await expect(link, name).toBeVisible();
       await expect(link, name).toHaveAttribute("href", href);
     }
-    await expect(bar.getByRole("link", { name: "Résumé" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Résumé" })).toBeVisible();
+    await expect(bar.getByRole("link", { name: "Experiments" })).toHaveCount(0);
     await expect(bar.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 
@@ -79,26 +80,6 @@ for (const width of [390, 640, 660, 700, 767, 768, 820, 1024, 1280]) {
     expect(m.touching, "items closer than 8px").toEqual([]);
     expect(m.rowSpread, "items not on one row").toBeLessThanOrEqual(4);
     expect(m.height).toBeLessThanOrEqual(58);
-  });
-}
-
-for (const size of [
-  { width: 1280, height: 900 },
-  { width: 640, height: 900 },
-  { width: 390, height: 844 },
-]) {
-  test(`Experiments scrolls to a clear heading on Home at ${size.width}px`, async ({ page }) => {
-    await page.setViewportSize(size);
-    await page.goto("/projects/10k-kb/");
-    const bar = page.locator("header.site-topbar");
-    if (await bar.locator("summary").isVisible()) await bar.locator("summary").click();
-    await bar.getByRole("link", { name: "Experiments", exact: true }).click();
-    await expect(page).toHaveURL(/\/#experiments$/);
-    await expect(page.locator("#experiments")).toBeInViewport();
-    const heading = page.locator("#experiments h2").first();
-    await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
-      await bar.evaluate((el) => el.getBoundingClientRect().bottom),
-    );
   });
 }
 
@@ -143,13 +124,13 @@ test("phone: tapping Work on Home with the menu open leaves the heading uncovere
     .toBe(true);
 });
 
-test("phone: tapping Experiments on Home with the menu open leaves the heading uncovered", async ({ page }) => {
+test("phone: tapping Contact on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");
   const bar = page.locator("header.site-topbar");
   await bar.locator("summary").click();
-  await bar.getByRole("link", { name: "Experiments", exact: true }).click();
-  await expect(page).toHaveURL(/\/#experiments$/);
-  const heading = page.locator("#experiments h2").first();
+  await bar.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/\/#contact$/);
+  const heading = page.locator("#contact h2").first();
   await expect(heading).toBeVisible();
   await expect
     .poll(() =>

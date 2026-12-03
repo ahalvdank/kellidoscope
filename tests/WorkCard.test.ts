@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import SystemCard from "../src/components/SystemCard.astro";
+import WorkCard from "../src/components/WorkCard.astro";
 import SystemSchematic from "../src/components/SystemSchematic.astro";
 
 const SCHEMATIC = {
@@ -34,36 +34,29 @@ describe("SystemSchematic", () => {
   });
 });
 
-describe("SystemCard", () => {
+describe("WorkCard", () => {
   const PROPS = {
     name: "Portfolio manager",
     summary: "A summary.",
     metric: "Daily use since spring 2025",
-    status: "Human-in-the-loop.",
-    schematic: SCHEMATIC,
+    status: "Human-in-the-loop",
     links: [
       { label: "Case study", href: "/projects/portfolio-manager" },
       { label: "Code", href: "blindTastingRepo" },
     ],
   };
 
-  it("renders the metric and status pills, the name, the summary, the schematic and the links", async () => {
-    const html = await (await container()).renderToString(SystemCard, { props: PROPS });
-    for (const text of ["Daily use since spring 2025", "Human-in-the-loop.", "Portfolio manager", "A summary.", "Pipeline from A to C"]) {
+  it("renders the metric, the status, the name, the summary and links that name the system to screen readers", async () => {
+    const html = await (await container()).renderToString(WorkCard, { props: PROPS });
+    for (const text of ["Daily use since spring 2025", "Human-in-the-loop", "Portfolio manager", "A summary."]) {
       expect(html).toContain(text);
     }
     expect(html).toMatch(/<a href="\/projects\/portfolio-manager"[^>]*bg-editorial-accent[^>]*>\s*Case study<span class="sr-only"[^>]*>: Portfolio manager<\/span>\s*→/);
     expect(html).toMatch(/<a href="https:\/\/github\.com\/ahalvdank\/blind-tasting-public" target="_blank" rel="noopener noreferrer"[^>]*>\s*Code<span class="sr-only"[^>]*>: Portfolio manager<\/span>\s*↗/);
   });
 
-  it("puts the schematic first on phones and second from lg up", async () => {
-    const html = await (await container()).renderToString(SystemCard, { props: PROPS });
-    expect(html).toMatch(/class="order-1[^"]*lg:order-2/);
-    expect(html).toMatch(/class="order-2[^"]*lg:order-1/);
-  });
-
-  it("omits the schematic panel when the card has none", async () => {
-    const html = await (await container()).renderToString(SystemCard, { props: { ...PROPS, schematic: undefined } });
-    expect(html).not.toContain("<figure");
+  it("draws no diagram and no list: the detail lives on the case study", async () => {
+    const html = await (await container()).renderToString(WorkCard, { props: PROPS });
+    expect(html).not.toMatch(/<(figure|ul|ol)\b/);
   });
 });

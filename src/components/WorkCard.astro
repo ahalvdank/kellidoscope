@@ -1,0 +1,27 @@
+---
+// A Selected work card on the home page: a metric and status row, the name, a two-sentence summary
+// and the links into the case study, where the diagrams and method notes live.
+import CardLinks from "./CardLinks.astro";
+import type { CountedEvent } from "../lib/analytics";
+
+interface Props {
+  name: string;
+  summary: string;
+  metric?: string;
+  status?: string;
+  links: { label: string; href: string; event?: CountedEvent }[];
+}
+const { name, summary, metric, status, links } = Astro.props;
+---
+
+<article class="flex flex-col justify-between rounded-xl border border-editorial-border bg-white p-6 shadow-sm transition hover:border-slate-400 hover:shadow">
+  <div>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      {metric && <p class="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs font-bold text-white">{metric}</p>}
+      {status && <p class="rounded border border-editorial-border bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-muted">{status}</p>}
+    </div>
+    <h3 class="mt-4 text-xl font-semibold tracking-tight">{name}</h3>
+    <p class="mt-2 text-sm leading-relaxed text-editorial-ink">{summary}</p>
+  </div>
+  <CardLinks links={links} context={name} class="pt-5" />
+</article>

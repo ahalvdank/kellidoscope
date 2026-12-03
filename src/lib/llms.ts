@@ -13,7 +13,6 @@ export interface LlmsInputs {
     metric?: string;
     status?: string;
     summary: string;
-    schematic?: { stages: { title: string; detail?: string; nodes?: string[] }[]; footer?: string };
     links: { label: string; href: string }[];
   }[];
   background: {
@@ -56,11 +55,23 @@ function caseStudyBody(input: LlmsInputs, body: string): string {
     .trim();
 }
 
-const stageLine = (stage: { title: string; detail?: string; nodes?: string[] }): string =>
+export interface Schematic {
+  stages: { title: string; detail?: string; nodes?: string[] }[];
+  footer?: string;
+}
+
+const stageLine = (stage: Schematic["stages"][number]): string =>
   [stage.title, stage.nodes?.length ? `(${stage.nodes.join(", ")})` : null, stage.detail ? `: ${stage.detail}` : null]
     .filter(Boolean)
     .join(" ")
     .replace(" :", ":");
+
+/** A case study's #architecture overview as Markdown, so the page's diagram reaches /llms-full.txt. */
+export function schematicMarkdown({ stages, footer }: Schematic): string {
+  const lines = ["### Architecture", "", ...stages.map((stage, index) => `${index + 1}. ${stageLine(stage)}`)];
+  if (footer) lines.push("", footer);
+  return lines.join("\n");
+}
 
 /** /llms.txt: a short index of who this is, the selected work, and where the evidence lives. */
 export function buildLlmsTxt(input: LlmsInputs): string {
@@ -123,12 +134,6 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     if (card.metric) lines.push(`- Headline: ${card.metric}`);
     if (card.status) lines.push(`- Status: ${card.status}`);
     lines.push("", plainText(card.summary), "");
-    if (card.schematic) {
-      lines.push("Flow:", "");
-      card.schematic.stages.forEach((stage, index) => lines.push(`${index + 1}. ${stageLine(stage)}`));
-      if (card.schematic.footer) lines.push("", card.schematic.footer);
-      lines.push("");
-    }
     for (const l of card.links) lines.push(`- [${l.label}](${link(input, l.href)})`);
     lines.push("");
   }

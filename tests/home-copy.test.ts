@@ -14,10 +14,10 @@ function block(key: string): string {
   return match[0];
 }
 
-// The hero per the 2026-12-03 v4 spec ("Fusion B"). A change here is a deliberate copy decision.
+// The hero per the 2026-12-03 v4 spec ("Fusion B"), after Andrew asked for a humanizer pass. A change here is a deliberate copy decision.
 const HERO = `hero:
   headline: Engineer. Operator. Investor. Built to own the whole stack.
-  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both—anticipating failure modes early, translating between strategy and minutiae, and using AI to ship grounded solutions at a completely different pace.
+  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both. I look for failure modes early, translate between strategy and the details, and use AI to ship grounded solutions much faster.
   credentials:
     - Georgia Tech ChemE
     - Ex-ExxonMobil

@@ -1,9 +1,9 @@
 ---
 title: Andrew Kell | Strategy Through Applied AI
-description: "Engineer, operator, and investor bridging executive economics and grounded AI systems—across SEC research, venture diligence, and enterprise operations."
+description: "Engineer, operator and investor working between executive economics and grounded AI systems, in SEC research, venture diligence and enterprise operations."
 hero:
   headline: Engineer. Operator. Investor. Built to own the whole stack.
-  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both—anticipating failure modes early, translating between strategy and minutiae, and using AI to ship grounded solutions at a completely different pace.
+  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both. I look for failure modes early, translate between strategy and the details, and use AI to ship grounded solutions much faster.
   credentials:
     - Georgia Tech ChemE
     - Ex-ExxonMobil
@@ -19,7 +19,7 @@ flagships:
   - name: 10-K / 10-Q research knowledge base
     metric: 973 filings · 186 companies
     status: In daily use
-    summary: Point-in-time SEC research engine spanning 2022–2026 filings. It combines semantic search with a bitemporal knowledge graph, so every chunk carries its source filing and section and a query can see what was known at that time.
+    summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph. Each chunk carries its source filing and section, and a query can see what was known at that time.
     links:
       - label: Inspect query traces
         href: /demos/10k-kb
@@ -28,21 +28,21 @@ flagships:
   - name: VC deal-diligence platform
     metric: ~60h → ~25h per deal
     status: Fund standard
-    summary: Multi-agent diligence engine adopted as an early-stage CPG fund's standard workflow. It pins deal facts to source pages, builds live-formula financial models and runs adversarial IC-memo reviews, cutting average diligence time per deal by more than half.
+    summary: A multi-agent diligence platform that became an early-stage CPG fund's standard workflow. It ties deal facts to their source pages, builds financial models with live formulas and puts the IC memo through adversarial review, and average diligence time per deal fell by more than half.
     links:
       - label: How it works
         href: /projects/vc-diligence
   - name: Catalog content pipelines
     metric: ~75% less copy effort
     status: Part of a wider system run on 10 pilots
-    summary: Two connected LLM pipelines for an industrial supplier's catalog discover buyer-defining product attributes, then draft rubric-scored copy. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
+    summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
     links:
       - label: See the pipelines
         href: /projects/catalog-pipelines
   - name: Portfolio manager
     metric: Daily use since spring 2025
     status: Human-in-the-loop
-    summary: Systematic equity research and decision-support engine pairing a custom transformer regime autoencoder and multi-horizon ML models with cross-account tax-lot checks and a shadow-mode agent committee. Retrains must pass promotion gates, and every trade requires explicit human approval.
+    summary: My system for equity research and decision support, with a custom transformer regime autoencoder, ML models at several horizons, tax-lot checks across accounts and a shadow-mode agent committee. Retrains have to pass promotion gates, and every trade recommendation needs my approval.
     links:
       - label: How it works
         href: /projects/portfolio-manager
@@ -84,19 +84,19 @@ background:
     href: resumePath
 howIBuild:
   heading: How I build
-  body: Before AI, I solved operational and commercial bottlenecks with engineering models, Excel, and Tableau. The core process hasn't changed—diagnose the real constraint, anticipate where a solution will break, and iterate against reality. Today, AI multiplies how fast I can expand context, test hypotheses, and ship working systems. I own system architecture, data modeling, evaluation harnesses, and adversarial reviews end to end, directing multi-agent coding workflows as execution multipliers while keeping human ownership of correctness and reliability.
+  body: Before AI, I solved operational and commercial bottlenecks with engineering models, Excel and Tableau. The process is the same now. I find the real constraint, work out where a solution will break and test it against reality. What AI changes is how fast I can take in context, test hypotheses and ship working systems. I own the architecture, data modeling, evaluation harnesses and adversarial reviews. Coding agents multiply the execution, and I stay responsible for whether the result is correct and reliable.
   stack: [Python, SQL / Postgres, LightGBM / XGBoost, Knowledge graphs / RAG, TypeScript / React, Astro, Supabase]
   principles:
     heading: Operating principles
     items:
       - title: Provenance over fluency
-        detail: Every claim traces to a primary source, filing section, or page number—never ungrounded prose.
+        detail: Every claim traces to a primary source, filing section or page number.
       - title: Promotion gates over demos
-        detail: Models and agent workflows prove themselves in shadow mode or side-by-side evals before touching live decisions.
+        detail: Models and agent workflows prove themselves in shadow mode or side-by-side evals before they touch live decisions.
       - title: Human sign-off on high-stakes actions
-        detail: Agents handle synthesis, modeling, and adversarial critique; humans own final approval.
+        detail: Agents do the synthesis, modeling and adversarial critique. People give final approval.
       - title: Strong hypotheses, zero ego
-        detail: Anticipate failure modes before the work starts, test against real data, and pivot the moment an approach stops holding up.
+        detail: I look for failure modes before the work starts, test against real data and change course when an approach stops holding up.
 builds:
   heading: Product experiments
   subtitle: Full-stack consumer, 3D spatial and multi-user apps built for wine education and collection management.

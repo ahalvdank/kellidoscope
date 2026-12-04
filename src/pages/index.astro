@@ -35,6 +35,7 @@ const buildCards = builds.cards.map(({ preview, previewAlt, clip, clipCaption, s
     recording: recording ? { ...recording, caption } : null,
   };
 });
+assertPublicAssets(...hero.credentials.map((credential) => credential.logo));
 assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
 const headshot = findHeadshot();
@@ -65,6 +66,12 @@ const ANCHOR = "scroll-mt-20 [body:has(.site-topbar_details[open])_&]:scroll-mt-
 const CHAPTER = "py-20 lg:py-28";
 const TINT = "bg-stone-100";
 const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
+const LOGO_HEIGHT: Record<string, string> = {
+  "/logos/georgia-tech.svg": "h-8",
+  "/logos/exxonmobil.svg": "h-4",
+  "/logos/mcmaster-carr.svg": "h-4",
+  "/logos/kellogg.svg": "h-4",
+};
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
@@ -73,12 +80,13 @@ const SECONDARY_BUTTON =
   <div class={`${WRAP} flex flex-col justify-center py-8 sm:py-12 lg:min-h-[calc(100svh-55px)] lg:py-8`}>
     <section class={headshot ? "grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-10" : "max-w-3xl"}>
       <div class={headshot ? "lg:col-span-8" : undefined}>
-        <ul class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-medium uppercase tracking-wider text-editorial-muted" aria-label="Credentials">
+        <ul class="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-label="Credentials">
           {
-            hero.credentials.map((credential, index) => (
-              <li class="flex items-center gap-2">
-                {credential}
-                {index < hero.credentials.length - 1 && <span aria-hidden="true" class="text-slate-400">·</span>}
+            hero.credentials.map((credential) => (
+              <li class="flex flex-col items-start gap-1.5">
+                {/* Wordmarks differ in shape, so each gets the height that makes them look about equal. */}
+                <img src={credential.logo} alt={credential.text} class={`w-auto ${LOGO_HEIGHT[credential.logo] ?? "h-4"}`} />
+                <span aria-hidden="true" class="font-mono text-[11px] font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
               </li>
             ))
           }

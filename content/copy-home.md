@@ -137,6 +137,7 @@ builds:
           href: /projects/wine-platform
         - label: Open the demo collection
           href: cellarApp
+          event: demo-cellar
     - name: Class tasting
       preview: classTastingPreview
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet

@@ -201,6 +201,8 @@ describe("fixed copy", () => {
     expect([...wine.matchAll(/^ {10}status: (.+)$/gm)].map((m) => m[1])).toEqual(WINE_ENTRIES.map((e) => e.status));
     expect(wine).toContain("page: /projects/wine-platform");
     expect(wine).not.toMatch(/^ {6}summary:/m);
+    // The demo link is counted as "demo-cellar", like the class-tasting demo's "demo-class".
+    expect(wine).toContain("- label: Open the demo collection\n          href: cellarApp\n          event: demo-cellar");
   });
 
   it("wine copy uses none of the banned overclaims, names or plans, and no sommelier numbers", () => {

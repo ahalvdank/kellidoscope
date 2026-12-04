@@ -27,7 +27,19 @@ const INPUT: LlmsInputs = {
     education: "BS, **Tech** (2018)",
   },
   howIBuild: { body: "I own **design**.", stack: ["Python", "SQL"], principles: { heading: "Principles", items: [{ title: "Proof", detail: "Show it." }] } },
-  builds: [{ name: "App", summary: "An app.", status: "Pilot not yet run.", links: [{ label: "Open", href: "repoKey" }] }],
+  buildsHeading: "Independent products",
+  builds: [
+    { name: "App", summary: "An app.", status: "Pilot not yet run.", links: [{ label: "Open", href: "repoKey" }] },
+    {
+      name: "Journal & atlas",
+      entries: [
+        { name: "Cellar", summary: "A cellar.", status: "Live demo", anchor: "cellar" },
+        { name: "Prints", summary: "A print studio.", status: "Studio live · ordering off", anchor: "prints" },
+      ],
+      page: "/projects/journal",
+      links: [{ label: "How it works", href: "/projects/journal" }],
+    },
+  ],
   contact: { body: "Open to **roles**." },
   caseStudies: [
     {
@@ -133,6 +145,18 @@ describe("buildLlmsFullTxt", () => {
     const end = text.indexOf("\n## ", start + 1);
     const section = text.slice(start, end);
     expect(section).toContain("#### Detail\n\n### Diagram as text\n\nStep one.");
+  });
+
+  it("heads the builds with the copy's heading, not a fixed one", () => {
+    const text = buildLlmsFullTxt(INPUT);
+    expect(text).toContain("\n## Independent products\n");
+    expect(text).not.toContain("Product experiments");
+  });
+
+  it("lists a build's entries with their status and the absolute URL of their section", () => {
+    const text = buildLlmsFullTxt(INPUT);
+    expect(text).toContain("- [Cellar](https://example.test/projects/journal/#cellar) (Live demo): A cellar.");
+    expect(text).toContain("- [Prints](https://example.test/projects/journal/#prints) (Studio live · ordering off): A print studio.");
   });
 
   it("carries the build's pilot status", () => {

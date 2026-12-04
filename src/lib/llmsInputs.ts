@@ -43,6 +43,7 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
     flagships: data.flagships,
     background: data.background,
     howIBuild: data.howIBuild,
+    buildsHeading: data.builds.heading,
     builds: data.builds.cards,
     contact: data.contact,
     caseStudies,

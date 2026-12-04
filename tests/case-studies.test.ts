@@ -513,5 +513,8 @@ describe("Wine platform case study", () => {
     expect(copy).toMatch(/ordering is (switched )?off/i);
     expect(copy).toMatch(/Douro[^.]*in development/);
     expect(copy).toMatch(/not open to visitors/i);
+    // The print studio is public; only ordering is off.
+    expect(copy).not.toMatch(/print studio[^.\n]*not open|not open to visitors[^.\n]*print/i);
+    expect(copy).not.toMatch(/Built, not open to visitors/);
   });
 });

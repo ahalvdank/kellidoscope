@@ -64,13 +64,9 @@ const BLIND_TASTING_CARD_SENTENCE =
   "Practice deductive tasting without the cost of frequent in-person blind tastings. You can't smell through a phone, so the game uses visual aroma cues as the nearest stand-in: swirl, nose and sip a simulated glass, fill in the sheet and get a 25-point breakdown.";
 const CLASS_TASTING_CARD_SENTENCE =
   "Replaces paper tasting sheets in wine classes. Students calibrate their tasting in real time, answer keys stay on the server, and each sheet is scored point by point at the reveal. Demoed to the program, revised to its requests, dry-run tested, and now used live in every class of a Chicago wine professional program.";
-/** The four wine-journal entries, in order. Their status labels are the spec's, verbatim. */
-const WINE_ENTRIES = [
-  { anchor: "3d-cellar", status: "Live demo" },
-  { anchor: "wine-atlas", status: "Live" },
-  { anchor: "map-prints", status: "Studio live · ordering off" },
-  { anchor: "sommelier", status: "In development" },
-];
+/** The four wine-journal entries' anchors, in order. Statuses may change (a one-line flip), but only to an allowed label. */
+const WINE_ANCHORS = ["3d-cellar", "wine-atlas", "map-prints", "sommelier"];
+const ALLOWED_STATUSES = ["Live demo", "Live", "Studio live · ordering off", "In development"];
 /** Words the wine copy must never use: overclaims, the school's name, plans Andrew keeps private. */
 const WINE_BANNED = [/commerce/i, /300[- ]?DPI/i, /\bevaluated\b/i, /source-grounded/i, /guard-?rail/i, /Kendall/i, /National Louis/i, /\bWSET\b/, /\bCMS\b/, /Court of Master/i, /first pilot/i];
 
@@ -150,7 +146,6 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "content/copy-segmentation-dashboard.md",
     "content/copy-catalog-pipelines.md",
     "content/copy-wine-platform.md",
-  "content/copy-wine-platform.md",
     "content/architecture-matrix.md",
     "src/pages/index.astro",
     "src/pages/projects/10k-kb.astro",
@@ -158,7 +153,6 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "src/pages/projects/segmentation-dashboard.astro",
     "src/pages/projects/catalog-pipelines.astro",
     "src/pages/projects/wine-platform.astro",
-  "src/pages/projects/wine-platform.astro",
     "src/components/EvalsLedger.astro",
     "src/components/ProofStrip.astro",
     "src/components/WorkCard.astro",
@@ -203,8 +197,10 @@ describe("fixed copy", () => {
     expect(home).toContain("builds:\n  heading: Independent products\n");
     expect(home).toContain("    - name: Wine journal & 3D atlas\n");
     const wine = home.slice(home.indexOf("    - name: Wine journal & 3D atlas"), home.indexOf("    - name: Class tasting"));
-    expect([...wine.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1])).toEqual(WINE_ENTRIES.map((e) => e.anchor));
-    expect([...wine.matchAll(/^ {10}status: (.+)$/gm)].map((m) => m[1])).toEqual(WINE_ENTRIES.map((e) => e.status));
+    expect([...wine.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1])).toEqual(WINE_ANCHORS);
+    const statuses = [...wine.matchAll(/^ {10}status: (.+)$/gm)].map((m) => m[1]);
+    expect(statuses).toHaveLength(4);
+    for (const status of statuses) expect(ALLOWED_STATUSES).toContain(status);
     expect(wine).toContain("page: /projects/wine-platform");
     expect(wine).not.toMatch(/^ {6}summary:/m);
     // The demo link is counted as "demo-cellar", like the class-tasting demo's "demo-class".

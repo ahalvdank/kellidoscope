@@ -39,9 +39,10 @@ const compact = size !== "flagship";
 // Green only for a part a visitor can use today; anything not launched reads in neutral grey.
 const isLive = (status: string) => status.startsWith("Live");
 const entryHref = (anchor: string) => `${(page ?? "").replace(/\/$/, "")}/#${anchor}`;
-// Horizontal cards: the image takes a fixed share of the width and the card's full height, beside the text.
+// Horizontal cards: the image takes a fixed share of the width and the card's full height, beside the text. It is
+// narrower below lg so the text wraps less and the section stays 1.25x smaller than Selected work (e2e/home.spec.ts).
 const imageBox = horizontal
-  ? `relative border-b border-editorial-border sm:shrink-0 sm:border-b-0 sm:border-r ${size === "feature" ? "sm:w-[32%]" : "sm:w-[28%]"}`
+  ? `relative border-b border-editorial-border sm:shrink-0 sm:border-b-0 sm:border-r ${size === "feature" ? "sm:w-[24%] lg:w-[32%]" : "sm:w-[24%] lg:w-[28%]"}`
   : "relative border-b border-editorial-border";
 const imageFit = horizontal ? "sm:absolute sm:inset-0 sm:h-full sm:aspect-auto" : "";
 const showThumbnail = publicAssetExists(thumbnail);

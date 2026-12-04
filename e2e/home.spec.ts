@@ -29,7 +29,8 @@ test("hero copy, CTAs and the proof strip are above the fold at 1440x900", async
   }
 });
 
-test("Selected work takes more page area than the product experiments", async ({ page }) => {
+for (const width of [880, 1024, 1280, 1440]) test(`at ${width} px Selected work takes 1.25x the page area of the independent products`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
   // The grids, not the sections: every chapter band carries the same padding.
   const area = (id: string) =>

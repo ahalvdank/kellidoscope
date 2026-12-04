@@ -115,6 +115,7 @@ builds:
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
       page: /projects/wine-platform
+      # Flipping a status (Map prints to live, say) is one line here; also update that part's section in copy-wine-platform.md.
       entries:
         - name: 3D cellar
           summary: A Three.js cellar of bottle models with photo labels, where a usable photo exists.

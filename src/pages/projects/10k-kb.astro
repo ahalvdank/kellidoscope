@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import Disclosure from "../../components/Disclosure.astro";
+import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import EvalsLedger from "../../components/EvalsLedger.astro";
 import SystemClip from "../../components/SystemClip.astro";
 import TenKArchDiagram from "../../components/diagrams/TenKArchDiagram.astro";
@@ -91,14 +93,19 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
     <EvalsLedger />
 
     <section>
-      <Prose html={html.matrix} />
+      <Disclosure summary="Click for why not a simpler solution">
+        <Prose html={html.matrix} />
+      </Disclosure>
     </section>
 
     <section class="max-w-3xl space-y-10">
-      <Prose html={html.pipeline} />
-      <Prose html={html.signals} />
       <div class="space-y-3">
-        <Prose html={html.rewrite} />
+        <Disclosure summary="Click for how the pipeline and its filing signals work">
+          <Prose html={html.pipeline} />
+          <Prose html={html.signals} />
+          <Prose html={html.rewrite} />
+        </Disclosure>
+        <!-- Outside the box: the public code stays one click away. -->
         <p class="text-sm">
           <a
             href={siteConfig.filingsKbRepo}
@@ -112,13 +119,10 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
         </p>
       </div>
       <Prose html={html.role} />
-      <!-- Closed on screen; print shows the whole disclosure (::details-content), so paper keeps the caveats. -->
-      <details class="rounded-md border border-editorial-border bg-white px-4 py-3 print:[&::details-content]:block print:[&::details-content]:[content-visibility:visible]">
-        <summary class="cursor-pointer font-medium text-editorial-ink">Known limits &amp; sample caveats</summary>
-        <div class="mt-4">
-          <Prose html={html.limits} />
-        </div>
-      </details>
+      <Disclosure summary="Click for known limits & sample caveats">
+        <Prose html={html.limits} />
+      </Disclosure>
     </section>
   </article>
+  <DisclosureAnchors />
 </BaseLayout>

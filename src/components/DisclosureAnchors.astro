@@ -1,0 +1,8 @@
+---
+// Include once on a page that has Disclosure boxes with linkable headings inside: links to those
+// headings then open their box in every browser. A file from public/, not an inline script, so the
+// CSP's 'self' allows it without a new hash. Current Chromium and WebKit also open the box natively,
+// with or without JavaScript; the script covers browsers that do not.
+---
+
+<script is:inline defer src="/scripts/disclosure-anchors.js"></script>

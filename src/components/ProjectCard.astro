@@ -3,22 +3,45 @@ import { publicAssetExists } from "../lib/assets";
 import type { CountedEvent } from "../lib/analytics";
 import CardLinks from "./CardLinks.astro";
 
-interface Props {
+/** One part of a product, linked to its section of the card's case study. */
+interface Entry {
   name: string;
   summary: string;
+  status: string;
+  anchor: string;
+}
+
+interface Props {
+  name: string;
+  /** The card's text; a card with entries has none. */
+  summary?: string;
   metric?: string;
   thumbnail?: string | null;
   thumbnailAlt?: string;
   status?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
-  size?: "flagship" | "secondary";
+  /** "feature" is a full-width card that lists its entries; it is always horizontal from the sm breakpoint. */
+  size?: "flagship" | "secondary" | "feature";
+  /** Image beside the text from the sm breakpoint instead of above it (secondary cards). */
+  horizontal?: boolean;
+  entries?: Entry[];
+  /** The case study the entries link into, e.g. "/projects/wine-platform". */
+  page?: string;
   /**
    * A screen recording, opened in the page's ClipModal by a "Watch demo" trigger. The trigger is a
    * link to the video file, so with JavaScript off it still plays the clip in the browser.
    */
   recording?: { src: string; poster: string | null; caption: string } | null;
 }
-const { name, summary, metric, thumbnail, thumbnailAlt = "", status, links, size = "flagship", recording = null } = Astro.props;
+const { name, summary, metric, thumbnail, thumbnailAlt = "", status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
+const horizontal = size === "feature" || (size === "secondary" && Astro.props.horizontal === true);
+const compact = size !== "flagship";
+const entryHref = (anchor: string) => `${(page ?? "").replace(/\/$/, "")}/#${anchor}`;
+// Horizontal cards: the image takes a fixed share of the width and the card's full height, beside the text.
+const imageBox = horizontal
+  ? `relative border-b border-editorial-border sm:shrink-0 sm:border-b-0 sm:border-r ${size === "feature" ? "sm:w-[36%]" : "sm:w-[34%]"}`
+  : "relative border-b border-editorial-border";
+const imageFit = horizontal ? "sm:absolute sm:inset-0 sm:h-full sm:aspect-auto" : "";
 const showThumbnail = publicAssetExists(thumbnail);
 
 const triggerData = recording
@@ -34,12 +57,12 @@ const triggerData = recording
 ---
 
 <article
-  class="group flex h-full flex-col overflow-hidden rounded-lg border border-editorial-border bg-white transition hover:border-slate-400 hover:shadow-sm"
+  class={`group flex h-full flex-col ${horizontal ? "sm:flex-row" : ""} overflow-hidden rounded-lg border border-editorial-border bg-white transition hover:border-slate-400 hover:shadow-sm`}
 >
   {
     showThumbnail && (
-      <div class="relative border-b border-editorial-border">
-        <img src={thumbnail} alt={thumbnailAlt} loading="lazy" class={`w-full object-cover ${size === "secondary" ? "aspect-[2/1] opacity-90 transition-opacity group-hover:opacity-100" : "aspect-[16/10]"}`} />
+      <div class={imageBox}>
+        <img src={thumbnail} alt={thumbnailAlt} loading="lazy" class={`w-full object-cover ${compact ? "aspect-[2/1] opacity-90 transition-opacity group-hover:opacity-100" : "aspect-[16/10]"} ${imageFit}`} />
         {triggerData && (
           <a
             {...triggerData}
@@ -51,12 +74,27 @@ const triggerData = recording
       </div>
     )
   }
-  <div class={`flex flex-1 flex-col ${size === "secondary" ? "p-4" : "p-5"}`}>
+  <div class={`flex flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
     {metric && <p class="font-mono text-sm font-semibold text-editorial-ink">{metric}</p>}
     <h3 class={`${metric ? "mt-2 " : ""}${size === "flagship" ? "text-lg font-semibold tracking-tight" : "text-base font-semibold tracking-tight"}`}>
       {name}
     </h3>
-    <p class={`mt-2 text-editorial-ink ${size === "secondary" ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>
+    {summary && <p class={`mt-2 text-editorial-ink ${compact ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>}
+    {
+      entries.length > 0 && (
+        <ul class="mt-2 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+          {entries.map((entry) => (
+            <li>
+              <a href={entryHref(entry.anchor)} class="text-sm font-semibold text-editorial-ink hover:text-editorial-accent hover:underline">
+                {entry.name} <span aria-hidden="true">→</span>
+              </a>
+              <span class="ml-1.5 font-mono text-[11px] text-emerald-800">{entry.status}</span>
+              <p class="mt-0.5 text-[13px] leading-snug text-editorial-ink">{entry.summary}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
     {status && <p class="mt-3 font-mono text-xs text-emerald-800">{status}</p>}
     {
       triggerData && !showThumbnail && (
@@ -65,6 +103,6 @@ const triggerData = recording
         </a>
       )
     }
-    <CardLinks links={links} class={`mt-auto ${size === "secondary" ? "pt-3" : "pt-4"}`} />
+    <CardLinks links={links} class={`mt-auto ${compact ? "pt-3" : "pt-4"}`} />
   </div>
 </article>

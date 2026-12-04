@@ -218,8 +218,20 @@ const SECONDARY_BUTTON =
     <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
     <h2 id="experiments-heading" class="text-xl font-semibold tracking-tight text-editorial-muted">{builds.heading}</h2>
     <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{builds.subtitle}</p>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {buildCards.map((card) => <ProjectCard {...card} size="secondary" />)}
+    {/* A card with entries is the section's feature: full width above the others. Every card is horizontal from sm,
+        so the section stays well under Selected work in height (e2e/home.spec.ts holds it to 1.25x less area). */}
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {
+        buildCards.map((card) =>
+          card.entries ? (
+            <div class="sm:col-span-2">
+              <ProjectCard {...card} size="feature" />
+            </div>
+          ) : (
+            <ProjectCard {...card} size="secondary" horizontal />
+          ),
+        )
+      }
     </div>
     </div>
   </section>

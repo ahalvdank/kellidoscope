@@ -30,9 +30,9 @@ Stages are idempotent and resumable. The harness is model- and provider-agnostic
 
 ## My role
 
-I designed, directed and approved the platform. I wrote code, and AI coding agents acted like my staff engineers and force multipliers. I set the direction, designed the system and the agent flow, inspected the work, approved the pull requests, audited the outputs and tuned the prompts against actual memos and files, and was the final judge of quality on the financial models and memos. The technical decisions that were mine: the database schema, the embedding model, the chunking strategy, the repo and branching workflow, and the evaluation protocol.
+I designed, directed and approved the platform. I wrote code, and AI coding agents acted like my staff engineers and force multipliers. I set the direction, designed the system and the agent flow, inspected the work, approved the pull requests, and audited the outputs and tuned the prompts against actual memos and files. I was the final judge of quality on the financial models and memos. I also made these technical decisions: the database schema, the embedding model, the chunking strategy, the repo and branching workflow, and the evaluation protocol.
 
 ## Evaluation
 
-- **Development benchmark, not a held-out test.** My 4 hand-written diligence reports were the benchmark. The loop was to generate a report, compare it against mine, tune, and repeat on the next report and model.
+- **Development benchmark, not a held-out test.** My 4 hand-written diligence reports were the benchmark. I would generate a report, compare it against mine, tune, and move on to the next report and model.
 - **Embedding choice by experiment.** In my tests, OpenAI text-embedding-3-large was not meaningfully better than text-embedding-3-small, so I selected small, which is about 6× cheaper.

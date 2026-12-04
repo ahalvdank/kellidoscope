@@ -36,7 +36,7 @@ const CASES: Case[] = [
     visible: [
       "A knowledge base and entity graph over 973 SEC filings from 186 companies",
       "394,913 text chunks",
-      "Thirteen questions were run.",
+      "I ran thirteen questions.",
       "I was the architect, product manager and engineering team lead.",
       "The public pipeline repository on GitHub",
     ],
@@ -61,7 +61,7 @@ const CASES: Case[] = [
       "Personal research project; not investment advice.",
       "Every trade recommendation needs human approval, given over Telegram.",
       "I was the architect, product manager and engineering team lead.",
-      "No holdings, positions, returns or account values are shown here.",
+      "This page shows no holdings, positions, returns or account values.",
     ],
   },
 ];

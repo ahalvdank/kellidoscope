@@ -60,7 +60,8 @@ test("the clip opens in a modal with its caption and closes on Escape, returning
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
-  expect(await video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, src: v.getAttribute("src") }))).toEqual({
+  // Polled: the browser hides the dialog and restores focus before the close handler runs.
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, src: v.getAttribute("src") }))).toEqual({
     paused: true,
     src: null,
   });

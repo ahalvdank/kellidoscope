@@ -4,6 +4,7 @@ import { countEvent, countPageview } from "../src/lib/analytics";
 
 afterEach(() => {
   delete window.goatcounter;
+  delete window.trackClick;
 });
 
 describe("countEvent", () => {
@@ -17,6 +18,13 @@ describe("countEvent", () => {
       expect(count).toHaveBeenCalledWith({ path: name, event: true });
     },
   );
+
+  it("also sends the click to Vercel, even with GoatCounter blocked", () => {
+    const track = vi.fn();
+    window.trackClick = track;
+    countEvent("sec-link");
+    expect(track).toHaveBeenCalledWith("sec-link");
+  });
 
   it("no-ops without window.goatcounter", () => {
     expect(window.goatcounter).toBeUndefined();

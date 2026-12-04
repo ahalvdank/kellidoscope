@@ -54,7 +54,7 @@ const jsonLd = homeJsonLd({
 
 const emailHref = siteConfig.contactEmail ? `mailto:${siteConfig.contactEmail}` : null;
 const contactLinks = [
-  { label: "LinkedIn", href: siteConfig.linkedin, event: undefined },
+  { label: "LinkedIn", href: siteConfig.linkedin, event: "linkedin" },
   { label: "GitHub", href: siteConfig.github, event: "repo" },
   { label: "Résumé (PDF)", href: siteConfig.resumePath, event: "resume" },
 ];

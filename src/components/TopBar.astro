@@ -55,7 +55,7 @@ const ICON_PATHS = {
             ))
           }
           <a href={siteConfig.resumePath} target="_blank" rel="noopener noreferrer" data-goatcounter-click="resume" class="py-2 text-editorial-muted">Résumé</a>
-          <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" class="py-2 text-editorial-muted">LinkedIn</a>
+          <a href={siteConfig.linkedin} target="_blank" rel="noopener noreferrer" data-goatcounter-click="linkedin" class="py-2 text-editorial-muted">LinkedIn</a>
           <a href={siteConfig.github} target="_blank" rel="noopener noreferrer" data-goatcounter-click="repo" class="py-2 text-editorial-muted">GitHub</a>
         </nav>
       </details>
@@ -71,7 +71,7 @@ const ICON_PATHS = {
       {
         (
           [
-            ["LinkedIn", siteConfig.linkedin, undefined],
+            ["LinkedIn", siteConfig.linkedin, "linkedin"],
             ["GitHub", siteConfig.github, "repo"],
           ] as const
         ).map(([name, href, event]) => (

@@ -26,7 +26,7 @@ const TEXT_LINK = "text-editorial-accent hover:underline";
           {link.label}{context && <span class="sr-only">: {context}</span>} ↗
         </a>
       ) : (
-        <a href={link.url} class={cls}>
+        <a href={link.url} data-goatcounter-click={link.event} class={cls}>
           {link.label}{context && <span class="sr-only">: {context}</span>} →
         </a>
       );

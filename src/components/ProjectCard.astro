@@ -36,10 +36,12 @@ interface Props {
 const { name, summary, metric, thumbnail, thumbnailAlt = "", status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
 const horizontal = size === "feature" || (size === "secondary" && Astro.props.horizontal === true);
 const compact = size !== "flagship";
+// Green only for a part a visitor can use today; anything not launched reads in neutral grey.
+const isLive = (status: string) => status.startsWith("Live");
 const entryHref = (anchor: string) => `${(page ?? "").replace(/\/$/, "")}/#${anchor}`;
 // Horizontal cards: the image takes a fixed share of the width and the card's full height, beside the text.
 const imageBox = horizontal
-  ? `relative border-b border-editorial-border sm:shrink-0 sm:border-b-0 sm:border-r ${size === "feature" ? "sm:w-[36%]" : "sm:w-[34%]"}`
+  ? `relative border-b border-editorial-border sm:shrink-0 sm:border-b-0 sm:border-r ${size === "feature" ? "sm:w-[32%]" : "sm:w-[28%]"}`
   : "relative border-b border-editorial-border";
 const imageFit = horizontal ? "sm:absolute sm:inset-0 sm:h-full sm:aspect-auto" : "";
 const showThumbnail = publicAssetExists(thumbnail);
@@ -74,7 +76,7 @@ const triggerData = recording
       </div>
     )
   }
-  <div class={`flex flex-1 flex-col ${compact ? "p-4" : "p-5"}`}>
+  <div class={`flex flex-1 flex-col ${horizontal ? "p-3" : compact ? "p-4" : "p-5"}`}>
     {metric && <p class="font-mono text-sm font-semibold text-editorial-ink">{metric}</p>}
     <h3 class={`${metric ? "mt-2 " : ""}${size === "flagship" ? "text-lg font-semibold tracking-tight" : "text-base font-semibold tracking-tight"}`}>
       {name}
@@ -82,13 +84,13 @@ const triggerData = recording
     {summary && <p class={`mt-2 text-editorial-ink ${compact ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>}
     {
       entries.length > 0 && (
-        <ul class="mt-2 grid gap-x-5 gap-y-2 sm:grid-cols-2">
+        <ul class="mt-2 grid gap-x-5 gap-y-1.5 sm:grid-cols-2">
           {entries.map((entry) => (
             <li>
               <a href={entryHref(entry.anchor)} class="text-sm font-semibold text-editorial-ink hover:text-editorial-accent hover:underline">
                 {entry.name} <span aria-hidden="true">→</span>
               </a>
-              <span class="ml-1.5 font-mono text-[11px] text-emerald-800">{entry.status}</span>
+              <span class={`ml-1.5 font-mono text-[11px] ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
               <p class="mt-0.5 text-[13px] leading-snug text-editorial-ink">{entry.summary}</p>
             </li>
           ))}

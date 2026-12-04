@@ -24,8 +24,8 @@ test("the arrow beside Work lists every page and demo, and each site link resolv
     expect(response.status(), href).toBe(200);
     if (id) expect(await response.text(), href).toContain(`id="${id}"`);
   }
-  await expect(panel(page).getByRole("link", { name: "Wine journal" })).toHaveAttribute("href", siteConfig.cellarApp);
-  await expect(panel(page).getByRole("link", { name: "Wine journal" })).toHaveAttribute("target", "_blank");
+  await expect(panel(page).getByRole("link", { name: "Wine journal", exact: true })).toHaveAttribute("href", siteConfig.cellarApp);
+  await expect(panel(page).getByRole("link", { name: "Wine journal", exact: true })).toHaveAttribute("target", "_blank");
 });
 
 test("the menu closes on Escape, on an outside click and on following a link", async ({ page }) => {

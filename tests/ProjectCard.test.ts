@@ -137,6 +137,13 @@ describe("ProjectCard feature card with entries", () => {
     }
   });
 
+  it("colours only live parts green", async () => {
+    const html = await feature();
+    expect(html).toMatch(/text-emerald-800[^>]*>Live demo</);
+    expect(html).toMatch(/text-slate-600[^>]*>In development</);
+    expect(html).toMatch(/text-slate-600[^>]*>Studio live · ordering off</);
+  });
+
   it("lays the card out as a row from the sm breakpoint and stacks below it", async () => {
     const html = await feature({ thumbnail: "/media/wine-journal-thumb.jpg" });
     expect(html).toMatch(/<article\b[^>]*class="[^"]*\bsm:flex-row\b/);

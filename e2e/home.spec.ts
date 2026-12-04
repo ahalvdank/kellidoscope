@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Home page: hero and proof strip above the fold, selected work outweighing the experiments, and the clip lightbox.
+// Home page: hero and proof strip above the fold, selected work outweighing the independent products, and the clip lightbox.
 
-const WINE_TRIGGER = 'a[data-clip-open][data-clip-title="Wine journal screen recording"]';
+const WINE_TRIGGER = 'a[data-clip-open][data-clip-title="Wine journal & 3D atlas screen recording"]';
 
 async function openWineClip(page: Page) {
   await page.goto("/");
@@ -95,7 +95,7 @@ test("no clip loads before a visitor opens one", async ({ page }) => {
 
 test("the clip opens in a modal with its caption and closes on Escape, returning focus and unloading the video", async ({ page }) => {
   const { trigger, dialog, video } = await openWineClip(page);
-  await expect(dialog.getByRole("heading", { name: "Wine journal screen recording" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Wine journal & 3D atlas screen recording" })).toBeVisible();
   await expect(dialog).toContainText("read-only demo collection");
   await expect(video).toHaveAttribute("src", "/media/wine-journal-clip.mp4");
   await expect(dialog.getByRole("button", { name: /Close/ })).toBeFocused();
@@ -121,11 +121,44 @@ test("the clip modal closes on a backdrop click and on the Close button", async 
   await expect(dialog).toBeHidden();
 });
 
-test("the class-tasting pilot note sits in the clip caption, not on the card", async ({ page }) => {
+for (const size of [
+  { width: 1280, height: 900 },
+  { width: 1440, height: 900 },
+]) {
+  test(`at ${size.width} px the wine journal card spans the section above two side-by-side cards`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    const cards = page.locator("#experiments div.grid").first().locator("article");
+    await expect(cards).toHaveCount(3);
+    const [wine, classTasting, blind] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
+    const grid = (await page.locator("#experiments div.grid").first().boundingBox())!;
+    expect(wine.width).toBeCloseTo(grid.width, 0);
+    expect(classTasting.y).toBeGreaterThan(wine.y + wine.height - 1);
+    expect(blind.y).toBeCloseTo(classTasting.y, 0);
+    // Horizontal cards: each card's image sits beside its text.
+    for (const i of [0, 1, 2]) {
+      const img = (await cards.nth(i).locator("img").boundingBox())!;
+      const title = (await cards.nth(i).locator("h3").boundingBox())!;
+      expect(title.x).toBeGreaterThan(img.x + img.width - 1);
+    }
+  });
+}
+
+test("each wine entry links to its section of the wine platform page, which shows the same status", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#experiments article").filter({ hasText: "Class tasting" })).not.toContainText("first pilot not yet run");
-  await page.locator('a[data-clip-open][data-clip-title="Class tasting screen recording"]').click();
-  await expect(page.locator("dialog#clip-modal")).toContainText("first pilot not yet run");
+  const entries = page.locator('#experiments a[href^="/projects/wine-platform/#"]');
+  await expect(entries).toHaveCount(4);
+  const hrefs = await entries.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
+  const statuses = await page.locator("#experiments li span.font-mono").allTextContents();
+  await page.goto(hrefs[2]!);
+  const heading = page.locator(`h2#${hrefs[2]!.split("#")[1]}`);
+  await expect(heading).toBeInViewport();
+  for (const status of statuses) await expect(page.getByText(status, { exact: true })).toBeVisible();
+});
+
+test("the demo-collection link is counted as demo-cellar", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('#experiments a[data-goatcounter-click="demo-cellar"]')).toHaveText(/Open the demo collection/);
 });
 
 test.describe("without JavaScript", () => {

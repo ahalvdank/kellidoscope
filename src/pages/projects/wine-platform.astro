@@ -53,7 +53,11 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       {
         parts.map((part) => (
           <div>
-            <p class="mb-2 inline-block rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-xs text-emerald-800">{part.status}</p>
+            <p
+              class={`mb-2 inline-block rounded border px-2 py-0.5 font-mono text-xs ${part.status.startsWith("Live") ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}
+            >
+              {part.status}
+            </p>
             <Prose html={part.html} />
           </div>
         ))

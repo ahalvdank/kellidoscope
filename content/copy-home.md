@@ -133,7 +133,7 @@ builds:
           status: In development
           anchor: sommelier
       links:
-        - label: How it works →
+        - label: How it works
           href: /projects/wine-platform
         - label: Open the demo collection
           href: cellarApp

@@ -66,12 +66,12 @@ const ANCHOR = "scroll-mt-20 [body:has(.site-menu[open])_&]:scroll-mt-[28rem]";
 const CHAPTER = "py-20 lg:py-28";
 const TINT = "bg-stone-100";
 const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
-// Height per wordmark; `logo-knockout` marks the ones drawn white in dark mode (theme.mjs).
+// Height per wordmark. The logos keep their own colors in both themes.
 const LOGO_CLASS: Record<string, string> = {
   "/logos/georgia-tech.svg": "h-8",
   "/logos/exxonmobil.svg": "h-4",
-  "/logos/mcmaster-carr.svg": "h-4 logo-knockout",
-  "/logos/kellogg.svg": "h-4 logo-knockout",
+  "/logos/mcmaster-carr.svg": "h-4",
+  "/logos/kellogg.svg": "h-4",
 };
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";

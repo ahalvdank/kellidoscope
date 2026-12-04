@@ -70,18 +70,15 @@ test.describe("without JavaScript", () => {
   });
 });
 
-test("logos sit directly on the dark canvas: no boxes, and the dark marks turn white", async ({ page }) => {
-  const logos = () =>
-    page.getByRole("list", { name: "Credentials" }).getByRole("img").evaluateAll((imgs) =>
-      imgs.map((img) => [getComputedStyle(img).backgroundColor, getComputedStyle(img).padding, getComputedStyle(img).filter !== "none"]),
+test("logos keep their own colors in both themes, with no boxes behind them", async ({ page }) => {
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const logos = await page.getByRole("list", { name: "Credentials" }).getByRole("img").evaluateAll((imgs) =>
+      imgs.map((img) => [getComputedStyle(img).backgroundColor, getComputedStyle(img).padding, /brightness|invert|hue|saturate|grayscale/.test(getComputedStyle(img).filter)]),
     );
-  const bare = ["rgba(0, 0, 0, 0)", "0px"];
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  // Georgia Tech gold, ExxonMobil red, McMaster-Carr and Kellogg knocked out to white.
-  expect(await logos()).toEqual([[...bare, false], [...bare, false], [...bare, true], [...bare, true]]);
-  await page.emulateMedia({ colorScheme: "light" });
-  expect(await logos()).toEqual([0, 1, 2, 3].map(() => [...bare, false]));
+    expect(logos, colorScheme).toEqual([0, 1, 2, 3].map(() => ["rgba(0, 0, 0, 0)", "0px", false]));
+  }
 });
 
 /** Visible text whose contrast against its painted background is below the WCAG AA level. */

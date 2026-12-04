@@ -22,7 +22,17 @@ export interface LlmsInputs {
     education: string;
   };
   howIBuild: { body: string; stack: string[]; principles: { heading: string; items: { title: string; detail: string }[] } };
-  builds: { name: string; summary: string; status?: string; links: { label: string; href: string }[] }[];
+  /** The independent-products section's heading, from the home copy. */
+  buildsHeading: string;
+  /** A build has a summary, or entries that link into its case study (`page`). */
+  builds: {
+    name: string;
+    summary?: string;
+    status?: string;
+    entries?: { name: string; summary: string; status: string; anchor: string }[];
+    page?: string;
+    links: { label: string; href: string }[];
+  }[];
   contact: { body: string };
   /** `appendix` is extra Markdown for /llms-full.txt (e.g. a diagram as text), placed after the body in the study's section. */
   caseStudies: { path: string; title: string; description: string; disclaimer?: string; body: string; appendix?: string }[];
@@ -151,9 +161,13 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
   lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
   lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", `## ${input.howIBuild.principles.heading}`, "");
   for (const principle of input.howIBuild.principles.items) lines.push(`- ${principle.title}: ${principle.detail}`);
-  lines.push("", "## Product experiments", "");
+  lines.push("", `## ${input.buildsHeading}`, "");
   for (const build of input.builds) {
-    lines.push(`### ${build.name}`, "", build.summary);
+    lines.push(`### ${build.name}`, "");
+    if (build.summary) lines.push(build.summary);
+    for (const entry of build.entries ?? []) {
+      lines.push(`- [${entry.name}](${abs(input.site, build.page ?? "/")}#${entry.anchor}) (${entry.status}): ${entry.summary}`);
+    }
     if (build.status) lines.push("", build.status);
     lines.push("");
     for (const l of build.links) lines.push(`- [${l.label}](${link(input, l.href)})`);

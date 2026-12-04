@@ -12,6 +12,7 @@ const OVERFLOW_PAGES = [
   "/projects/vc-diligence/",
   "/projects/portfolio-manager/",
   "/projects/catalog-pipelines/",
+  "/projects/wine-platform/",
   "/projects/segmentation-dashboard/",
   "/demos/10k-kb/",
   TRACE,

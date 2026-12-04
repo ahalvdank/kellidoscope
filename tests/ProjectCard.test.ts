@@ -116,3 +116,48 @@ describe("ProjectCard class-tasting links", () => {
   });
 });
 
+
+describe("ProjectCard feature card with entries", () => {
+  const ENTRIES = [
+    { name: "3D cellar", summary: "Cellar.", status: "Live demo", anchor: "cellar" },
+    { name: "Wine atlas", summary: "Atlas.", status: "Live", anchor: "atlas" },
+    { name: "Map prints", summary: "Prints.", status: "Studio live · ordering off", anchor: "prints" },
+    { name: "Sommelier", summary: "Sommelier.", status: "In development", anchor: "sommelier" },
+  ];
+  const feature = (props: Record<string, unknown> = {}) =>
+    render({ name: "Wine journal & 3D atlas", summary: undefined, entries: ENTRIES, page: "/projects/wine-platform", size: "feature", ...props });
+
+  it("links each entry to its section of the case study and shows its status", async () => {
+    const html = await feature();
+    const hrefs = [...html.matchAll(/<a\b[^>]*href="(\/projects\/wine-platform\/#[^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs).toEqual(["/projects/wine-platform/#cellar", "/projects/wine-platform/#atlas", "/projects/wine-platform/#prints", "/projects/wine-platform/#sommelier"]);
+    for (const entry of ENTRIES) {
+      expect(html).toContain(entry.name);
+      expect(html).toContain(entry.status);
+    }
+  });
+
+  it("colours only live parts green", async () => {
+    const html = await feature();
+    expect(html).toMatch(/text-emerald-800[^>]*>Live demo</);
+    expect(html).toMatch(/text-slate-600[^>]*>In development</);
+    expect(html).toMatch(/text-slate-600[^>]*>Studio live · ordering off</);
+  });
+
+  it("lays the card out as a row from the sm breakpoint and stacks below it", async () => {
+    const html = await feature({ thumbnail: "/media/wine-journal-thumb.jpg" });
+    expect(html).toMatch(/<article\b[^>]*class="[^"]*\bsm:flex-row\b/);
+    expect(html).toMatch(/<article\b[^>]*class="[^"]*\bflex-col\b/);
+  });
+
+  it("names the clip trigger after the renamed card", async () => {
+    const html = await feature({ thumbnail: "/media/wine-journal-thumb.jpg", recording: { src: "/b.mp4", poster: null, caption: "b" } });
+    // Astro writes the ampersand as a numeric entity.
+    expect(html).toMatch(/data-clip-title="Wine journal &(?:amp|#38); 3D atlas screen recording"/);
+  });
+
+  it("a horizontal secondary card is a row from sm too, and a flagship never is", async () => {
+    expect(await render({ thumbnail: "/media/blind-tasting-thumb.jpg", horizontal: true })).toMatch(/<article\b[^>]*class="[^"]*\bsm:flex-row\b/);
+    expect(await render({ size: "flagship", thumbnail: "/media/blind-tasting-thumb.jpg" })).not.toContain("sm:flex-row");
+  });
+});

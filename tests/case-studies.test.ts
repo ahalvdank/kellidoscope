@@ -140,6 +140,7 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     ["vc-diligence", "<VcArchDiagram />"],
     ["catalog-pipelines", "<SystemSchematic {...data.schematic} />"],
     ["portfolio-manager", "<SystemSchematic {...data.schematic} />"],
+    ["wine-platform", "<SystemSchematic {...data.schematic} />"],
   ])("%s opens with its #architecture section, straight after the header", (page, diagram) => {
     const source = readFileSync(`src/pages/projects/${page}.astro`, "utf8");
     const after = source.slice(source.indexOf("</header>") + "</header>".length).trimStart();
@@ -481,5 +482,39 @@ describe("Case-study click-to-open boxes", () => {
       expect(inside, kept).not.toContain(kept);
     }
     if (page !== "10k-kb") expect(source).toContain("{data.disclaimer}");
+  });
+});
+
+describe("Wine platform case study", () => {
+  const copy = readFileSync("content/copy-wine-platform.md", "utf8");
+  const home = readFileSync("content/copy-home.md", "utf8");
+  const page = readFileSync("src/pages/projects/wine-platform.astro", "utf8");
+  const wineCard = home.slice(home.indexOf("    - name: Wine journal & 3D atlas"), home.indexOf("    - name: Class tasting"));
+  const anchors = [...wineCard.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1]);
+
+  it("appears in llms inputs and the Work menu", () => {
+    expect(readFileSync("src/lib/llmsInputs.ts", "utf8")).toContain('id: "copy-wine-platform", path: "/projects/wine-platform/"');
+    expect(readFileSync("src/data/navMenu.ts", "utf8")).toContain('href: "/projects/wine-platform/"');
+  });
+
+  it("has a section heading for every home-card entry, so each entry link lands", () => {
+    const headings = [...copy.matchAll(/^## (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"));
+    expect(anchors).toHaveLength(4);
+    for (const anchor of anchors) expect(headings).toContain(anchor);
+  });
+
+  it("reads each section's status from the home card's entries, not retyped strings", () => {
+    expect(page).toContain('loadCopy("copy-home")');
+    for (const status of ["Live demo", "Studio live", "In development"]) expect(page).not.toContain(status);
+  });
+
+  it("uses the agreed role sentence and says what is not open to visitors", () => {
+    expect(copy).toContain("I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.");
+    expect(copy).toMatch(/ordering is (switched )?off/i);
+    expect(copy).toMatch(/Douro[^.]*in development/);
+    expect(copy).toMatch(/not open to visitors/i);
+    // The print studio is public; only ordering is off.
+    expect(copy).not.toMatch(/print studio[^.\n]*not open|not open to visitors[^.\n]*print/i);
+    expect(copy).not.toMatch(/Built, not open to visitors/);
   });
 });

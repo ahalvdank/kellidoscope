@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe("countEvent", () => {
-  it.each(["citation", "sec-link", "repo", "resume"] as const)(
+  it.each(["citation", "sec-link", "repo", "resume", "demo-cellar"] as const)(
     "calls goatcounter.count with { path: %s, event: true }",
     (name) => {
       const count = vi.fn();

@@ -1,5 +1,5 @@
 /** Click events counted in GoatCounter (as an event whose path is the name) and in Vercel Web Analytics. */
-export type CountedEvent = "citation" | "sec-link" | "repo" | "resume" | "demo-class" | "linkedin" | "work-card";
+export type CountedEvent = "citation" | "sec-link" | "repo" | "resume" | "demo-class" | "demo-cellar" | "linkedin" | "work-card";
 
 interface GoatCounterCountVars {
   path: string;

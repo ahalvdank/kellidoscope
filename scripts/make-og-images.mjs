@@ -12,9 +12,9 @@ export const SIZE = { width: 1200, height: 630 };
 export const IMAGES = [
   {
     file: "og-default.png",
-    eyebrow: "Auditable AI decision systems",
+    eyebrow: "Strategy Through Applied AI",
     title: "Andrew Kell",
-    line: "I architect and ship auditable AI systems for high-stakes decisions.",
+    line: "Engineer. Operator. Investor. Built to own the whole stack.",
     chips: ["10-K knowledge base", "VC diligence platform", "Portfolio manager"],
     address: "portfolio.kellidoscope.com",
   },

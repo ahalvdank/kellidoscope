@@ -30,6 +30,13 @@
   body {
     min-height: 100dvh;
   }
+
+  /* Anchor jumps glide, unless the visitor asked for less motion. Scrolling itself stays native. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
 
 dialog::backdrop {

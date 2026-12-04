@@ -8,7 +8,8 @@ const INPUT: LlmsInputs = {
   linkedin: "https://www.linkedin.com/in/example",
   github: "https://github.com/example",
   resumePath: "/resume.pdf",
-  hero: { subhead: "Builder of **auditable** systems.", credentials: ["MBA '26", "Ex-Acme"] },
+  title: "Andrew Kell | Tagline",
+  hero: { headline: "Engineer.", subhead: "Builder of **auditable** systems.", credentials: ["MBA '26", "Ex-Acme"] },
   flagships: [
     {
       name: "System One",
@@ -45,8 +46,9 @@ const INPUT: LlmsInputs = {
 describe("buildLlmsTxt", () => {
   const text = buildLlmsTxt(INPUT);
 
-  it("opens with the name and the subhead as plain text", () => {
-    expect(text.startsWith("# Andrew Kell\n\n> Builder of auditable systems.\n")).toBe(true);
+  it("opens with the name, then the headline and subhead as plain text, and carries the site title", () => {
+    expect(text.startsWith("# Andrew Kell\n\n> Engineer. Builder of auditable systems.\n")).toBe(true);
+    expect(text).toContain("\nSite title: Andrew Kell | Tagline\n");
   });
 
   it("lists each system with its case-study URL in canonical form and no doubled periods", () => {

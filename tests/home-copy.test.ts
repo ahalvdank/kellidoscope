@@ -14,16 +14,15 @@ function block(key: string): string {
   return match[0];
 }
 
-// The hero per the 2026-12-03 brief. A change here is a deliberate copy decision.
+// The hero per the 2026-12-03 v4 spec ("Fusion B"). A change here is a deliberate copy decision.
 const HERO = `hero:
-  eyebrow: Auditable AI decision systems
-  headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
+  headline: Engineer. Operator. Investor. Built to own the whole stack.
+  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both—anticipating failure modes early, translating between strategy and minutiae, and using AI to ship grounded solutions at a completely different pace.
   credentials:
-    - Kellogg MBA '26
-    - Ex-McMaster-Carr
-    - Ex-ExxonMobil
     - Georgia Tech ChemE
+    - Ex-ExxonMobil
+    - Ex-McMaster-Carr
+    - Kellogg MBA '26
   cta:
     label: Inspect 10-K Query Traces
     href: /demos/10k-kb
@@ -45,6 +44,10 @@ function item(blockText: string, marker: string): string {
 }
 
 describe("home page structure", () => {
+  it("carries the agreed page title", () => {
+    expect(home).toContain("title: Andrew Kell | Strategy Through Applied AI\n");
+  });
+
   it("carries the agreed hero", () => {
     expect(block("hero")).toBe(HERO);
   });
@@ -124,8 +127,8 @@ describe("home page structure", () => {
     expect(role).not.toMatch(/early stage|one view|some marketing|rebuil/i);
   });
 
-  it("states three operating principles", () => {
-    expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(3);
+  it("states four operating principles", () => {
+    expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(4);
   });
 
   it("the selected-work cards pass the home page's copy rules and never name the employer", () => {

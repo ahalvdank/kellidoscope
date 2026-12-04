@@ -7,7 +7,9 @@ export interface LlmsInputs {
   linkedin: string;
   github: string;
   resumePath: string;
-  hero: { subhead: string; credentials: string[] };
+  /** The home page's <title>. */
+  title: string;
+  hero: { headline: string; subhead: string; credentials: string[] };
   flagships: {
     name: string;
     metric?: string;
@@ -78,9 +80,11 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",
     "",
-    `> ${plainText(input.hero.subhead)}`,
+    `> ${plainText(input.hero.headline)} ${plainText(input.hero.subhead)}`,
     "",
     input.hero.credentials.join(" · "),
+    "",
+    `Site title: ${input.title}`,
     "",
     "## Selected work",
     "",
@@ -120,9 +124,11 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",
     "",
-    `> ${plainText(input.hero.subhead)}`,
+    `> ${plainText(input.hero.headline)} ${plainText(input.hero.subhead)}`,
     "",
     input.hero.credentials.join(" · "),
+    "",
+    `Site title: ${input.title}`,
     "",
     `Site: ${abs(input.site, "/")}`,
     "",

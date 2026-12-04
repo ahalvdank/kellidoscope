@@ -1,15 +1,14 @@
 ---
-title: Andrew Kell | Auditable AI decision systems
-description: "Andrew Kell architects and ships auditable AI systems: a 10-K research knowledge base, a VC diligence platform, catalog content pipelines and a portfolio manager, with how each one works and, where it was tested, the results."
+title: Andrew Kell | Strategy Through Applied AI
+description: "Engineer, operator, and investor bridging executive economics and grounded AI systems—across SEC research, venture diligence, and enterprise operations."
 hero:
-  eyebrow: Auditable AI decision systems
-  headline: I architect and ship auditable AI systems for high-stakes decisions.
-  subhead: Operator, investor, and AI systems builder, combining enterprise team leadership at McMaster-Carr and ExxonMobil, venture investing at an early-stage CPG fund, and agentic systems across SEC research, merchandising, and diligence.
+  headline: Engineer. Operator. Investor. Built to own the whole stack.
+  subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both—anticipating failure modes early, translating between strategy and minutiae, and using AI to ship grounded solutions at a completely different pace.
   credentials:
-    - Kellogg MBA '26
-    - Ex-McMaster-Carr
-    - Ex-ExxonMobil
     - Georgia Tech ChemE
+    - Ex-ExxonMobil
+    - Ex-McMaster-Carr
+    - Kellogg MBA '26
   cta:
     label: Inspect 10-K Query Traces
     href: /demos/10k-kb
@@ -85,17 +84,19 @@ background:
     href: resumePath
 howIBuild:
   heading: How I build
-  body: I own system architecture, data modeling, evaluation harnesses and adversarial reviews end to end. I direct multi-agent coding workflows to accelerate implementation, treating coding agents as execution multipliers while retaining full ownership of correctness, auditability and reliability.
+  body: Before AI, I solved operational and commercial bottlenecks with engineering models, Excel, and Tableau. The core process hasn't changed—diagnose the real constraint, anticipate where a solution will break, and iterate against reality. Today, AI multiplies how fast I can expand context, test hypotheses, and ship working systems. I own system architecture, data modeling, evaluation harnesses, and adversarial reviews end to end, directing multi-agent coding workflows as execution multipliers while keeping human ownership of correctness and reliability.
   stack: [Python, SQL / Postgres, LightGBM / XGBoost, Knowledge graphs / RAG, TypeScript / React, Astro, Supabase]
   principles:
     heading: Operating principles
     items:
       - title: Provenance over fluency
-        detail: Every claim traces to a primary source, filing section or page number, never ungrounded prose.
+        detail: Every claim traces to a primary source, filing section, or page number—never ungrounded prose.
       - title: Promotion gates over demos
         detail: Models and agent workflows prove themselves in shadow mode or side-by-side evals before touching live decisions.
       - title: Human sign-off on high-stakes actions
-        detail: Agents do the heavy lifting on synthesis, modeling and adversarial critique; humans own final approval.
+        detail: Agents handle synthesis, modeling, and adversarial critique; humans own final approval.
+      - title: Strong hypotheses, zero ego
+        detail: Anticipate failure modes before the work starts, test against real data, and pivot the moment an approach stops holding up.
 builds:
   heading: Product experiments
   subtitle: Full-stack consumer, 3D spatial and multi-user apps built for wine education and collection management.

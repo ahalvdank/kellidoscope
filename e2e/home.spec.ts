@@ -23,6 +23,7 @@ test("hero copy, CTAs and the proof strip are above the fold at 1440x900", async
     page.getByRole("link", { name: /Inspect 10-K Query Traces/ }),
     page.getByRole("link", { name: "View Résumé" }),
     page.getByRole("complementary").filter({ hasText: "Live trace" }),
+    page.getByRole("img", { name: "Andrew Kell" }),
   ]) {
     await expect(locator).toBeInViewport({ ratio: 1 });
   }
@@ -30,13 +31,42 @@ test("hero copy, CTAs and the proof strip are above the fold at 1440x900", async
 
 test("Selected work takes more page area than the product experiments", async ({ page }) => {
   await page.goto("/");
+  // The grids, not the sections: every chapter band carries the same padding.
   const area = (id: string) =>
-    page.locator(`#${id}`).evaluate((el) => {
+    page.locator(`#${id} div.grid`).first().evaluate((el) => {
       const r = el.getBoundingClientRect();
       return r.width * r.height;
     });
   // Cards without diagrams are shorter than v3's, so the margin is 1.25x (it was 2x).
   expect(await area("work")).toBeGreaterThan(1.25 * (await area("experiments")));
+});
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+]) {
+  test(`the opening chapter owns the first screen at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await expect(page.getByRole("complementary").filter({ hasText: "Live trace" })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#work h2")).not.toBeInViewport();
+  });
+}
+
+test("phone: the headline is on the first screen beside a small portrait", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  expect(await page.getByRole("img", { name: "Andrew Kell" }).boundingBox()).toMatchObject({ width: 72, height: 72 });
+});
+
+test("anchor jumps are smooth only when motion is welcome, and nothing snaps", async ({ page }) => {
+  const style = () => page.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.documentElement).scrollSnapType]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  expect(await style()).toEqual(["smooth", "none"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await style()).toEqual(["auto", "none"]);
 });
 
 test("no clip loads before a visitor opens one", async ({ page }) => {
@@ -109,7 +139,7 @@ test.describe("Selected work and background links", () => {
 
   test("four selected-work cards in an equal-height 2x2 grid, with no diagrams", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("I architect and ship auditable AI systems for high-stakes decisions.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineer. Operator. Investor. Built to own the whole stack.");
     await expect(page.locator("#work h2")).toHaveText("Selected work");
     await expect(page.locator("#work article")).toHaveCount(4);
     await expect(page.locator("#work figure")).toHaveCount(0);
@@ -158,12 +188,16 @@ test.describe("Selected work and background links", () => {
     await expect.poll(() => frame.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
   });
 
-  test("the portrait loads at 72x72 beside the background heading", async ({ page }) => {
+  test("the portrait is a framed 4:5 column in the hero, and appears once", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const portrait = page.locator('#background img[alt="Andrew Kell"]');
-    await portrait.scrollIntoViewIfNeeded();
-    await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    expect(await portrait.boundingBox()).toMatchObject({ width: 72, height: 72 });
+    const portrait = page.getByRole("img", { name: "Andrew Kell" });
+    await expect(portrait).toHaveCount(1);
+    await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(640);
+    const box = (await portrait.boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(320);
+    expect(box.height / box.width).toBeCloseTo(1.25, 1);
+    expect(box.x).toBeGreaterThan((await page.getByRole("heading", { level: 1 }).boundingBox())!.x + 400);
   });
 
   for (const anchor of ["work", "systems", "more-work", "background", "experiments", "builds", "wine-apps"]) {

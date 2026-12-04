@@ -196,7 +196,7 @@ describe("fixed copy", () => {
   });
 
   it("home hero uses the agreed headline", () => {
-    expect(read("content/copy-home.md")).toContain("I architect and ship auditable AI systems for high-stakes decisions.");
+    expect(read("content/copy-home.md")).toContain("Engineer. Operator. Investor. Built to own the whole stack.");
   });
 
   it("home background uses the résumé's titles and agreed figures", () => {

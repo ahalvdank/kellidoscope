@@ -12,9 +12,11 @@ interface Props {
   tier?: "editorial" | "workspace";
   /** Structured data (schema.org) for this page, rendered as JSON-LD in the head. */
   jsonLd?: object;
+  /** The page draws its own full-width chapter bands, so main adds no width limit or padding. */
+  chapters?: boolean;
 }
 
-const { title, description, ogImage, tier = "editorial", jsonLd } = Astro.props;
+const { title, description, ogImage, tier = "editorial", jsonLd, chapters = false } = Astro.props;
 const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
 ---
 
@@ -45,7 +47,7 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
   </head>
   <body class={`${bodyBg} text-editorial-ink`}>
     <TopBar tier={tier} />
-    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <main class={chapters ? undefined : "mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12"}>
       <slot />
     </main>
     <footer class="border-t border-editorial-border">

@@ -49,7 +49,8 @@ for (const size of [
     await page.setViewportSize(size);
     await page.goto("/");
     await expect(page.getByRole("complementary").filter({ hasText: "Live trace" })).toBeInViewport({ ratio: 1 });
-    await expect(page.locator("#work h2")).not.toBeInViewport();
+    // Not even the next band's tint shows: it starts at or below the bottom edge.
+    expect(await page.locator("#work").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(size.height);
   });
 }
 

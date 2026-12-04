@@ -11,25 +11,25 @@ const attr = (role: QaAttribute["role"], confidence: number, runsAgreeing = 5): 
 
 describe("FLOORS", () => {
   it("matches the standalone page's per-role floors", () => {
-    expect(FLOORS).toEqual({ ORGANIZING: 0.5, COMPARING: 0.5, CONFIRMING: 0.65 });
+    expect(FLOORS).toEqual({ CORE: 0.5, SELECTION: 0.5, FIT: 0.65 });
   });
 });
 
 describe("isKept", () => {
-  it("excludes a CONFIRMING attribute below its 0.65 floor", () => {
-    expect(isKept(attr("CONFIRMING", 0.6))).toBe(false);
+  it("excludes a FIT attribute below its 0.65 floor", () => {
+    expect(isKept(attr("FIT", 0.6))).toBe(false);
   });
-  it("keeps a CONFIRMING attribute at exactly 0.65 (floor is inclusive)", () => {
-    expect(isKept(attr("CONFIRMING", 0.65))).toBe(true);
+  it("keeps a FIT attribute at exactly 0.65 (floor is inclusive)", () => {
+    expect(isKept(attr("FIT", 0.65))).toBe(true);
   });
-  it("keeps ORGANIZING and COMPARING at exactly 0.5 and excludes them just below", () => {
-    expect(isKept(attr("ORGANIZING", 0.5))).toBe(true);
-    expect(isKept(attr("COMPARING", 0.5))).toBe(true);
-    expect(isKept(attr("ORGANIZING", 0.49))).toBe(false);
-    expect(isKept(attr("COMPARING", 0.49))).toBe(false);
+  it("keeps CORE and SELECTION at exactly 0.5 and excludes them just below", () => {
+    expect(isKept(attr("CORE", 0.5))).toBe(true);
+    expect(isKept(attr("SELECTION", 0.5))).toBe(true);
+    expect(isKept(attr("CORE", 0.49))).toBe(false);
+    expect(isKept(attr("SELECTION", 0.49))).toBe(false);
   });
-  it("keeps a 0.6 COMPARING attribute that a CONFIRMING one would lose", () => {
-    expect(isKept(attr("COMPARING", 0.6))).toBe(true);
+  it("keeps a 0.6 SELECTION attribute that a FIT one would lose", () => {
+    expect(isKept(attr("SELECTION", 0.6))).toBe(true);
   });
 });
 
@@ -52,7 +52,7 @@ describe("summary", () => {
     const family = {
       name: "Empty",
       presentations: [
-        { name: "P", nearestNeighbor: "N", neighborAttributeCount: 1, runCounts: [0], attributes: [attr("CONFIRMING", 0.1)] },
+        { name: "P", nearestNeighbor: "N", neighborAttributeCount: 1, runCounts: [0], attributes: [attr("FIT", 0.1)] },
       ],
     };
     expect(summary([family])).toEqual({ presentations: 1, candidates: 1, kept: 0, excluded: 1, keptStablePct: 0 });

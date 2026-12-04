@@ -192,7 +192,7 @@ export const DISCOVERY_HIGH: FlowRow[] = [
         title: "New Presentation",
         kind: "input",
         bullets: [
-          "A new presentation needs to know which attributes will describe and organize it",
+          "A new presentation needs to know which attributes will describe it and shape its layout",
           'Example: primary feature "Cordless"',
         ],
       },
@@ -262,9 +262,9 @@ export const DISCOVERY_HIGH: FlowRow[] = [
         kind: "check",
         bullets: [
           "Keep only attributes with high confidence and a valid role, then set their priority order",
-          "ORGANIZING defines the presentation",
-          "COMPARING drives selection",
-          "CONFIRMING confirms fit",
+          "CORE defines the presentation",
+          "SELECTION narrows the choice",
+          "FIT checks suitability",
         ],
       },
       {
@@ -376,9 +376,9 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         tag: "LLM",
         bullets: [
           "Pass 3: classify each survivor into a role",
-          "ORGANIZING defines the presentation",
-          "COMPARING drives selection",
-          "CONFIRMING confirms fit",
+          "CORE defines the presentation",
+          "SELECTION narrows the choice",
+          "FIT checks suitability",
         ],
       },
     ],

@@ -46,7 +46,7 @@ describe("QaExplorer", () => {
   it("shows the floors legend text exactly", () => {
     render(<QaExplorer />);
     expect(
-      screen.getByText("Floors in this synthetic view: 0.50 organizing and comparing, 0.65 confirming"),
+      screen.getByText("Floors in this synthetic view: 0.50 core and selection, 0.65 fit"),
     ).toBeTruthy();
   });
 

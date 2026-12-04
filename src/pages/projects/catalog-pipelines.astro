@@ -3,6 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
 import SystemSchematic from "../../components/SystemSchematic.astro";
 import ProductFrame from "../../components/ProductFrame.astro";
+import Disclosure from "../../components/Disclosure.astro";
+import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import FlowDiagram from "../../components/catalog/FlowDiagram.astro";
 import QaExplorer from "../../components/catalog/QaExplorer";
 import { COPY_FLOW, DISCOVERY_DETAILED, DISCOVERY_HIGH, FLOW_LABELS } from "../../data/catalog/flows";
@@ -58,13 +60,15 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
     </section>
     <section class="space-y-10">
       <Prose html={html.overview} class="max-w-3xl" />
-      <Prose html={html.copyFlow} class="max-w-3xl" />
-      <FlowDiagram rows={COPY_FLOW} label={FLOW_LABELS.copy} />
-      <Prose html={html.discovery} class="max-w-3xl" />
-      <h3 class="text-lg font-semibold tracking-tight">High-level flow</h3>
-      <FlowDiagram rows={DISCOVERY_HIGH} label={FLOW_LABELS.discoveryHigh} />
-      <h3 class="text-lg font-semibold tracking-tight">Detailed flow</h3>
-      <FlowDiagram rows={DISCOVERY_DETAILED} label={FLOW_LABELS.discoveryDetailed} />
+      <Disclosure summary="Click for the step-by-step pipeline diagrams">
+        <Prose html={html.copyFlow} class="max-w-3xl" />
+        <FlowDiagram rows={COPY_FLOW} label={FLOW_LABELS.copy} />
+        <Prose html={html.discovery} class="max-w-3xl" />
+        <h3 class="text-lg font-semibold tracking-tight">High-level flow</h3>
+        <FlowDiagram rows={DISCOVERY_HIGH} label={FLOW_LABELS.discoveryHigh} />
+        <h3 class="text-lg font-semibold tracking-tight">Detailed flow</h3>
+        <FlowDiagram rows={DISCOVERY_DETAILED} label={FLOW_LABELS.discoveryDetailed} />
+      </Disclosure>
       <Prose html={html.qa} class="max-w-3xl" />
     </section>
     <ProductFrame label="Interactive QA view on synthetic data">
@@ -74,9 +78,13 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       <QaExplorer client:load />
     </ProductFrame>
     <section class="max-w-3xl space-y-10">
-      <Prose html={html.refactor} />
+      <Disclosure summary="Click for the prompt refactor">
+        <Prose html={html.refactor} />
+      </Disclosure>
       <Prose html={html.role} />
-      <Prose html={html.limits} />
+      <Disclosure summary="Click for known limits">
+        <Prose html={html.limits} />
+      </Disclosure>
     </section>
     <nav aria-label="Next case study" class="max-w-3xl border-t border-editorial-border pt-6 text-sm">
       <a href="/projects/segmentation-dashboard/" class="font-medium text-editorial-accent hover:underline">
@@ -84,4 +92,5 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       </a>
     </nav>
   </article>
+  <DisclosureAnchors />
 </BaseLayout>

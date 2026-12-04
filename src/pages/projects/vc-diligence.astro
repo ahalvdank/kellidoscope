@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Prose from "../../components/Prose.astro";
+import Disclosure from "../../components/Disclosure.astro";
+import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import VcFlowPreview from "../../components/VcFlowPreview.astro";
 import VcModelClip from "../../components/VcModelClip.astro";
 import VcArchDiagram from "../../components/diagrams/VcArchDiagram.astro";
@@ -40,7 +42,9 @@ assertPublicAssets(siteConfig.vcModelWorkbook, siteConfig.vcModelClip, siteConfi
       <VcArchDiagram />
     </section>
 
-    <Prose html={html.methods} class="max-w-3xl" />
+    <Disclosure summary="Click for valuation methods" class="max-w-3xl">
+      <Prose html={html.methods} />
+    </Disclosure>
     <p class="max-w-3xl text-sm">
       <a href={siteConfig.vcModelWorkbook} download data-goatcounter-click="vc-model-download" class="font-medium text-editorial-accent hover:underline">Download the Example Crisps model (.xlsx, synthetic)</a>
     </p>
@@ -48,9 +52,14 @@ assertPublicAssets(siteConfig.vcModelWorkbook, siteConfig.vcModelClip, siteConfi
     <VcFlowPreview />
 
     <section class="max-w-3xl space-y-10">
-      <Prose html={html.how} />
+      <Disclosure summary="Click for how it works">
+        <Prose html={html.how} />
+      </Disclosure>
       <Prose html={html.role} />
-      <Prose html={html.evaluation} />
+      <Disclosure summary="Click for how it was evaluated">
+        <Prose html={html.evaluation} />
+      </Disclosure>
     </section>
   </article>
+  <DisclosureAnchors />
 </BaseLayout>

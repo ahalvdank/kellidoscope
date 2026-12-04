@@ -15,7 +15,7 @@ The traces come from a public rewrite of the pipeline, run on a sample of 61 fil
 
 For each question, retrieval takes the top 20 chunks per filing and section. Passages that score under a display cutoff of 0.35 are not shown to the model. The rest, up to 40, go to `claude-sonnet-4-6`, which answers in single sentences, each one citing the passages behind it. A trace shows that answer, every passage with its score and SEC link, up to 10 of the best rejected candidates (some traces have none), and the claims behind it.
 
-Thirteen questions were run. A UNH question passed the automated checks but failed my own review on three weak sentences, so it was dropped. Twelve are exported, and eight of those are featured in the demo.
+I ran thirteen questions. A UNH question passed the automated checks but failed my own review on three weak sentences, so I dropped it. The other twelve are exported, and the demo features eight of them.
 
 ## How the private pipeline works
 
@@ -27,22 +27,19 @@ Thirteen questions were run. A UNH question passed the automated checks but fail
 
 ### Operational controls
 
-- **Bitemporal versioning.** Prior versions are closed out, never deleted, so a query sees what was known at that time.
-- **Provenance on every chunk.** Each chunk carries its filing and section, for example *Item 1A Risk Factors*.
-- **Closed extraction vocabulary.** Extraction is limited to a fixed set of claim and entity types.
-- **Manual-review queue.** Ambiguous entity matches go to a queue for a person to review.
+Versioning is bitemporal: prior versions are closed out, never deleted, so a query sees what was known at that time. Each chunk carries its filing and section, for example *Item 1A Risk Factors*. Extraction is limited to a fixed set of claim and entity types, and ambiguous entity matches go to a manual-review queue for a person to check.
 
 ## Filing signals (shadow mode only)
 
-Three signals compare a filing with the prior year's: tone shift (embedding drift between a section and the same section a year earlier), FinBERT sentiment shift, and an LLM claim-by-claim diff between the two filings. The tone-shift idea comes from the *Lazy Prices* paper. That paper is the motivation only; I did not replicate it and make no claim about returns.
+Three signals compare a filing with the prior year's: tone shift (embedding drift between a section and the same section a year earlier), FinBERT sentiment shift, and an LLM claim-by-claim diff between the two filings. I got the tone-shift idea from the *Lazy Prices* paper. I did not replicate the paper and make no claim about returns.
 
-The signals run in shadow mode. They are computed but switched off for trading, so the knowledge base does not drive trades.
+The signals run in shadow mode: the system computes them but keeps them switched off for trading, so the knowledge base does not drive trades.
 
 FinBERT reads at most 512 tokens. In the public sample, 747 of the 2,898 chunks scored (25.8%) were longer and were truncated, so their sentiment reflects only their first 512 tokens.
 
 ## The public rewrite
 
-The public repository is a rewrite of the private pipeline: the code is rewritten, not copied. Two things come over unchanged, the v3 extraction prompt and the extractions it produced, which are committed. `make traces-from-cache` rebuilds every trace from the committed answers with no API key and no network. `make sample-refresh` re-runs extraction live, with your own API key and at your cost.
+The public repository is a rewrite of the private pipeline: the code is rewritten, not copied. The v3 extraction prompt and the extractions it produced come over unchanged and are committed to the repository. `make traces-from-cache` rebuilds every trace from the committed answers with no API key and no network. `make sample-refresh` re-runs extraction live, with your own API key and at your cost.
 
 ## My role
 

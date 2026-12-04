@@ -60,60 +60,82 @@ const contactLinks = [
 ];
 
 // Sticky-header offset for in-page anchors, and a deeper one while the phone menu is open.
-const ANCHOR = "scroll-mt-20 sm:scroll-mt-24 [body:has(.site-topbar_details[open])_&]:scroll-mt-[25rem]";
+const ANCHOR = "scroll-mt-20 [body:has(.site-topbar_details[open])_&]:scroll-mt-[25rem]";
+// Each chapter is a full-width band, alternating between the page canvas and a warm stone tint.
+const CHAPTER = "py-20 lg:py-28";
+const TINT = "bg-stone-100";
+const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
 
-<BaseLayout title={data.title} description={data.description} jsonLd={jsonLd}>
-  <section class="max-w-3xl">
-    <p class="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-xs font-medium text-editorial-accent">
-      {hero.eyebrow}
-    </p>
-    <h1 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[2.6rem] lg:leading-tight">{hero.headline}</h1>
-    <p class="mt-4 text-lg leading-relaxed text-editorial-muted">{hero.subhead}</p>
-    <ul class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-editorial-ink" aria-label="Credentials">
+<BaseLayout title={data.title} description={data.description} jsonLd={jsonLd} chapters>
+  <div class={`${WRAP} flex flex-col justify-center py-8 sm:py-12 lg:min-h-[calc(100svh-55px)] lg:py-8`}>
+    <section class={headshot ? "grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-10" : "max-w-3xl"}>
+      <div class={headshot ? "lg:col-span-8" : undefined}>
+        <ul class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-medium uppercase tracking-wider text-editorial-muted" aria-label="Credentials">
+          {
+            hero.credentials.map((credential, index) => (
+              <li class="flex items-center gap-2">
+                {credential}
+                {index < hero.credentials.length - 1 && <span aria-hidden="true" class="text-slate-400">·</span>}
+              </li>
+            ))
+          }
+        </ul>
+        <h1 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1]">{hero.headline}</h1>
+        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-editorial-muted">{hero.subhead}</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            href={resolveHref(hero.cta.href)}
+            data-goatcounter-click="hero-cta"
+            class="inline-block rounded-md bg-editorial-accent px-5 py-3 text-base font-medium text-white hover:opacity-90"
+          >
+            {hero.cta.label} →
+          </a>
+          <a
+            href={resolveHref(hero.secondaryCta.href)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-goatcounter-click="hero-resume"
+            class={SECONDARY_BUTTON}
+          >
+            {hero.secondaryCta.label}
+          </a>
+        </div>
+      </div>
       {
-        hero.credentials.map((credential, index) => (
-          <li class="flex items-center gap-2">
-            {credential}
-            {index < hero.credentials.length - 1 && <span aria-hidden="true" class="text-slate-400">·</span>}
-          </li>
-        ))
+        headshot && (
+          /* One image for both layouts: a small portrait above the intro on phones, a framed 4:5 column from lg. */
+          <img
+            src={headshot}
+            alt="Andrew Kell"
+            width="640"
+            height="800"
+            loading="eager"
+            fetchpriority="high"
+            class="order-first h-[72px] w-[72px] rounded-xl border border-editorial-border object-cover object-top lg:order-none lg:col-span-4 lg:ml-auto lg:aspect-[4/5] lg:h-auto lg:w-full lg:max-w-[320px] lg:rounded-2xl"
+          />
+        )
       }
-    </ul>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a
-        href={resolveHref(hero.cta.href)}
-        data-goatcounter-click="hero-cta"
-        class="inline-block rounded-md bg-editorial-accent px-5 py-3 text-base font-medium text-white hover:opacity-90"
-      >
-        {hero.cta.label} →
-      </a>
-      <a
-        href={resolveHref(hero.secondaryCta.href)}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-goatcounter-click="hero-resume"
-        class={SECONDARY_BUTTON}
-      >
-        {hero.secondaryCta.label}
-      </a>
-    </div>
-  </section>
+    </section>
 
-  <ProofStrip {...heroTrace} />
+    <ProofStrip {...heroTrace} />
+  </div>
 
-  <section id="work" class={`mt-8 ${ANCHOR}`} aria-labelledby="work-heading">
+  <section id="work" class={`${CHAPTER} ${TINT} ${ANCHOR}`} aria-labelledby="work-heading">
+    <div class={WRAP}>
     <span id="systems" class={ANCHOR} aria-hidden="true"></span>
     <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
     <h2 id="work-heading" class="text-2xl font-semibold tracking-tight">Selected work</h2>
     <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
       {flagships.map((card) => <WorkCard {...card} />)}
     </div>
+    </div>
   </section>
 
-  <section id="background" class={`mt-8 grid gap-6 lg:grid-cols-12 ${ANCHOR}`} aria-labelledby="background-heading">
+  <section id="background" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="background-heading">
+    <div class={`${WRAP} grid gap-6 lg:grid-cols-12`}>
     <div class="lg:col-span-8">
       <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
       <ol class="mt-4 space-y-3">
@@ -162,9 +184,10 @@ const SECONDARY_BUTTON =
         {background.link.label} ↗
       </a>
     </div>
-    <aside class="self-start rounded-lg border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="principles">
-      {headshot && <img src={headshot} alt="Andrew Kell" width="72" height="72" class="mb-3 h-[72px] w-[72px] rounded-xl border border-editorial-border object-cover" />}
-      <h3 id="principles" class="text-lg font-semibold tracking-tight">{howIBuild.principles.heading}</h3>
+    <aside class="self-start rounded-lg border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
+      <h3 id="how-i-build" class="text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
+      <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
+      <h3 class="mt-6 border-t border-editorial-border pt-5 text-lg font-semibold tracking-tight">{howIBuild.principles.heading}</h3>
       <ul class="mt-3 space-y-3">
         {
           howIBuild.principles.items.map((principle) => (
@@ -174,15 +197,15 @@ const SECONDARY_BUTTON =
           ))
         }
       </ul>
-      <h3 class="mt-6 border-t border-editorial-border pt-5 text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
-      <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
       <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
         {howIBuild.stack.map((tag) => <li class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-ink">{tag}</li>)}
       </ul>
     </aside>
+    </div>
   </section>
 
-  <section id="experiments" class={`mt-8 border-t border-editorial-border pt-6 ${ANCHOR}`} aria-labelledby="experiments-heading">
+  <section id="experiments" class={`border-t border-editorial-border ${CHAPTER} ${TINT} ${ANCHOR}`} aria-labelledby="experiments-heading">
+    <div class={WRAP}>
     <span id="builds" class={ANCHOR} aria-hidden="true"></span>
     <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
     <h2 id="experiments-heading" class="text-xl font-semibold tracking-tight text-editorial-muted">{builds.heading}</h2>
@@ -190,9 +213,12 @@ const SECONDARY_BUTTON =
     <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {buildCards.map((card) => <ProjectCard {...card} size="secondary" />)}
     </div>
+    </div>
   </section>
 
-  <section id="contact" class={`mt-8 rounded-xl border border-editorial-border bg-white p-6 ${ANCHOR}`} aria-labelledby="contact-heading">
+  <section id="contact" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="contact-heading">
+    <div class={WRAP}>
+    <div class="rounded-xl border border-editorial-border bg-white p-6 sm:p-8">
     <h2 id="contact-heading" class="text-2xl font-semibold tracking-tight">{contact.heading}</h2>
     <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{emphasize(contact.body).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
@@ -216,6 +242,8 @@ const SECONDARY_BUTTON =
           </a>
         ))
       }
+    </div>
+    </div>
     </div>
   </section>
 

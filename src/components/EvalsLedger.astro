@@ -120,7 +120,7 @@ const rows: EvalRow[] = [
   <div class="grid gap-4 sm:grid-cols-2">
     <div class="rounded-lg border border-amber-200 bg-amber-50/60 p-4">
       <p class="font-mono text-xs font-semibold uppercase text-amber-900">
-        Failure Mode Caught #1 — Invalid Eval Control
+        Failure mode caught #1: invalid eval control
       </p>
       <p class="mt-2 text-sm text-editorial-ink">
         A prompt revision, <code class="font-mono text-xs">v4b</code>, first looked like an improvement because it was scored against a control run on a <em>different</em> prompt. Rerunning the control on the same prompt reversed the conclusion: <code class="font-mono text-xs">v4b</code> made nearly every entity type worse (mean gap across types 3.2 vs. 1.8 for <code class="font-mono text-xs">v4a</code>) and caused extra timeouts. Rule adopted: never score a prompt change against a control on a different prompt.
@@ -129,7 +129,7 @@ const rows: EvalRow[] = [
 
     <div class="rounded-lg border border-amber-200 bg-amber-50/60 p-4">
       <p class="font-mono text-xs font-semibold uppercase text-amber-900">
-        Failure Mode Caught #2 — Silent MD&amp;A Truncation
+        Failure mode caught #2: silent MD&amp;A truncation
       </p>
       <p class="mt-2 text-sm text-editorial-ink">
         Long MD&amp;A sections (often 5–10K tokens, sometimes 20–60K) were silently truncated by the earlier embedding model's 8,192-token limit, dropping late portions where year-over-year changes often appear. Fix: sentence-boundary chunking of long sections.

@@ -20,7 +20,7 @@ I built the original dashboard myself, in Tableau. I also cleaned and restructur
 
 ## The questions it answers
 
-The main question: how do the performance measures (revenue, orders, lines per order and profit) vary with a customer's industry, a customer's location, or both? Two supporting questions follow from it.
+The main question was how the performance measures (revenue, orders, lines per order and profit) vary with a customer's industry, location or both. Two supporting questions followed.
 
 1. **Where is there saturation, and where is there growth potential?** By location: across states, across the three-digit ZIP code areas in a state, and down to a county.
 2. **How is activity changing over time?** In the short term, as the change and percent change from the prior year. In the long term, as the change over five years and the five-year compound annual growth rate (CAGR).

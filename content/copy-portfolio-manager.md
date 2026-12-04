@@ -27,7 +27,7 @@ A personal research and portfolio-management system, in daily use. It has been r
 - **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its results are recorded but do not yet change a recommendation.
 - **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
 - **Human approval.** Every trade recommendation needs human approval, given over Telegram.
-- **Tax-aware.** It checks wash sales, tax lots and holding periods; details below.
+- **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).
 - **Stack.** Python, FastAPI, n8n workflows and a 25-page React dashboard.
 
 ## The regime encoder
@@ -61,7 +61,7 @@ I later traced three silent differences between training and serving: input colu
 
 ### Retrains have to earn promotion
 
-The bars were fixed before each run: stability of the learned state, reconstruction error against the current model, and its relation to market volatility. Three retrain runs failed them, the latest at 1.36 times the current model's error against a limit of 1.05, so none was promoted. I also compared trained encoders with untrained ones and with raw inputs; on agreement between regime labels, training showed no detectable gain. A pre-registered test of whether the encoder earns its place is the open item.
+The bars were fixed before each run: stability of the learned state, reconstruction error against the current model, and its relation to market volatility. Three retrain runs failed them, the latest at 1.36 times the current model's error against a limit of 1.05, so none was promoted. I also compared trained encoders with untrained ones and with raw inputs; on agreement between regime labels, training showed no detectable gain. The open item is a pre-registered test of whether the encoder earns its place.
 
 ## Choosing the number of regimes
 
@@ -107,4 +107,4 @@ I was the architect, product manager and engineering team lead. I wrote code, an
 
 ## What this page leaves out
 
-No holdings, positions, returns or account values are shown here.
+This page shows no holdings, positions, returns or account values.

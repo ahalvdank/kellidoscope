@@ -70,7 +70,8 @@ export function llmsProblems(distDir, origin) {
       continue;
     }
     const text = readFileSync(file, "utf8");
-    for (const rule of copyViolations(text, { rendered: true })) problems.push(`${name}:${rule}`);
+    // Both llms files list the work history, which names the employer.
+    for (const rule of copyViolations(text, { rendered: true, employer: true })) problems.push(`${name}:${rule}`);
     for (const [, url] of text.matchAll(/\((https:\/\/[^)\s]+)\)/g)) {
       if (!url.startsWith(`${origin}/`)) continue;
       const path = url.slice(origin.length).split("#")[0];

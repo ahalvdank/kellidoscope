@@ -5,7 +5,7 @@ description: Six ways to research a filing corpus, compared, with every cell tag
 
 ## Why not a simpler solution?
 
-Every cell is tagged. **Measured** means counted or tested in my system. **Built** means the system has it, which says nothing about how well it works. **Design rationale** is a reasoned argument I have not tested. **Not tested** means exactly that.
+Every cell is tagged. **Measured** means counted or tested in my system. **Built** means the system has it, which says nothing about how well it works. **Design rationale** is a reasoned argument I have not tested. **Not tested** means I have not tested it.
 
 | Approach | Cross-company and multi-year questions | Extraction quality | Provenance and auditability | Cost and latency at 973 filings | Where it wins |
 |---|---|---|---|---|---|

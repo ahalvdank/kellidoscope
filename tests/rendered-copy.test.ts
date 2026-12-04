@@ -79,6 +79,11 @@ describe("checkRenderedCopy", () => {
     ]);
   });
 
+  it("lets the home page's work history name the employer", () => {
+    write("index.html", page("<p>Beckett Industries</p>"));
+    expect(checkRenderedCopy(dist)).toEqual([]);
+  });
+
   it("bans the fund's name on rendered pages", () => {
     write("projects/vc-diligence/index.html", page("<p>Built at Beckett Industries.</p>"));
     expect(checkRenderedCopy(dist)).toEqual(["projects/vc-diligence/index.html:fund-name"]);

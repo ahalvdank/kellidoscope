@@ -17,7 +17,7 @@ schematic:
   footer: ~75% less copy effort per page, in a time study of about 100 pages
 ---
 
-Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *presentation*: the way a set of related products is laid out and described for buyers. This page walks through the design of both, the QA view used to check them, and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
+Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *presentation*: the way a set of related products is laid out and described for buyers. The page covers both designs, the QA view used to check them and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
 
 ## Two connected pipelines
 
@@ -33,11 +33,11 @@ The two pipelines are one part of a wider agentic product-development system, bu
 
 ## Copy generation
 
-How product data becomes finished presentation copy. The first row is upstream preparation, drawn faded. The third row is the draft, score and revise cycle: two drafts are scored against a copy-quality rubric, and the reviewer's feedback goes back to the drafting steps until the quality bar is met. A final polish always runs once at the end.
+The diagram shows how product data becomes finished presentation copy. The first row is upstream preparation, drawn faded. The third row is the draft, score and revise cycle: two drafts are scored against a copy-quality rubric, and the reviewer's feedback goes back to the drafting steps until the quality bar is met. A final polish always runs once at the end.
 
 ## Attribute discovery
 
-How a new presentation gets its distinguishing attributes. Running example: a new presentation has the primary feature "Cordless". Other families that share that feature, such as saws, grinders and impact wrenches, show which attributes matter for cordless products (battery voltage, runtime, charger type).
+A new presentation needs distinguishing attributes. In the running example, it has the primary feature "Cordless". Other families that share that feature, such as saws, grinders and impact wrenches, show which attributes matter for cordless products (battery voltage, runtime, charger type).
 
 The first diagram is the plain-language view, made for a non-technical audience. The second is the same pipeline with the mechanics: what is loaded, how candidates are assembled, and where the LLM is used.
 
@@ -49,7 +49,7 @@ The families, presentations and attributes are invented. The layout, role scheme
 
 ## Prompt refactor
 
-After the pipelines worked, the prompts had grown organically: long inline strings, duplicate copies of the same execution helper, and domain guidance buried in code. I planned and ran a structured cleanup.
+By the time the pipelines worked, the prompts had sprawled into long inline strings, duplicate copies of the same execution helper, and domain guidance buried in code. I planned and ran a structured cleanup.
 
 ### Goals
 

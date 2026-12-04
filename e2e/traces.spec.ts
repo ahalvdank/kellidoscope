@@ -81,7 +81,7 @@ test.describe("pre-rendered featured trace pages (no JS)", () => {
 
 test.describe("page titles for home and case studies", () => {
   const pages: [string, RegExp][] = [
-    ["/", /Auditable AI decision systems/],
+    ["/", /Strategy Through Applied AI/],
     ["/projects/10k-kb/", /10-K .*knowledge base/i],
     ["/projects/vc-diligence/", /VC deal-diligence/],
     ["/projects/portfolio-manager/", /Portfolio manager/],

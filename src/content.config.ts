@@ -56,7 +56,6 @@ const copy = defineCollection({
     schematic: schematic.optional(),
     hero: z
       .object({
-        eyebrow: z.string(),
         headline: z.string(),
         subhead: z.string(),
         credentials: z.array(z.string()).min(1),

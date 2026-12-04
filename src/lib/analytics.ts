@@ -1,5 +1,5 @@
-/** Click events counted in GoatCounter. Each is recorded as an event whose path is the name. */
-export type CountedEvent = "citation" | "sec-link" | "repo" | "resume" | "demo-class";
+/** Click events counted in GoatCounter (as an event whose path is the name) and in Vercel Web Analytics. */
+export type CountedEvent = "citation" | "sec-link" | "repo" | "resume" | "demo-class" | "linkedin" | "work-card";
 
 interface GoatCounterCountVars {
   path: string;
@@ -10,6 +10,8 @@ declare global {
   interface Window {
     /** Set by GoatCounter's count.js; absent when blocked or not yet loaded. */
     goatcounter?: { count?: (vars: GoatCounterCountVars) => void };
+    /** Set by /scripts/click-tracking.js; sends one click to Vercel Web Analytics. */
+    trackClick?: (name: string) => void;
   }
 }
 
@@ -28,4 +30,5 @@ export function countPageview(path: string): void {
 /** Records a click event for elements count.js cannot bind (anything rendered by an island). */
 export function countEvent(name: CountedEvent): void {
   count({ path: name, event: true });
+  if (typeof window !== "undefined") window.trackClick?.(name);
 }

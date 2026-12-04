@@ -35,6 +35,7 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
     {/* Vercel Web Analytics as a plain external script. The Astro component inlines build-time env
         values, so its CSP hash differs between local and Vercel builds; 'self' already allows this. */}
     <script is:inline defer src="/_vercel/insights/script.js"></script>
+    <script is:inline defer src="/scripts/click-tracking.js"></script>
     {jsonLd && <JsonLd data={jsonLd} />}
     <script
       is:inline

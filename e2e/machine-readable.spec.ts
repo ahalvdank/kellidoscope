@@ -21,7 +21,7 @@ test("the sitemap index leads to a sitemap listing the home page, case studies a
 
   const sitemap = await (await request.get("/sitemap-0.xml")).text();
   const urls = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  for (const path of ["/", "/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/", "/projects/segmentation-dashboard/", "/projects/catalog-pipelines/", "/demos/10k-kb/"]) {
+  for (const path of ["/", "/projects/10k-kb/", "/projects/vc-diligence/", "/projects/portfolio-manager/", "/projects/segmentation-dashboard/", "/projects/catalog-pipelines/", "/projects/wine-platform/", "/demos/10k-kb/"]) {
     expect(urls).toContain(`${ORIGIN}${path}`);
   }
   expect(urls.filter((url) => url.includes("/demos/10k-kb/q/"))).toHaveLength(8);

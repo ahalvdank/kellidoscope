@@ -38,7 +38,7 @@ test("the menu closes on Escape, on an outside click and on following a link", a
   await page.mouse.click(5, 400);
   await expect(panel(page)).toBeHidden();
   await arrow(page).click();
-  await panel(page).getByRole("link", { name: "All experiments" }).click();
+  await panel(page).getByRole("link", { name: "All independent products" }).click();
   await expect(panel(page)).toBeHidden();
   await expect(page.locator("#experiments h2")).toBeInViewport();
 });

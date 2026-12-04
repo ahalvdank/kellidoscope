@@ -31,6 +31,7 @@ const PAGE_COPY = [
   "content/copy-portfolio-manager.md",
   "content/copy-segmentation-dashboard.md",
   "content/copy-catalog-pipelines.md",
+  "content/copy-wine-platform.md",
   "content/architecture-matrix.md",
 ];
 
@@ -41,6 +42,7 @@ const PAGES = [
   "src/pages/projects/portfolio-manager.astro",
   "src/pages/projects/segmentation-dashboard.astro",
   "src/pages/projects/catalog-pipelines.astro",
+  "src/pages/projects/wine-platform.astro",
   "src/pages/404.astro",
 ];
 
@@ -64,9 +66,9 @@ const CLASS_TASTING_CARD_SENTENCE =
   "Replaces paper tasting sheets in wine classes. Students calibrate their tasting in real time, answer keys stay on the server, and each sheet is scored point by point at the reveal. Demoed to the program, revised to its requests, dry-run tested, and now used live in every class of a Chicago wine professional program.";
 /** The four wine-journal entries, in order. Their status labels are the spec's, verbatim. */
 const WINE_ENTRIES = [
-  { anchor: "cellar", status: "Live demo" },
-  { anchor: "atlas", status: "Live" },
-  { anchor: "prints", status: "Studio live · ordering off" },
+  { anchor: "3d-cellar", status: "Live demo" },
+  { anchor: "wine-atlas", status: "Live" },
+  { anchor: "map-prints", status: "Studio live · ordering off" },
   { anchor: "sommelier", status: "In development" },
 ];
 /** Words the wine copy must never use: overclaims, the school's name, plans Andrew keeps private. */
@@ -147,12 +149,16 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
     "content/copy-portfolio-manager.md",
     "content/copy-segmentation-dashboard.md",
     "content/copy-catalog-pipelines.md",
+    "content/copy-wine-platform.md",
+  "content/copy-wine-platform.md",
     "content/architecture-matrix.md",
     "src/pages/index.astro",
     "src/pages/projects/10k-kb.astro",
     "src/pages/projects/portfolio-manager.astro",
     "src/pages/projects/segmentation-dashboard.astro",
     "src/pages/projects/catalog-pipelines.astro",
+    "src/pages/projects/wine-platform.astro",
+  "src/pages/projects/wine-platform.astro",
     "src/components/EvalsLedger.astro",
     "src/components/ProofStrip.astro",
     "src/components/WorkCard.astro",

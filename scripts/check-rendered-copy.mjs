@@ -14,6 +14,7 @@ export const PRODUCTION_BANNED_PAGES = [
   "projects/portfolio-manager/index.html",
   "projects/segmentation-dashboard/index.html",
   "projects/catalog-pipelines/index.html",
+  "projects/wine-platform/index.html",
 ];
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

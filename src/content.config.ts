@@ -53,7 +53,7 @@ const entry = z.object({
   summary: z.string(),
   status: z.enum(ENTRY_STATUSES),
   // The id of the entry's section on the card's case study.
-  anchor: z.string().regex(/^[a-z][a-z0-9-]*$/),
+  anchor: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
 });
 
 // A product card in the independent-products section: either one summary, or entries that replace it.

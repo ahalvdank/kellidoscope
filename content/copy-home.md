@@ -119,15 +119,15 @@ builds:
         - name: 3D cellar
           summary: A Three.js cellar of bottle models with photo labels, where a usable photo exists.
           status: Live demo
-          anchor: cellar
+          anchor: 3d-cellar
         - name: Wine atlas
           summary: A MapLibre atlas of wine regions on 3D terrain.
           status: Live
-          anchor: atlas
+          anchor: wine-atlas
         - name: Map prints
           summary: Poster studio for region maps; checkout and fulfilment code built, tested only against stand-ins.
           status: Studio live · ordering off
-          anchor: prints
+          anchor: map-prints
         - name: Sommelier
           summary: Offline knowledge base built from four wine reference books.
           status: In development

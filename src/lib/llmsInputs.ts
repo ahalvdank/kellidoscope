@@ -39,7 +39,7 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
     github: siteConfig.github,
     resumePath: siteConfig.resumePath,
     title: data.title,
-    hero: data.hero,
+    hero: { ...data.hero, credentials: data.hero.credentials.map((credential) => credential.text) },
     flagships: data.flagships,
     background: data.background,
     howIBuild: data.howIBuild,

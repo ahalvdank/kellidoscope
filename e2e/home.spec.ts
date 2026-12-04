@@ -61,6 +61,18 @@ test("phone: the headline is on the first screen beside a small portrait", async
   expect(await page.getByRole("img", { name: "Andrew Kell" }).boundingBox()).toMatchObject({ width: 72, height: 72 });
 });
 
+test("the credential row shows four logos that load, each named for screen readers", async ({ page }) => {
+  await page.goto("/");
+  const logos = page.getByRole("list", { name: "Credentials" }).getByRole("img");
+  await expect(logos).toHaveCount(4);
+  for (const name of ["Georgia Tech ChemE", "Ex-ExxonMobil", "Ex-McMaster-Carr", "Kellogg MBA '26"]) {
+    const logo = page.getByRole("img", { name });
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth), name).toBeGreaterThan(0);
+  }
+  const llms = await (await page.request.get("/llms.txt")).text();
+  expect(llms).toContain("Georgia Tech ChemE · Ex-ExxonMobil · Ex-McMaster-Carr · Kellogg MBA '26");
+});
+
 test("anchor jumps are smooth only when motion is welcome, and nothing snaps", async ({ page }) => {
   const style = () => page.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.documentElement).scrollSnapType]);
   await page.emulateMedia({ reducedMotion: "no-preference" });

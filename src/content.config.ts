@@ -58,7 +58,8 @@ const copy = defineCollection({
       .object({
         headline: z.string(),
         subhead: z.string(),
-        credentials: z.array(z.string()).min(1),
+        // `text` is what machines read (the logo's alt text, llms files); `note` is the caption under the logo.
+        credentials: z.array(z.object({ text: z.string(), logo: z.string(), note: z.string() })).min(1),
         cta: textLink,
         secondaryCta: textLink,
       })

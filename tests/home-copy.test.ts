@@ -19,10 +19,18 @@ const HERO = `hero:
   headline: Engineer. Operator. Investor. Built to own the whole stack.
   subhead: Most initiatives stall between the executives who own the economics and the engineers who build the systems. I work across both. I look for failure modes early, translate between strategy and the details, and use AI to ship grounded solutions much faster.
   credentials:
-    - Georgia Tech ChemE
-    - Ex-ExxonMobil
-    - Ex-McMaster-Carr
-    - Kellogg MBA '26
+    - text: Georgia Tech ChemE
+      logo: /logos/georgia-tech.svg
+      note: ChemE
+    - text: Ex-ExxonMobil
+      logo: /logos/exxonmobil.svg
+      note: Former
+    - text: Ex-McMaster-Carr
+      logo: /logos/mcmaster-carr.svg
+      note: Former
+    - text: Kellogg MBA '26
+      logo: /logos/kellogg.svg
+      note: MBA '26
   cta:
     label: Inspect 10-K Query Traces
     href: /demos/10k-kb

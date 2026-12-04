@@ -77,8 +77,8 @@ function darkRules(root) {
   }
   // The typography plugin writes its own hex colors, so prose is re-colored here. Code blocks stay dark.
   rules[`${root} .prose`] = Object.fromEntries(Object.entries(PROSE_DARK).map(([key, value]) => [`--tw-prose-${key}`, value]));
-  // Company and school logos keep their own colors, so each sits on a light chip.
-  rules[`${root} .logo-chip`] = { "background-color": "#f8fafc", "border-radius": "6px", padding: "4px 6px", "box-sizing": "content-box" };
+  // Dark logo marks (green, purple) turn white on the dark canvas; gold and red read as they are.
+  rules[`${root} .logo-knockout`] = { filter: "brightness(0) invert(1)", opacity: "0.9" };
   return rules;
 }
 

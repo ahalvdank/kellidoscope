@@ -1,5 +1,6 @@
 ---
 import NavGroups from "./NavGroups.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { siteConfig } from "../data/siteConfig";
 import { findHeadshot } from "../lib/assets";
 
@@ -104,6 +105,7 @@ const ICON_PATHS = {
       >
         Résumé
       </a>
+      <ThemeToggle />
       {
         (
           [

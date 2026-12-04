@@ -161,7 +161,7 @@ test.describe("Selected work and background links", () => {
     await expect(page.locator("main")).not.toContainText("See the work:");
     await expect(page.locator('#background li[data-track="Full-Time Operating"]')).toHaveCount(2);
     await expect(page.locator('#background li[data-track="MBA Investing"]')).toHaveCount(2);
-    await expect(page.locator('#background li[data-track="Part-Time Investing"]').filter({ hasText: "Early-stage CPG venture fund" })).toHaveCount(1);
+    await expect(page.locator('#background li[data-track="Part-Time Investing"]').filter({ hasText: "Beckett Industries" })).toHaveCount(1);
     for (const path of PAGES) expect((await request.get(`${path}/`)).status(), path).toBe(200);
   });
 

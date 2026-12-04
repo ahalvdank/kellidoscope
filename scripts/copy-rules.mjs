@@ -35,9 +35,13 @@ const RESUME_EXEMPT = new Set(["vendor-or-deal-figure"]);
 const RENDERED_RULES = [
   ["stale-8-company-sample", (t) => /8[- ]compan|16[- ]filing|16 10-Ks/i.test(t)],
   ["blind-tasting-repo-stats", (t) => /68 test files/i.test(t)],
-  // The site calls the fund platform "VC diligence"; the employer name appears only on the résumé PDF.
+  // The site calls the fund platform "VC diligence". The employer is named only where the work history
+  // lists it (opts.employer); everywhere else, and in any other form, the name is banned.
   ["fund-name", (t) => /beckett/i.test(t)],
 ];
+
+/** The employer as the work history lists it. */
+export const EMPLOYER_NAME = "Beckett Industries";
 
 /** "production" is banned for the 10-K KB and the portfolio manager (the VC diligence case study may use it). */
 const PRODUCTION_RULE = ["production", (t) => /production/i.test(t)];
@@ -45,15 +49,16 @@ const PRODUCTION_RULE = ["production", (t) => /production/i.test(t)];
 /**
  * Ids of the rules a text breaks.
  * @param {string} text copy to check
- * @param {{ rendered?: boolean, production?: boolean, resume?: boolean }} [opts] rendered: also apply the
+ * @param {{ rendered?: boolean, production?: boolean, resume?: boolean, employer?: boolean }} [opts]
+ *   employer: the text lists the work history, so it may name the employer as EMPLOYER_NAME; rendered: also apply the
  *   site-copy rules; production: also ban the word "production"; resume: the public résumé PDF's text,
  *   which keeps the deal figures Andrew approved for it (2026-11-23) but is held to every other rule
  * @returns {string[]} violated rule ids, [] when clean
  */
-export function copyViolations(text, { rendered = false, production = false, resume = false } = {}) {
+export function copyViolations(text, { rendered = false, production = false, resume = false, employer = false } = {}) {
   const rules = [...GLOBAL_RULES, ...(rendered ? RENDERED_RULES : []), ...(production ? [PRODUCTION_RULE] : [])];
   return rules
     .filter(([id]) => !(resume && RESUME_EXEMPT.has(id)))
-    .filter(([, broken]) => broken(text))
+    .filter(([id, broken]) => broken(employer && id === "fund-name" ? text.split(EMPLOYER_NAME).join("") : text))
     .map(([id]) => id);
 }

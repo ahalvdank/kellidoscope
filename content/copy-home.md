@@ -54,8 +54,8 @@ background:
       dates: Sep 2026 – Dec 2026
       track: MBA Investing
       summary: "Supporting the **Fund IV staffing thesis**: location-quotient market sizing, a quantitative scorecard that ranks hundreds of staffing firms per metro, and reusable AI screening workflows (Claude skills) so the deal team can keep screening after the internship."
-    - org: Early-stage CPG venture fund (Fund I)
-      title: Senior Associate (part-time)
+    - org: Beckett Industries
+      title: Senior Associate (part-time), early-stage CPG venture fund (Fund I)
       dates: Mar 2025 – present
       track: Part-Time Investing
       summary: Led deal diligence, IC memos and partner recommendations, and built Fund I's portfolio construction and return model. Designed, directed and approved the fund's multi-agent diligence platform, cutting average diligence time from **~60 hours per deal to ~25**.

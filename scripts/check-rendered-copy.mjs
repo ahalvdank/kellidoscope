@@ -64,7 +64,7 @@ export function checkRenderedCopy(distDir) {
     if (rel.startsWith("demos/")) continue;
     const text = visibleText(readFileSync(file, "utf8"));
     const production = PRODUCTION_BANNED_PAGES.includes(rel);
-    for (const rule of copyViolations(text, { rendered: true, production })) offenders.push(`${rel}:${rule}`);
+    for (const rule of copyViolations(text, { rendered: true, production, employer: rel === "index.html" })) offenders.push(`${rel}:${rule}`);
   }
   return offenders.sort();
 }

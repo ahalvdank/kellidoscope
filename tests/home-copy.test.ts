@@ -82,7 +82,7 @@ describe("home page structure", () => {
     const roles = [...block("background").matchAll(/^ {4}- org: (.*)\n(?: {6}.*\n)*? {6}track: (.*)$/gm)];
     expect(roles.map((m) => [m[1], m[2]])).toEqual([
       ["Tyree & D'Angelo Partners", "MBA Investing"],
-      ["Early-stage CPG venture fund (Fund I)", "Part-Time Investing"],
+      ["Beckett Industries", "Part-Time Investing"],
       ["Impact Engine", "MBA Investing"],
       ["McMaster-Carr", "Full-Time Operating"],
       ["ExxonMobil", "Full-Time Operating"],

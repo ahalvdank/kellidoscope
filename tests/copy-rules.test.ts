@@ -81,14 +81,26 @@ describe("global copy rules", () => {
 
 describe("rendered copy rules (sample size, repo statistics)", () => {
   it.each([...PAGE_COPY, ...ASTRO_SOURCES])("%s", (rel) => {
-    expect(copyViolations(read(rel), { rendered: true })).toEqual([]);
+    expect(copyViolations(read(rel), { rendered: true, employer: rel === "content/copy-home.md" })).toEqual([]);
   });
 });
 
-describe("the fund stays unnamed", () => {
-  it("no page or component source names the fund", () => {
+describe("the fund is named only in the work history", () => {
+  it("the home work history names the employer once, as the résumé does", () => {
+    expect(read("content/copy-home.md").match(/beckett[^\n]*/gi)).toEqual(["Beckett Industries"]);
+  });
+
+  it("allows only the full employer name, and only where asked to", () => {
+    const opts = { rendered: true, employer: true };
+    expect(copyViolations("Beckett Industries", opts)).toEqual([]);
+    expect(copyViolations("the Beckett platform", opts)).toEqual(["fund-name"]);
+    expect(copyViolations("Beckett Industries", { rendered: true })).toEqual(["fund-name"]);
+  });
+
+  it("no other page or component source names the fund", () => {
     // Every file under src/ and content/; binary files (images, .DS_Store) hold NUL bytes and are skipped.
     const offending = [...walk("src", ""), ...walk("content", "")].filter((rel) => {
+      if (rel === "content/copy-home.md") return false;
       const bytes = readFileSync(join(ROOT, rel));
       return !bytes.includes(0) && /beckett/i.test(bytes.toString("utf8"));
     });

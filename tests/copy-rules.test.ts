@@ -205,6 +205,8 @@ describe("fixed copy", () => {
     expect(wine).not.toMatch(/^ {6}summary:/m);
     // The demo link is counted as "demo-cellar", like the class-tasting demo's "demo-class".
     expect(wine).toContain("- label: Open the demo collection\n          href: cellarApp\n          event: demo-cellar");
+    // The demo link comes first, so it renders as the primary button (demo clicks are the section's north star).
+    expect(wine.indexOf("label: Open the demo collection")).toBeLessThan(wine.indexOf("label: How it works"));
   });
 
   it("wine copy uses none of the banned overclaims, names or plans, and no sommelier numbers", () => {

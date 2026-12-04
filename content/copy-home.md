@@ -134,11 +134,11 @@ builds:
           status: In development
           anchor: sommelier
       links:
-        - label: How it works
-          href: /projects/wine-platform
         - label: Open the demo collection
           href: cellarApp
           event: demo-cellar
+        - label: How it works
+          href: /projects/wine-platform
     - name: Class tasting
       preview: classTastingPreview
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet

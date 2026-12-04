@@ -106,16 +106,35 @@ howIBuild:
       - title: Strong hypotheses, zero ego
         detail: I look for failure modes before the work starts, test against real data and change course when an approach stops holding up.
 builds:
-  heading: Product experiments
+  heading: Independent products
   subtitle: Full-stack consumer, 3D spatial and multi-user apps built for wine education and collection management.
   cards:
-    - name: Wine journal
+    - name: Wine journal & 3D atlas
       preview: cellarPreview
       previewAlt: Screenshot of the wine journal's 3D cellar
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
-      summary: Full-stack cellar manager pairing tasting notes and inventory tracking with a 3D rack of photo-labeled bottles and an interactive terrain atlas of wine regions.
+      page: /projects/wine-platform
+      entries:
+        - name: 3D cellar
+          summary: A Three.js cellar of bottle models with photo labels, where a usable photo exists.
+          status: Live demo
+          anchor: cellar
+        - name: Wine atlas
+          summary: A MapLibre atlas of wine regions on 3D terrain.
+          status: Live
+          anchor: atlas
+        - name: Map prints
+          summary: Poster studio for region maps; checkout and fulfilment code built, tested only against stand-ins.
+          status: Studio live · ordering off
+          anchor: prints
+        - name: Sommelier
+          summary: Offline knowledge base built from four wine reference books.
+          status: In development
+          anchor: sommelier
       links:
+        - label: How it works →
+          href: /projects/wine-platform
         - label: Open the demo collection
           href: cellarApp
     - name: Class tasting
@@ -123,8 +142,7 @@ builds:
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet
       clip: classTastingClip
       clipCaption: "Screen recording of a staged class on a local copy of the app: invented instructor and students, one wine, reveal and scoring. The instructor's console is on the left, one student's phone on the right."
-      summary: Wine Professional 25-point tasting platform for wine classes. Answer keys are isolated on the server, so students can never read them; each sheet is scored point by point at the reveal, and the class sees an anonymous comparison of answers.
-      status: Built for a Level III class; first pilot not yet run.
+      summary: Replaces paper tasting sheets in wine classes. Students calibrate their tasting in real time, answer keys stay on the server, and each sheet is scored point by point at the reveal. Demoed to the program, revised to its requests, dry-run tested, and now used live in every class of a Chicago wine professional program.
       links:
         - label: Try the demo class
           href: classTastingDemo
@@ -136,7 +154,7 @@ builds:
       previewAlt: Screenshot of the blind-tasting game
       clip: blindTastingClip
       clipCaption: "Screen recording of the live blind-tasting game, one practice round. The recording script simulated the phone's motion sensors for the swirl, nose and sip."
-      summary: "Phone-motion practice app for the Wine Professional Level III deductive tasting exam: swirl, nose and sip a simulated glass, submit your tasting sheet and get a 25-point rubric breakdown."
+      summary: "Practice deductive tasting without the cost of frequent in-person blind tastings. You can't smell through a phone, so the game uses visual aroma cues as the nearest stand-in: swirl, nose and sip a simulated glass, fill in the sheet and get a 25-point breakdown."
       links:
         - label: Play it
           href: blindTastingApp

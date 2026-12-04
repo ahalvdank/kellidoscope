@@ -45,6 +45,28 @@ const card = z.object({
   links: z.array(link).min(1),
 });
 
+// One part of a product shown on its home card, with a status a visitor can trust. Flipping a part to live is a one-line
+// change here in the copy; the home card, its case study and llms.txt all read it.
+const ENTRY_STATUSES = ["Live demo", "Live", "Studio live · ordering off", "In development"] as const;
+const entry = z.object({
+  name: z.string(),
+  summary: z.string(),
+  status: z.enum(ENTRY_STATUSES),
+  // The id of the entry's section on the card's case study.
+  anchor: z.string().regex(/^[a-z][a-z0-9-]*$/),
+});
+
+// A product card in the independent-products section: either one summary, or entries that replace it.
+const buildCard = card
+  .extend({
+    summary: z.string().optional(),
+    entries: z.array(entry).min(1).optional(),
+    // The card's case study, which its entries link into.
+    page: z.string().startsWith("/projects/").optional(),
+  })
+  .refine((c) => Boolean(c.summary) !== Boolean(c.entries), { message: "a build card has a summary or entries, not both" })
+  .refine((c) => !c.entries || Boolean(c.page), { message: "a card with entries needs the page they link into" });
+
 const textLink = link.pick({ label: true, href: true });
 
 const copy = defineCollection({
@@ -94,7 +116,7 @@ const copy = defineCollection({
         principles: z.object({ heading: z.string(), items: z.array(z.object({ title: z.string(), detail: z.string() })).min(1) }),
       })
       .optional(),
-    builds: z.object({ heading: z.string(), subtitle: z.string(), cards: z.array(card) }).optional(),
+    builds: z.object({ heading: z.string(), subtitle: z.string(), cards: z.array(buildCard) }).optional(),
     contact: z.object({ heading: z.string(), body: z.string() }).optional(),
   }),
 });

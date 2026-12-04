@@ -36,6 +36,7 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
         values, so its CSP hash differs between local and Vercel builds; 'self' already allows this. */}
     <script is:inline defer src="/_vercel/insights/script.js"></script>
     <script is:inline defer src="/scripts/click-tracking.js"></script>
+    <script is:inline defer src="/scripts/nav-menu.js"></script>
     {jsonLd && <JsonLd data={jsonLd} />}
     <script
       is:inline

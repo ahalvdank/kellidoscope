@@ -25,11 +25,11 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
   test("links are reachable through the <details> menu", async ({ page }) => {
     await page.goto("/");
     const bar = page.locator("header.site-topbar");
-    const menu = bar.locator("details");
+    const menu = bar.locator("details.site-menu");
     await expect(menu).toHaveCount(1);
     // Closed: the page links are not exposed.
     await expect(bar.getByRole("link", { name: "Query Traces" })).toBeHidden();
-    await menu.locator("summary").click();
+    await menu.locator("> summary").click();
     await expect(menu).toHaveAttribute("open", "");
     for (const [name, href] of [
       ["Work", "/#work"],
@@ -51,7 +51,7 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
   test("the menu does not exist at desktop width", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    await expect(page.locator("header.site-topbar details")).toBeHidden();
+    await expect(page.locator("header.site-topbar details.site-menu")).toBeHidden();
     await expect(page.locator("header.site-topbar").getByRole("link", { name: "Query Traces" })).toBeVisible();
   });
 });
@@ -63,7 +63,7 @@ for (const width of [390, 640, 660, 700, 767, 768, 820, 1024, 1280]) {
     const m = await page.locator("header.site-topbar").evaluate((bar) => {
       const visible = [...bar.querySelectorAll("a, summary")].filter((el) => {
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && !el.closest("details nav");
+        return r.width > 0 && r.height > 0 && !el.closest("details nav, details > div");
       });
       const boxes = visible.map((el) => ({ text: (el.textContent ?? "").trim() || el.getAttribute("aria-label"), r: el.getBoundingClientRect(), lines: el.getClientRects().length }));
       boxes.sort((a, b) => a.r.left - b.r.left);
@@ -94,7 +94,7 @@ for (const size of [
     const bar = page.locator("header.site-topbar");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    if (await bar.locator("summary").isVisible()) await bar.locator("summary").click();
+    if (await bar.locator(".site-menu > summary").isVisible()) await bar.locator(".site-menu > summary").click();
     await bar.getByRole("link", { name: "Work", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     const heading = page.locator("#work h2").first();
@@ -108,7 +108,7 @@ for (const size of [
 test("phone: tapping Work on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");
   const bar = page.locator("header.site-topbar");
-  await bar.locator("summary").click();
+  await bar.locator(".site-menu > summary").click();
   await bar.getByRole("link", { name: "Work", exact: true }).click();
   await expect(page).toHaveURL(/\/#work$/);
   const heading = page.locator("#work h2").first();
@@ -127,7 +127,7 @@ test("phone: tapping Work on Home with the menu open leaves the heading uncovere
 test("phone: tapping Contact on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");
   const bar = page.locator("header.site-topbar");
-  await bar.locator("summary").click();
+  await bar.locator(".site-menu > summary").click();
   await bar.getByRole("link", { name: "Contact", exact: true }).click();
   await expect(page).toHaveURL(/\/#contact$/);
   const heading = page.locator("#contact h2").first();

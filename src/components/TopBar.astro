@@ -1,10 +1,14 @@
 ---
+import NavGroups from "./NavGroups.astro";
 import { siteConfig } from "../data/siteConfig";
+import { findHeadshot } from "../lib/assets";
 
 interface Props {
   tier?: "editorial" | "workspace";
 }
 const { tier = "editorial" } = Astro.props;
+// The small portrait shows only while the full one exists.
+const thumb = findHeadshot() && "/headshot-thumb.jpg";
 const bgClass = tier === "workspace" ? "bg-workspace-surface" : "bg-editorial-bg";
 
 /** Home-page sections plus the trace explorer. Section links are absolute so they work from any page. */
@@ -22,22 +26,44 @@ const ICON_PATHS = {
 
 <header class={`site-topbar sticky top-0 z-30 border-b border-editorial-border ${bgClass} backdrop-blur`}>
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
-    <a href="/" class="justify-self-start whitespace-nowrap text-sm font-semibold tracking-tight text-editorial-ink hover:text-editorial-accent">
+    <a href="/" class="flex items-center gap-2 justify-self-start whitespace-nowrap text-sm font-semibold tracking-tight text-editorial-ink hover:text-editorial-accent">
+      {/* Decorative: the name beside it is the link's text. */}
+      {thumb && <img src={thumb} alt="" width="28" height="28" class="h-7 w-7 rounded-full border border-editorial-border object-cover" />}
       Andrew Kell
     </a>
     <nav aria-label="Primary" class="hidden items-center gap-6 whitespace-nowrap text-sm text-editorial-muted md:flex">
       {
-        NAV.map((item) => (
-          <a href={item.href} class={item.accent ? "font-medium text-editorial-accent hover:underline" : "hover:text-editorial-ink"}>
-            {item.label}
-          </a>
-        ))
+        NAV.map((item) => {
+          const link = (
+            <a href={item.href} class={item.accent ? "font-medium text-editorial-accent hover:underline" : "hover:text-editorial-ink"}>
+              {item.label}
+            </a>
+          );
+          if (item.label !== "Work") return link;
+          // Work still goes to Selected work; the arrow beside it opens every page and demo.
+          return (
+            <div class="relative flex items-center gap-2">
+              {link}
+              <details class="group/work" data-menu>
+                <summary
+                  aria-label="All pages and demos"
+                  class="flex h-6 w-6 cursor-pointer list-none items-center justify-center rounded hover:bg-slate-100 hover:text-editorial-ink marker:hidden [&::-webkit-details-marker]:hidden"
+                >
+                  <span aria-hidden="true" class="inline-block text-base leading-none transition-transform group-open/work:rotate-180">▾</span>
+                </summary>
+                <div class="absolute left-1/2 top-full mt-3 grid w-[36rem] -translate-x-1/3 grid-cols-3 gap-5 whitespace-normal rounded-lg border border-editorial-border bg-white p-4 text-sm shadow-lg">
+                  <NavGroups />
+                </div>
+              </details>
+            </div>
+          );
+        })
       }
     </nav>
 
     <div class="flex items-center gap-3 justify-self-end text-xs sm:text-sm">
       <!-- Phone and small-tablet menu: native <details>, so it works with JavaScript off. Hidden from md: up, where the inline nav shows (below md the section links do not fit on one line). -->
-      <details class="group md:hidden">
+      <details class="site-menu group md:hidden" data-menu>
         <summary
           class="cursor-pointer list-none rounded border border-editorial-border px-2.5 py-1 font-medium text-editorial-ink marker:hidden [&::-webkit-details-marker]:hidden"
         >
@@ -45,13 +71,23 @@ const ICON_PATHS = {
         </summary>
         <nav
           aria-label="Mobile"
-          class="absolute inset-x-0 top-full flex flex-col border-b border-editorial-border bg-editorial-bg px-4 py-2 text-sm shadow-md"
+          class="absolute inset-x-0 top-full flex max-h-[calc(100svh-4rem)] flex-col overflow-y-auto border-b border-editorial-border bg-editorial-bg px-4 py-2 text-sm shadow-md"
         >
           {
             NAV.map((item) => (
-              <a href={item.href} class={item.accent ? "py-2 font-medium text-editorial-accent" : "py-2 text-editorial-ink"}>
-                {item.label}
-              </a>
+              <>
+                <a href={item.href} class={item.accent ? "py-2 font-medium text-editorial-accent" : "py-2 text-editorial-ink"}>
+                  {item.label}
+                </a>
+                {item.label === "Work" && (
+                  <details class="pl-3">
+                    <summary class="cursor-pointer py-2 text-editorial-muted">All pages and demos</summary>
+                    <div class="space-y-3 pb-2 pl-3">
+                      <NavGroups />
+                    </div>
+                  </details>
+                )}
+              </>
             ))
           }
           <a href={siteConfig.resumePath} target="_blank" rel="noopener noreferrer" data-goatcounter-click="resume" class="py-2 text-editorial-muted">Résumé</a>

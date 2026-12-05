@@ -1,5 +1,6 @@
 ---
 import NavGroups from "./NavGroups.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import { siteConfig } from "../data/siteConfig";
 import { findHeadshot } from "../lib/assets";
 
@@ -31,7 +32,7 @@ const ICON_PATHS = {
       {thumb && <img src={thumb} alt="" width="28" height="28" class="h-7 w-7 rounded-full border border-editorial-border object-cover" />}
       Andrew Kell
     </a>
-    <nav aria-label="Primary" class="hidden items-center gap-6 whitespace-nowrap text-sm text-editorial-muted md:flex">
+    <nav aria-label="Primary" class="hidden items-center gap-4 lg:gap-6 whitespace-nowrap text-sm text-editorial-muted md:flex">
       {
         NAV.map((item) => {
           const link = (
@@ -61,7 +62,7 @@ const ICON_PATHS = {
       }
     </nav>
 
-    <div class="flex items-center gap-3 justify-self-end text-xs sm:text-sm">
+    <div class="flex items-center gap-3 justify-self-end text-xs sm:text-sm md:gap-2 lg:gap-3">
       <!-- Phone and small-tablet menu: native <details>, so it works with JavaScript off. Hidden from md: up, where the inline nav shows (below md the section links do not fit on one line). -->
       <details class="site-menu group md:hidden" data-menu>
         <summary
@@ -104,6 +105,7 @@ const ICON_PATHS = {
       >
         Résumé
       </a>
+      <ThemeToggle />
       {
         (
           [

@@ -1,0 +1,23 @@
+---
+// One button cycling System → Light → Dark. It starts hidden and /scripts/theme.js reveals and labels
+// it, so without JavaScript there is no dead control and the page still follows the system.
+const ICON = "h-4 w-4";
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  data-choice="system"
+  hidden
+  class="group/theme inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-editorial-muted hover:bg-slate-100 hover:text-editorial-ink [&[hidden]]:hidden"
+>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class={`${ICON} hidden group-data-[choice=system]/theme:block`}>
+    <circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+  </svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class={`${ICON} hidden group-data-[choice=light]/theme:block`}>
+    <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+  </svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" class={`${ICON} hidden group-data-[choice=dark]/theme:block`}>
+    <path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path>
+  </svg>
+</button>

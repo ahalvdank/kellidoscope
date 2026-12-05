@@ -1,4 +1,5 @@
 import typography from "@tailwindcss/typography";
+import { themedColors, themePlugin } from "./theme.mjs";
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -10,6 +11,7 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
+        ...themedColors,
         editorial: {
           bg: "var(--editorial-bg)",
           surface: "var(--editorial-surface)",
@@ -28,5 +30,5 @@ export default {
       },
     },
   },
-  plugins: [typography],
+  plugins: [typography, themePlugin],
 };

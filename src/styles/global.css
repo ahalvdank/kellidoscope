@@ -2,22 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Tier 1: Editorial (Portfolio & Case Studies) */
-  --editorial-bg: #fafaf9;
-  --editorial-surface: #ffffff;
-  --editorial-ink: #0f172a;
-  --editorial-muted: #475569;
-  --editorial-border: #e2e8f0;
-  --editorial-accent: #3730a3;
-
-  /* Tier 2: Workspace (10-K Trace Viewer) */
-  --workspace-bg: #f8fafc;
-  --workspace-surface: #ffffff;
-  --workspace-ink: #0f172a;
-  --workspace-muted: #475569;
-  --workspace-border: #cbd5e1;
-}
+/* Colors for both themes, including --editorial-* and --workspace-*, are defined in theme.mjs. */
 
 @layer base {
   html {

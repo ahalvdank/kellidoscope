@@ -346,7 +346,7 @@ export default function DrillMap({ place, geo, status, onRetry, rows, column, me
         viewBox={scene.viewBox}
         data-level={scene.level}
         data-st={scene.st ?? undefined}
-        className="block h-auto max-h-[36rem] w-full"
+        className="keep-light block h-auto max-h-[36rem] w-full rounded-md bg-white"
       >
         <defs>
           <pattern id={hatchId} width={hatchSize} height={hatchSize} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">

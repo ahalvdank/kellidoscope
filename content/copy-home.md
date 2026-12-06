@@ -10,10 +10,10 @@ hero:
       note: ChemE
     - text: Ex-ExxonMobil
       logo: /logos/exxonmobil.svg
-      note: Former
+      note: 2018–23
     - text: Ex-McMaster-Carr
       logo: /logos/mcmaster-carr.svg
-      note: Former
+      note: 2023–26
     - text: Kellogg MBA '26
       logo: /logos/kellogg.svg
       note: MBA '26
@@ -48,7 +48,7 @@ flagships:
     preview: catalogQaPreview
     previewAlt: Screenshot of the catalog QA view, which checks each attribute against the product pages it came from
     metric: ~75% less copy effort
-    status: Part of a wider system run on 10 pilots
+    status: 10-pilot system
     summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
     links:
       - label: See the pipelines

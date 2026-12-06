@@ -24,10 +24,10 @@ const HERO = `hero:
       note: ChemE
     - text: Ex-ExxonMobil
       logo: /logos/exxonmobil.svg
-      note: Former
+      note: 2018–23
     - text: Ex-McMaster-Carr
       logo: /logos/mcmaster-carr.svg
-      note: Former
+      note: 2023–26
     - text: Kellogg MBA '26
       logo: /logos/kellogg.svg
       note: MBA '26

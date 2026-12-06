@@ -90,31 +90,31 @@ describe("ProjectCard layout", () => {
     });
     const anchors = html.match(/<a\b[^>]*>/g)!;
     expect(anchors).toHaveLength(2);
-    expect(anchors[0]).toMatch(/class="[^"]*\bbg-editorial-accent\b[^"]*\bpx-3\b/);
+    expect(anchors[0]).toMatch(/class="[^"]*\bbg-editorial-btn\b[^"]*\bpx-3\b/);
     expect(anchors[0]).toMatch(/\brounded-md\b/);
-    expect(anchors[1]).not.toContain("bg-editorial-accent");
+    expect(anchors[1]).not.toContain("bg-editorial-btn");
     expect(anchors[1]).toMatch(/class="[^"]*hover:underline/);
   });
 });
 
 describe("ProjectCard class-tasting links", () => {
-  it("renders 'Try the demo class' as the counted primary button, then 'See how it works' as a text link", async () => {
+  it("renders 'Try demo' as the counted primary button, then 'Overview' as a text link", async () => {
     const html = await render({
       name: "Class tasting",
       links: [
-        { label: "Try the demo class", href: "classTastingDemo", event: "demo-class" },
-        { label: "See how it works", href: "classTastingApp" },
+        { label: "Try demo", href: "classTastingDemo", event: "demo-class" },
+        { label: "Overview", href: "classTastingApp" },
       ],
     });
     const anchors = html.match(/<a\b[^>]*>[^<]*/g)!;
     expect(anchors).toHaveLength(2);
     expect(anchors[0]).toContain('href="https://class-tasting.kellidoscope.com/demo"');
     expect(anchors[0]).toContain('data-goatcounter-click="demo-class"');
-    expect(anchors[0]).toContain("bg-editorial-accent");
-    expect(anchors[0]).toContain("Try the demo class");
+    expect(anchors[0]).toContain("bg-editorial-btn");
+    expect(anchors[0]).toContain("Try demo");
     expect(anchors[1]).toContain('href="https://class-tasting.kellidoscope.com"');
     expect(anchors[1]).not.toContain("data-goatcounter-click");
-    expect(anchors[1]).toContain("See how it works");
+    expect(anchors[1]).toContain("Overview");
   });
 });
 
@@ -161,5 +161,18 @@ describe("ProjectCard feature card with entries", () => {
   it("a horizontal secondary card is a row from sm too, and a flagship never is", async () => {
     expect(await render({ thumbnail: "/media/blind-tasting-thumb.jpg", horizontal: true })).toMatch(/<article\b[^>]*class="[^"]*\bsm:flex-row\b/);
     expect(await render({ size: "flagship", thumbnail: "/media/blind-tasting-thumb.jpg" })).not.toContain("sm:flex-row");
+  });
+});
+
+describe("ProjectCard dark-mode dimming", () => {
+  const THUMB = "/media/blind-tasting-thumb.jpg";
+  const img = (html: string) => html.match(/<img\b[^>]*>/)![0];
+
+  it("leaves the image unfiltered by default (dark captures stay as they are)", async () => {
+    expect(img(await render({ thumbnail: THUMB }))).not.toContain("dim-in-dark");
+  });
+
+  it("dims a stark white capture in dark when the card opts in", async () => {
+    expect(img(await render({ thumbnail: THUMB, dimInDark: true }))).toMatch(/class="[^"]*\bdim-in-dark\b/);
   });
 });

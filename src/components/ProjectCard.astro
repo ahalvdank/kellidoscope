@@ -20,6 +20,8 @@ interface Props {
   /** A 4:5 crop of the thumbnail, used from sm up where the image sits in a narrow column beside the text. */
   thumbnailPortrait?: string | null;
   thumbnailAlt?: string;
+  /** Lower a stark white capture in dark mode; dark captures stay unfiltered. */
+  dimInDark?: boolean;
   status?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
   /** "feature" is a full-width card that lists its entries; it is always horizontal from the sm breakpoint. */
@@ -35,7 +37,7 @@ interface Props {
    */
   recording?: { src: string; poster: string | null; caption: string } | null;
 }
-const { name, summary, metric, thumbnail, thumbnailPortrait = null, thumbnailAlt = "", status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
+const { name, summary, metric, thumbnail, thumbnailPortrait = null, thumbnailAlt = "", dimInDark = false, status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
 const horizontal = size === "feature" || (size === "secondary" && Astro.props.horizontal === true);
 const compact = size !== "flagship";
 // Green only for a part a visitor can use today; anything not launched reads in neutral grey.
@@ -70,7 +72,7 @@ const triggerData = recording
       <div class={imageBox}>
         <picture>
           {showPortrait && <source media="(min-width: 640px)" srcset={thumbnailPortrait!} />}
-          <img src={thumbnail} alt={thumbnailAlt} width="1280" height="720" loading="lazy" class={`w-full object-cover ${compact ? "aspect-[16/9]" : "aspect-[16/10]"} ${imageFit}`} />
+          <img src={thumbnail} alt={thumbnailAlt} width="1280" height="720" loading="lazy" class:list={["w-full object-cover", compact ? "aspect-[16/9]" : "aspect-[16/10]", imageFit, { "dim-in-dark": dimInDark }]} />
         </picture>
       </div>
     )

@@ -12,10 +12,15 @@ interface Props {
   status?: string;
   /** Site path of the card's preview image, already resolved from its siteConfig *Preview key; null hides the strip. */
   thumbnail?: string | null;
+  /** The same view captured in dark mode; shown instead of the light capture when the page is dark. */
+  thumbnailDark?: string | null;
+  /** Lower a stark white capture in dark mode (only when it has no dark twin). */
+  dimInDark?: boolean;
   thumbnailAlt?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
 }
-const { name, summary, metric, status, thumbnail = null, thumbnailAlt = "", links } = Astro.props;
+const { name, summary, metric, status, thumbnail = null, thumbnailDark = null, dimInDark = false, thumbnailAlt = "", links } = Astro.props;
+const IMG = "aspect-[16/7] w-full object-cover object-top";
 const counted = links.map((link) => ({ ...link, event: link.event ?? ("work-card" as const) }));
 ---
 
@@ -23,7 +28,14 @@ const counted = links.map((link) => ({ ...link, event: link.event ?? ("work-card
   {
     thumbnail && (
       <div class="border-b border-editorial-border bg-slate-100">
-        <img src={thumbnail} alt={thumbnailAlt} width="1280" height="560" loading="lazy" class="dim-in-dark aspect-[16/7] w-full object-cover object-top" />
+        {thumbnailDark ? (
+          <>
+            <img src={thumbnail} alt={thumbnailAlt} width="1280" height="560" loading="lazy" class={`light-only ${IMG}`} />
+            <img src={thumbnailDark} alt={thumbnailAlt} width="1280" height="560" loading="lazy" class={`dark-only ${IMG}`} />
+          </>
+        ) : (
+          <img src={thumbnail} alt={thumbnailAlt} width="1280" height="560" loading="lazy" class:list={[IMG, { "dim-in-dark": dimInDark }]} />
+        )}
       </div>
     )
   }

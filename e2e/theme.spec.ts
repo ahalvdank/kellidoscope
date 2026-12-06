@@ -134,3 +134,14 @@ for (const path of PAGES) {
     expect(await lowContrast(page)).toEqual([]);
   });
 }
+
+test("the Kellogg logo is Kellogg's official purple lockup in light and its official white lockup in dark", async ({ page }) => {
+  for (const [colorScheme, file] of [["light", "/logos/kellogg.png"], ["dark", "/logos/kellogg-white.png"]] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const kellogg = page.getByRole("list", { name: "Credentials" }).getByRole("img", { name: "Kellogg MBA '26" });
+    await expect(kellogg, colorScheme).toHaveCount(1);
+    await expect(kellogg, colorScheme).toHaveAttribute("src", file);
+    await expect.poll(() => kellogg.evaluate((img: HTMLImageElement) => img.naturalWidth), colorScheme).toBeGreaterThan(0);
+  }
+});

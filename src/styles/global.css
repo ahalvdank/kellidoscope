@@ -31,14 +31,33 @@
   }
 }
 
-/* Bright light-mode captures sit a touch lower on the obsidian dark cards so they do not glare. */
+/* Theme-matched media, with the same selectors as theme.mjs: dark follows the system unless the visitor picked
+   light, and picking dark wins. Screen only, so printing always shows the light capture, undimmed.
+   .light-only / .dark-only swap a pair of captures; .dim-in-dark lowers a stark white capture that has no dark twin. */
+.dark-only {
+  display: none;
+}
 @media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .light-only {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .dark-only {
+    display: block;
+  }
   :root:not([data-theme="light"]) .dim-in-dark {
-    filter: brightness(0.94);
+    filter: brightness(0.88);
   }
 }
-:root[data-theme="dark"] .dim-in-dark {
-  filter: brightness(0.94);
+@media screen {
+  :root[data-theme="dark"] .light-only {
+    display: none;
+  }
+  :root[data-theme="dark"] .dark-only {
+    display: block;
+  }
+  :root[data-theme="dark"] .dim-in-dark {
+    filter: brightness(0.88);
+  }
 }
 
 /* Motion: short ease-out transitions, and only when the visitor has not asked for less motion. */

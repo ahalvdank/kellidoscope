@@ -33,12 +33,16 @@ const SURFACES = {
   light: {
     "--editorial-bg": "#ffffff", "--editorial-band": "#f5f6f8", "--editorial-surface": "#ffffff", "--editorial-ink": "#0f172a",
     "--editorial-muted": "#475569", "--editorial-border": "#e2e8f0", "--editorial-accent": "#7c2d37", "--editorial-accent-tint": "#fdf2f4",
+    "--editorial-btn": "#7c2d37", "--editorial-btn-ink": "#ffffff", "--editorial-btn-edge": "#7c2d37",
     "--workspace-bg": "#f8fafc", "--workspace-surface": "#ffffff", "--workspace-ink": "#0f172a",
     "--workspace-muted": "#475569", "--workspace-border": "#cbd5e1",
   },
   dark: {
     "--editorial-bg": "#0d0f12", "--editorial-band": "#12151b", "--editorial-surface": "#161a22", "--editorial-ink": "#e2e6ec",
     "--editorial-muted": "#a6afbd", "--editorial-border": "#262b36", "--editorial-accent": "#fda4af", "--editorial-accent-tint": "#2a1419",
+    // Filled buttons stay deep oxblood with white text (7.17:1); the #fda4af accent is for links and rules only.
+    // The edge (oxblood-500) gives the button a 3.12:1 boundary against the #161a22 cards.
+    "--editorial-btn": "#963745", "--editorial-btn-ink": "#ffffff", "--editorial-btn-edge": "#b04257",
     "--workspace-bg": "#0d0f12", "--workspace-surface": "#161a22", "--workspace-ink": "#e2e6ec",
     "--workspace-muted": "#a6afbd", "--workspace-border": "#3a4150",
   },

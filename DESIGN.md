@@ -27,6 +27,9 @@ Do not drift back to default indigo, Inter-only headings, warm stone backgrounds
 | `--editorial-muted` | `#475569` | `#a6afbd` |
 | `--editorial-accent` | `#7c2d37` | `#fda4af` |
 | `--editorial-accent-tint` (highlighted stage) | `#fdf2f4` | `#2a1419` |
+| `--editorial-btn` (filled buttons and badges) | `#7c2d37` | `#963745` |
+| `--editorial-btn-ink` (text on a filled button) | `#ffffff` | `#ffffff` |
+| `--editorial-btn-edge` (inset ring on a filled button) | `#7c2d37` | `#b04257` |
 
 - The accent family is the `oxblood` palette (`CUSTOM_PALETTES` in `theme.mjs`). There is no `indigo` palette; do not add one.
 - Dark neutrals are cool charcoal, not navy, so the warm `#fda4af` reads balanced.
@@ -34,7 +37,17 @@ Do not drift back to default indigo, Inter-only headings, warm stone backgrounds
   Change an SVG color and its `DIAGRAM_DARK` entry together.
 - Category colors (the catalog flow's purple LLM node, the entity buckets) are data encodings, not accents. They stay distinct hues.
 - Logos keep their own colors in both themes. Never recolor them or box them.
-- Every `bg-editorial-accent text-white` pair must pass WCAG AA in both themes (`e2e/theme.spec.ts` checks text contrast).
+- In dark mode a logo may be swapped for its owner's official dark-surface (white or light) wordmark, as a `.light-only` /
+  `.dark-only` pair. Only an official asset from the owner's brand guidelines qualifies; never a recolor, filter or knockout
+  we make. Show a light/dark mockup before shipping a swap. Kellogg ships this way (approved 2026-12-06): Kellogg's official
+  horizontal lockup, purple `kellogg.png` in light and white `kellogg-white.png` in dark (white is 19.19:1 on `#0d0f12`; the
+  purple was 1.82:1). Both are PNGs trimmed from the 2026 `KSM-Primary-Logo.zip` on kellogg.northwestern.edu/brand-tools/logos,
+  rendered at 4x (64px tall) because no SVG is supplied. Set `logoDark` on the credential in `content/copy-home.md`.
+- Filled buttons, CTAs and badges use `bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge`, never
+  `bg-editorial-accent`. In dark the button stays deep oxblood with white text (7.17:1); the ring (3.12:1 against the `#161a22`
+  card) gives its edge the 3:1 a component boundary needs. `text-white` is not used on fills: `white` is the dark card surface in dark.
+- `--editorial-accent` (`#fda4af` in dark) is for text links, thin rules and schematic borders only.
+- Every text-on-fill pair must pass WCAG AA in both themes (`e2e/theme.spec.ts` checks text contrast).
 
 ## Typography
 
@@ -52,8 +65,11 @@ Do not drift back to default indigo, Inter-only headings, warm stone backgrounds
 - `rounded-full` only for the 28px nav avatar, the `ThemeToggle` icon button and decorative window-chrome dots.
 - No decorative left-border stripes or boxed tag pills. Use hairline dividers and whitespace.
 - Selected work cards: framed 16:7 preview strip, then a hairline meta bar (bold metric left, plain status right).
-- Bright light-mode captures get a 1px `border-editorial-border` frame and the `dim-in-dark` class (`brightness(0.94)` in
-  dark). Dark captures (the cellar and atlas) stay unfiltered.
+- Captures follow the theme. Where a view exists in both themes, ship both and pair them with `.light-only` / `.dark-only`
+  (the Selected work previews; set `previewDark` in the copy). A stark white capture with no dark twin opts in to `dim-in-dark`
+  (`brightness(0.88)` in dark; `previewDim: true` in the copy, `dimInDark` on a figure). Dark captures (the cellar, the atlas,
+  the portfolio manager) stay unfiltered. All three helpers are screen-only, so print shows the light capture, undimmed.
+- Every image carries its file's real `width` and `height`.
 
 ## Motion
 

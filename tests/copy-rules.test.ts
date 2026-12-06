@@ -227,11 +227,11 @@ describe("fixed copy", () => {
   it("home carries the class-tasting card with its agreed copy", () => {
     const home = read("content/copy-home.md");
     expect(home).toContain(CLASS_TASTING_CARD_SENTENCE);
-    expect(home).toContain("label: See how it works");
+    expect(home).toContain("label: Overview");
     expect(home).toContain("href: classTastingApp");
     // The demo link comes first (it renders as the primary button) and is counted as "demo-class".
-    expect(home).toContain("- label: Try the demo class\n          href: classTastingDemo\n          event: demo-class");
-    expect(home.indexOf("label: Try the demo class")).toBeLessThan(home.indexOf("label: See how it works"));
+    expect(home).toContain("- label: Try demo\n          href: classTastingDemo\n          event: demo-class");
+    expect(home.indexOf("label: Try demo")).toBeLessThan(home.indexOf("label: Overview"));
     // Only the blind-tasting card has a Code link: the class-tasting repo is private.
     expect(home.match(/label: Code/g)).toHaveLength(1);
   });

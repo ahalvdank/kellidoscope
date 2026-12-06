@@ -10,7 +10,7 @@ const here = Astro.url.pathname.replace(/\/?$/, "/");
 {
   NAV_GROUPS.map((group) => (
     <div>
-      <p class="font-mono text-xs font-medium uppercase tracking-wider text-editorial-muted">{group.heading}</p>
+      <p class="text-xs font-medium uppercase tracking-wider text-editorial-muted">{group.heading}</p>
       <ul class="mt-1">
         {group.links.map((link) => {
           const external = isExternal(link.href);

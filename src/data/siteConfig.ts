@@ -11,7 +11,7 @@ export interface SiteConfig {
   cellarApp: string;
   /** URL of the class-tasting app's public page; the card links here. */
   classTastingApp: string;
-  /** URL of the class-tasting app's demo class; the card's "Try the demo class" link goes here. */
+  /** URL of the class-tasting app's demo class; the card's "Try demo" link goes here. */
   classTastingDemo: string;
   /** Site path of the blind-tasting game screenshot; null until it exists, which hides the card image. */
   blindTastingPreview: string | null;
@@ -22,11 +22,15 @@ export interface SiteConfig {
   /** 4:5 crops of the class-tasting and blind-tasting screenshots, shown from sm up in the narrow image column. */
   classTastingPortraitPreview: string | null;
   blindTastingPortraitPreview: string | null;
-  /** Preview images for the four Selected work cards; null hides a card's image strip. */
+  /** Preview images for the four Selected work cards (1280x560, 16:7); null hides a card's image strip. */
   filingsKbPreview: string | null;
   vcDiligencePreview: string | null;
   catalogQaPreview: string | null;
   portfolioPreview: string | null;
+  /** Dark-mode captures of the same views, swapped in by .light-only / .dark-only; null keeps the light capture. */
+  filingsKbDarkPreview: string | null;
+  vcDiligenceDarkPreview: string | null;
+  catalogQaDarkPreview: string | null;
   /** Site path of the blind-tasting screen recording; null until it exists, which hides the card's clip disclosure. */
   blindTastingClip: string | null;
   /** Poster frame for the blind-tasting clip; null when the clip has none. */
@@ -68,13 +72,16 @@ export const siteConfig: SiteConfig = {
   classTastingApp: "https://class-tasting.kellidoscope.com",
   classTastingDemo: "https://class-tasting.kellidoscope.com/demo",
   blindTastingPreview: "/media/blind-tasting-thumb.jpg",
-  cellarPreview: "/media/wine-atlas-napa.jpg",
+  cellarPreview: "/media/wine-cellar-3d.jpg",
   classTastingPreview: "/media/class-tasting-thumb.jpg",
   classTastingPortraitPreview: "/media/class-tasting-thumb-portrait.jpg",
   blindTastingPortraitPreview: "/media/blind-tasting-thumb-portrait.jpg",
-  filingsKbPreview: "/media/kb-explorer-poster.jpg",
-  vcDiligencePreview: "/media/vc-model-clip-poster.jpg",
-  catalogQaPreview: "/media/catalog-qa-thumb.jpg",
+  filingsKbPreview: "/media/kb-passage-light.jpg",
+  vcDiligencePreview: "/media/vc-method-selection-light.jpg",
+  catalogQaPreview: "/media/catalog-qa-kpis-light.jpg",
+  filingsKbDarkPreview: "/media/kb-passage-dark.jpg",
+  vcDiligenceDarkPreview: "/media/vc-method-selection-dark.jpg",
+  catalogQaDarkPreview: "/media/catalog-qa-kpis-dark.jpg",
   portfolioPreview: "/media/portfolio-demo-clip-poster.jpg",
   blindTastingClip: "/media/blind-tasting-clip.mp4",
   blindTastingClipPoster: "/media/blind-tasting-clip-poster.jpg",

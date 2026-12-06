@@ -150,7 +150,7 @@ test("each wine entry links to its section of the wine platform page, which show
   const entries = page.locator('#experiments a[href^="/projects/wine-platform/#"]');
   await expect(entries).toHaveCount(4);
   const hrefs = await entries.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
-  const statuses = await page.locator("#experiments li span.font-mono").allTextContents();
+  const statuses = await page.locator("#experiments li [data-entry-status]").allTextContents();
   await page.goto(hrefs[2]!);
   const heading = page.locator(`h2#${hrefs[2]!.split("#")[1]}`);
   await expect(heading).toBeInViewport();

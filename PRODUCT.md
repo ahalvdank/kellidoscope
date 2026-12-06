@@ -34,7 +34,7 @@ Static Astro site (React islands for the trace viewer, QA explorer and segmentat
 
 ## Brand Commitments
 
-Name: Andrew Kell. Voice is plain, first person and specific; numbers and sources over adjectives. Logos (Georgia Tech, ExxonMobil, McMaster-Carr, Kellogg) keep their own colors and are never recolored or boxed. The current visual system is recorded in DESIGN.md (Option B, Crisp Archival Oxblood).
+Name: Andrew Kell. Voice is plain, first person and specific; numbers and sources over adjectives. Logos (Georgia Tech, ExxonMobil, McMaster-Carr, Kellogg) keep their own colors and are never recolored or boxed. In dark mode a logo may be swapped for its owner's official dark-surface (white or light) wordmark, shown with `.light-only` / `.dark-only`; we never make or recolor one ourselves. The current visual system is recorded in DESIGN.md (Option B, Crisp Archival Oxblood).
 
 ## Evidence on Hand
 

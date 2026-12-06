@@ -37,6 +37,9 @@ Do not drift back to default indigo, Inter-only headings, warm stone backgrounds
   Change an SVG color and its `DIAGRAM_DARK` entry together.
 - Category colors (the catalog flow's purple LLM node, the entity buckets) are data encodings, not accents. They stay distinct hues.
 - Logos keep their own colors in both themes. Never recolor them or box them.
+- In dark mode a logo may be swapped for its owner's official dark-surface (white or light) wordmark, as a `.light-only` /
+  `.dark-only` pair. Only an official asset from the owner's brand guidelines qualifies; never a recolor, filter or knockout
+  we make. Show a light/dark mockup before shipping a swap. Candidate today: Kellogg (`#4E2A84`, 1.82:1 on `#0d0f12`).
 - Filled buttons, CTAs and badges use `bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge`, never
   `bg-editorial-accent`. In dark the button stays deep oxblood with white text (7.17:1); the ring (3.12:1 against the `#161a22`
   card) gives its edge the 3:1 a component boundary needs. `text-white` is not used on fills: `white` is the dark card surface in dark.

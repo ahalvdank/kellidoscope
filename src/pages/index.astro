@@ -46,6 +46,11 @@ assertPublicAssets(...hero.credentials.map((credential) => credential.logo));
 assertPublicAssets(...workCards.map((card) => card.thumbnail));
 assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
+// The headline's last sentence always starts its own line ("Engineer. Operator. Investor." / "Built to own the
+// whole stack."); the copy stays one string, so llms.txt and the meta tags read it unchanged.
+const lastSentence = hero.headline.lastIndexOf(". ");
+const headlineLines = lastSentence === -1 ? [hero.headline] : [hero.headline.slice(0, lastSentence + 1), hero.headline.slice(lastSentence + 2)];
+
 const headshot = findHeadshot();
 const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
 
@@ -81,6 +86,11 @@ const LOGO_CLASS: Record<string, string> = {
   "/logos/mcmaster-carr.svg": "h-4",
   "/logos/kellogg.svg": "h-4",
 };
+// Each headline line is about 12.2 em wide in Newsreader, so the size keeps each line on one line in its column:
+// fluid on phones and tablets (the column is the viewport less its padding), then fixed from lg, where the text
+// column is the hero width less the portrait and gap (688px at 1024, 784px from 1280, where the subhead also fits on three lines). The 12.6 divisor leaves slack for rendering.
+const HEADLINE_SIZE =
+  "text-[length:min(3.5rem,calc((100vw-2rem)/12.6))] sm:text-[length:min(3.75rem,calc((100vw-3rem)/12.6))] lg:text-[3.25rem] xl:text-6xl";
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
@@ -88,8 +98,8 @@ const SECONDARY_BUTTON =
 <BaseLayout title={data.title} description={data.description} jsonLd={jsonLd} chapters>
   <div class={`${WRAP} flex flex-col justify-center py-8 sm:py-12 lg:min-h-[calc(100svh-55px)] lg:py-8`}>
     {/* On phones the portrait sits beside the credentials (the text column dissolves into the grid); from lg it is a framed column. */}
-    <section class={headshot ? "grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-5 lg:grid-cols-12 lg:gap-x-10" : "max-w-3xl"}>
-      <div class={headshot ? "contents lg:col-span-8 lg:block" : undefined}>
+    <section class={headshot ? "grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-5 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_18rem]" : "max-w-3xl"}>
+      <div class={headshot ? "contents lg:block" : undefined}>
         <ul class="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-label="Credentials">
           {
             hero.credentials.map((credential) => (
@@ -101,8 +111,8 @@ const SECONDARY_BUTTON =
             ))
           }
         </ul>
-        <h1 class="col-span-2 text-4xl font-medium tracking-tight sm:text-5xl lg:mt-4 lg:text-6xl lg:leading-[1.05]">{hero.headline}</h1>
-        <p class="col-span-2 max-w-2xl text-lg leading-relaxed text-editorial-muted lg:mt-5">{hero.subhead}</p>
+        <h1 class={`col-span-2 font-medium leading-[1.08] tracking-tight lg:mt-4 ${HEADLINE_SIZE}`}>{headlineLines.map((line, index) => <>{index > 0 && " "}<span class="block">{line}</span></>)}</h1>
+        <p class="col-span-2 max-w-2xl text-lg lg:max-w-none leading-relaxed text-editorial-muted lg:mt-5">{hero.subhead}</p>
         <div class="col-span-2 flex flex-wrap gap-3 lg:mt-6">
           <a
             href={resolveHref(hero.cta.href)}
@@ -132,7 +142,7 @@ const SECONDARY_BUTTON =
             height="800"
             loading="eager"
             fetchpriority="high"
-            class="order-first h-[72px] w-[72px] rounded border border-editorial-border object-cover object-top lg:order-none lg:col-span-4 lg:ml-auto lg:aspect-[4/5] lg:h-auto lg:w-full lg:max-w-[320px]"
+            class="order-first h-[72px] w-[72px] rounded border border-editorial-border object-cover object-top lg:order-none lg:aspect-[4/5] lg:h-auto lg:w-full"
           />
         )
       }
@@ -191,7 +201,10 @@ const SECONDARY_BUTTON =
           })
         }
       </ol>
-      <p class="mt-3 text-sm text-editorial-muted">{background.education}</p>
+      {/* One degree per line, never wrapped from sm up; phones are too narrow for a full line, so it wraps there. */}
+      <p class="mt-3 text-sm text-editorial-muted">
+        {background.education.split(" · ").map((degree, index) => <>{index > 0 && " "}<span class="block sm:whitespace-nowrap">{degree}</span></>)}
+      </p>
       <a
         href={resolveHref(background.link.href)}
         target="_blank"

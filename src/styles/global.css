@@ -16,10 +16,68 @@
     min-height: 100dvh;
   }
 
+  /* Headings set in the display serif, on the editorial pages only (the workspace tier is dense app UI).
+     Optical sizing lets Newsreader tighten its strokes at large sizes. */
+  body.bg-editorial-bg :is(h1, h2, h3) {
+    font-family: Newsreader, Georgia, serif;
+    font-optical-sizing: auto;
+  }
+
   /* Anchor jumps glide, unless the visitor asked for less motion. Scrolling itself stays native. */
   @media (prefers-reduced-motion: no-preference) {
     html {
       scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Bright light-mode captures sit a touch lower on the obsidian dark cards so they do not glare. */
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .dim-in-dark {
+    filter: brightness(0.94);
+  }
+}
+:root[data-theme="dark"] .dim-in-dark {
+  filter: brightness(0.94);
+}
+
+/* Motion: short ease-out transitions, and only when the visitor has not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover {
+    transition: border-color 180ms ease-out;
+  }
+
+  dialog#clip-modal[open] {
+    animation: modal-in 180ms ease-out;
+  }
+
+  dialog#clip-modal[open]::backdrop {
+    animation: fade-in 180ms ease-out;
+  }
+
+  /* The top bar's "All pages and demos" panel and the phone menu panel. */
+  details[data-menu][open] > div,
+  details[data-menu][open] > nav {
+    animation: menu-in 160ms ease-out;
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
     }
   }
 }

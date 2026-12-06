@@ -1,6 +1,7 @@
 ---
-// A Selected work card on the home page: a metric and status row, the name, a two-sentence summary
-// and the links into the case study, where the diagrams and method notes live.
+// A Selected work card on the home page: a framed product preview, a hairline meta bar (metric left, status
+// right), the name, a two-sentence summary and the links into the case study, where the diagrams and method
+// notes live.
 import CardLinks from "./CardLinks.astro";
 import type { CountedEvent } from "../lib/analytics";
 
@@ -9,20 +10,32 @@ interface Props {
   summary: string;
   metric?: string;
   status?: string;
+  /** Site path of the card's preview image, already resolved from its siteConfig *Preview key; null hides the strip. */
+  thumbnail?: string | null;
+  thumbnailAlt?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
 }
-const { name, summary, metric, status, links } = Astro.props;
+const { name, summary, metric, status, thumbnail = null, thumbnailAlt = "", links } = Astro.props;
 const counted = links.map((link) => ({ ...link, event: link.event ?? ("work-card" as const) }));
 ---
 
-<article class="flex flex-col justify-between rounded-xl border border-editorial-border bg-white p-6 shadow-sm transition hover:border-slate-400 hover:shadow">
-  <div>
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      {metric && <p class="rounded-full bg-slate-900 px-3 py-1 font-mono text-xs font-bold text-white">{metric}</p>}
-      {status && <p class="rounded border border-editorial-border bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-muted">{status}</p>}
+<article class="card-hover flex flex-col overflow-hidden rounded border border-editorial-border bg-white hover:border-slate-400">
+  {
+    thumbnail && (
+      <div class="border-b border-editorial-border bg-slate-100">
+        <img src={thumbnail} alt={thumbnailAlt} width="1280" height="560" loading="lazy" class="dim-in-dark aspect-[16/7] w-full object-cover object-top" />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col justify-between p-6">
+    <div>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-editorial-border pb-2.5">
+        {metric && <p class="text-sm font-bold tabular-nums text-editorial-ink">{metric}</p>}
+        {status && <p class="text-xs text-editorial-muted">{status}</p>}
+      </div>
+      <h3 class="mt-4 text-2xl font-medium tracking-tight">{name}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-editorial-ink">{summary}</p>
     </div>
-    <h3 class="mt-4 text-xl font-semibold tracking-tight">{name}</h3>
-    <p class="mt-2 text-sm leading-relaxed text-editorial-ink">{summary}</p>
+    <CardLinks links={counted} context={name} class="pt-5" />
   </div>
-  <CardLinks links={counted} context={name} class="pt-5" />
 </article>

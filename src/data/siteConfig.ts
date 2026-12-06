@@ -19,6 +19,14 @@ export interface SiteConfig {
   cellarPreview: string | null;
   /** Site path of the class-tasting screenshot; null until it exists, which hides the card image. */
   classTastingPreview: string | null;
+  /** 4:5 crops of the class-tasting and blind-tasting screenshots, shown from sm up in the narrow image column. */
+  classTastingPortraitPreview: string | null;
+  blindTastingPortraitPreview: string | null;
+  /** Preview images for the four Selected work cards; null hides a card's image strip. */
+  filingsKbPreview: string | null;
+  vcDiligencePreview: string | null;
+  catalogQaPreview: string | null;
+  portfolioPreview: string | null;
   /** Site path of the blind-tasting screen recording; null until it exists, which hides the card's clip disclosure. */
   blindTastingClip: string | null;
   /** Poster frame for the blind-tasting clip; null when the clip has none. */
@@ -60,8 +68,14 @@ export const siteConfig: SiteConfig = {
   classTastingApp: "https://class-tasting.kellidoscope.com",
   classTastingDemo: "https://class-tasting.kellidoscope.com/demo",
   blindTastingPreview: "/media/blind-tasting-thumb.jpg",
-  cellarPreview: "/media/wine-journal-thumb.jpg",
+  cellarPreview: "/media/wine-atlas-napa.jpg",
   classTastingPreview: "/media/class-tasting-thumb.jpg",
+  classTastingPortraitPreview: "/media/class-tasting-thumb-portrait.jpg",
+  blindTastingPortraitPreview: "/media/blind-tasting-thumb-portrait.jpg",
+  filingsKbPreview: "/media/kb-explorer-poster.jpg",
+  vcDiligencePreview: "/media/vc-model-clip-poster.jpg",
+  catalogQaPreview: "/media/catalog-qa-thumb.jpg",
+  portfolioPreview: "/media/portfolio-demo-clip-poster.jpg",
   blindTastingClip: "/media/blind-tasting-clip.mp4",
   blindTastingClipPoster: "/media/blind-tasting-clip-poster.jpg",
   cellarClip: "/media/wine-journal-clip.mp4",

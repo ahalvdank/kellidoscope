@@ -4,6 +4,7 @@ import Prose from "../../components/Prose.astro";
 import SystemSchematic from "../../components/SystemSchematic.astro";
 import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
+import { assertPublicAssets } from "../../lib/assets";
 
 const { data, sections } = await loadCopy("copy-wine-platform");
 if (!data.schematic) throw new Error("content/copy-wine-platform.md needs its schematic");
@@ -14,6 +15,28 @@ const { data: home } = await loadCopy("copy-home");
 const wineCard = home.builds?.cards.find((card) => card.page === "/projects/wine-platform");
 if (!wineCard?.entries) throw new Error("content/copy-home.md needs the wine card with its entries");
 const parts = wineCard.entries.map((entry) => ({ ...entry, html: sections.get(entry.anchor) }));
+
+// One framed capture under each of three parts, keyed by the part's anchor; Sommelier has none (no interface to show).
+// A missing file fails the build. Captions say exactly what the capture is; the map credit travels with the atlas image.
+const FIGURES: Record<string, { src: string; alt: string; caption: string }> = {
+  "3d-cellar": {
+    src: "/media/wine-cellar-3d.jpg",
+    alt: "The 3D cellar: a stone-vaulted passage between wooden wine racks, with view controls below",
+    caption: "The 3D cellar in the read-only public demo collection.",
+  },
+  "wine-atlas": {
+    src: "/media/wine-atlas-napa.jpg",
+    alt: "The wine atlas on 3D terrain, zoomed to Napa Valley with its sub-appellations listed beside the map",
+    caption:
+      "The wine atlas on 3D terrain, zoomed to Napa Valley and its sub-appellations. Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles; terrain from Mapzen/AWS and Mapterhorn; imagery from USDA and USGS The National Map.",
+  },
+  "map-prints": {
+    src: "/media/wine-print-studio.jpg",
+    alt: "The print studio's Napa Valley order dialog: a to-scale preview of the map plate beside size, paper and finish options",
+    caption: "The print studio, with a to-scale preview of the Napa Valley plate. Ordering is switched off, so no order can be placed.",
+  },
+};
+assertPublicAssets(...Object.values(FIGURES).map((figure) => figure.src));
 
 const html = { intro: sections.get("intro"), role: sections.get("my-role"), limits: sections.get("known-limits") };
 sections.assertAllUsed();
@@ -27,8 +50,8 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
 >
   <article class="space-y-10 [&_h2]:scroll-mt-20 sm:[&_h2]:scroll-mt-24">
     <header class="max-w-3xl space-y-4">
-      <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>
-      <h1 class="text-3xl font-semibold tracking-tight">Wine journal &amp; 3D atlas</h1>
+      <p class="text-xs font-medium uppercase tracking-wider text-editorial-accent">Case study</p>
+      <h1 class="text-3xl font-medium tracking-tight sm:text-4xl">Wine journal &amp; 3D atlas</h1>
       <Prose html={html.intro} />
       <nav aria-label="On this page" class="text-sm">
         <p class="font-medium text-editorial-ink">On this page</p>
@@ -54,11 +77,24 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
         parts.map((part) => (
           <div>
             <p
-              class={`mb-2 inline-block rounded border px-2 py-0.5 font-mono text-xs ${part.status.startsWith("Live") ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}
+              class={`mb-2 inline-block rounded border px-2 py-0.5 text-xs font-medium ${part.status.startsWith("Live") ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-600"}`}
             >
               {part.status}
             </p>
             <Prose html={part.html} />
+            {FIGURES[part.anchor] && (
+              <figure class="mt-5">
+                <img
+                  src={FIGURES[part.anchor]!.src}
+                  alt={FIGURES[part.anchor]!.alt}
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  class="w-full rounded border border-editorial-border"
+                />
+                <figcaption class="mt-2 text-xs leading-snug text-editorial-muted">{FIGURES[part.anchor]!.caption}</figcaption>
+              </figure>
+            )}
           </div>
         ))
       }

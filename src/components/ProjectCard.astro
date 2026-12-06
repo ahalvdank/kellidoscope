@@ -17,6 +17,8 @@ interface Props {
   summary?: string;
   metric?: string;
   thumbnail?: string | null;
+  /** A 4:5 crop of the thumbnail, used from sm up where the image sits in a narrow column beside the text. */
+  thumbnailPortrait?: string | null;
   thumbnailAlt?: string;
   status?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
@@ -33,7 +35,7 @@ interface Props {
    */
   recording?: { src: string; poster: string | null; caption: string } | null;
 }
-const { name, summary, metric, thumbnail, thumbnailAlt = "", status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
+const { name, summary, metric, thumbnail, thumbnailPortrait = null, thumbnailAlt = "", status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
 const horizontal = size === "feature" || (size === "secondary" && Astro.props.horizontal === true);
 const compact = size !== "flagship";
 // Green only for a part a visitor can use today; anything not launched reads in neutral grey.
@@ -46,6 +48,7 @@ const imageBox = horizontal
   : "relative border-b border-editorial-border";
 const imageFit = horizontal ? "sm:absolute sm:inset-0 sm:h-full sm:aspect-auto" : "";
 const showThumbnail = publicAssetExists(thumbnail);
+const showPortrait = horizontal && publicAssetExists(thumbnailPortrait);
 
 const triggerData = recording
   ? {
@@ -60,25 +63,20 @@ const triggerData = recording
 ---
 
 <article
-  class={`group flex h-full flex-col ${horizontal ? "sm:flex-row" : ""} overflow-hidden rounded-lg border border-editorial-border bg-white transition hover:border-slate-400 hover:shadow-sm`}
+  class={`card-hover group flex h-full flex-col ${horizontal ? "sm:flex-row" : ""} overflow-hidden rounded border border-editorial-border bg-white hover:border-slate-400`}
 >
   {
     showThumbnail && (
       <div class={imageBox}>
-        <img src={thumbnail} alt={thumbnailAlt} loading="lazy" class={`w-full object-cover ${compact ? "aspect-[2/1] opacity-90 transition-opacity group-hover:opacity-100" : "aspect-[16/10]"} ${imageFit}`} />
-        {triggerData && (
-          <a
-            {...triggerData}
-            class="absolute bottom-3 left-3 rounded-full bg-slate-900/85 px-3 py-1.5 text-xs font-medium text-white shadow hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <span aria-hidden="true">▶ </span>Watch demo<span class="sr-only">: {name}</span>
-          </a>
-        )}
+        <picture>
+          {showPortrait && <source media="(min-width: 640px)" srcset={thumbnailPortrait!} />}
+          <img src={thumbnail} alt={thumbnailAlt} width="1280" height="720" loading="lazy" class={`w-full object-cover ${compact ? "aspect-[16/9]" : "aspect-[16/10]"} ${imageFit}`} />
+        </picture>
       </div>
     )
   }
   <div class={`flex flex-1 flex-col ${horizontal ? "p-3" : compact ? "p-4" : "p-5"}`}>
-    {metric && <p class="font-mono text-sm font-semibold text-editorial-ink">{metric}</p>}
+    {metric && <p class="text-sm font-semibold tabular-nums text-editorial-ink">{metric}</p>}
     <h3 class={`${metric ? "mt-2 " : ""}${size === "flagship" ? "text-lg font-semibold tracking-tight" : "text-base font-semibold tracking-tight"}`}>
       {name}
     </h3>
@@ -89,16 +87,16 @@ const triggerData = recording
           {entries.map((entry) => (
             <li>
               <a href={entryHref(entry.anchor)} class="text-sm font-semibold text-editorial-ink hover:text-editorial-accent hover:underline">
-                {entry.name} <span aria-hidden="true">→</span>
+                {entry.name}
               </a>
-              <span class={`ml-1.5 font-mono text-[11px] ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
+              <span data-entry-status class={`ml-1.5 text-[11px] ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
               <p class="mt-0.5 text-[13px] leading-snug text-editorial-ink">{entry.summary}</p>
             </li>
           ))}
         </ul>
       )
     }
-    {status && <p class="mt-3 font-mono text-xs text-emerald-800">{status}</p>}
+    {status && <p class="mt-3 text-xs text-emerald-800">{status}</p>}
     {
       triggerData && !showThumbnail && (
         <a {...triggerData} class="mt-3 text-sm font-medium text-editorial-accent hover:underline">
@@ -106,6 +104,14 @@ const triggerData = recording
         </a>
       )
     }
-    <CardLinks links={links} class={`mt-auto ${compact ? "pt-3" : "pt-4"}`} />
+    <CardLinks links={links} class={`mt-auto ${compact ? "pt-3" : "pt-4"}`}>
+      {
+        triggerData && showThumbnail && (
+          <a {...triggerData} class="text-editorial-accent hover:underline">
+            <span aria-hidden="true">▶ </span>Watch demo<span class="sr-only">: {name}</span>
+          </a>
+        )
+      }
+    </CardLinks>
   </div>
 </article>

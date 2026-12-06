@@ -21,7 +21,7 @@ const parts = (quote: string, strong?: string): [string, string, string] => {
 <aside class="mt-8 rounded border border-editorial-border bg-white p-4 shadow-sm" aria-labelledby="proof-tag">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
     <p id="proof-tag" class="rounded border border-editorial-border bg-slate-50 px-2 py-1 font-mono text-xs font-medium uppercase tracking-wide text-editorial-ink">{traceTag}</p>
-    <p class="text-[11px] text-editorial-muted">Export-control excerpts, quoted verbatim from SEC filings</p>
+    <p class="text-xs text-editorial-muted">Export-control excerpts, quoted verbatim from SEC filings</p>
     <a href={href} data-goatcounter-click="live-finding" class="text-sm font-medium text-editorial-accent hover:underline sm:ml-auto">
       Read full trace<span class="sr-only">: NVIDIA 10-K trace</span> →
     </a>
@@ -33,7 +33,7 @@ const parts = (quote: string, strong?: string): [string, string, string] => {
         const latest = index === excerpts.length - 1;
         return (
           <li class={`border-l-2 pl-3 ${latest ? "border-editorial-accent" : "border-slate-300"}`}>
-            <p class="font-mono text-[11px] font-medium text-editorial-muted">
+            <p class="font-mono text-xs font-medium text-editorial-muted">
               FY{excerpt.fiscalYear} · {excerpt.section.replace(" Risk Factors", "")} ({excerpt.tag})
             </p>
             <blockquote class="mt-1 font-display text-base leading-relaxed text-editorial-ink">

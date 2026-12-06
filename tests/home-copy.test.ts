@@ -29,7 +29,8 @@ const HERO = `hero:
       logo: /logos/mcmaster-carr.svg
       note: 2023–26
     - text: Kellogg MBA '26
-      logo: /logos/kellogg.svg
+      logo: /logos/kellogg.png
+      logoDark: /logos/kellogg-white.png
       note: MBA '26
   cta:
     label: Inspect 10-K Query Traces

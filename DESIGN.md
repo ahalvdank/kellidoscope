@@ -39,7 +39,10 @@ Do not drift back to default indigo, Inter-only headings, warm stone backgrounds
 - Logos keep their own colors in both themes. Never recolor them or box them.
 - In dark mode a logo may be swapped for its owner's official dark-surface (white or light) wordmark, as a `.light-only` /
   `.dark-only` pair. Only an official asset from the owner's brand guidelines qualifies; never a recolor, filter or knockout
-  we make. Show a light/dark mockup before shipping a swap. Candidate today: Kellogg (`#4E2A84`, 1.82:1 on `#0d0f12`).
+  we make. Show a light/dark mockup before shipping a swap. Kellogg ships this way (approved 2026-12-06): Kellogg's official
+  horizontal lockup, purple `kellogg.png` in light and white `kellogg-white.png` in dark (white is 19.19:1 on `#0d0f12`; the
+  purple was 1.82:1). Both are PNGs trimmed from the 2026 `KSM-Primary-Logo.zip` on kellogg.northwestern.edu/brand-tools/logos,
+  rendered at 4x (64px tall) because no SVG is supplied. Set `logoDark` on the credential in `content/copy-home.md`.
 - Filled buttons, CTAs and badges use `bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge`, never
   `bg-editorial-accent`. In dark the button stays deep oxblood with white text (7.17:1); the ring (3.12:1 against the `#161a22`
   card) gives its edge the 3:1 a component boundary needs. `text-white` is not used on fills: `white` is the dark card surface in dark.

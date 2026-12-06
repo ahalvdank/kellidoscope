@@ -87,7 +87,8 @@ const copy = defineCollection({
         headline: z.string(),
         subhead: z.string(),
         // `text` is what machines read (the logo's alt text, llms files); `note` is the caption under the logo.
-        credentials: z.array(z.object({ text: z.string(), logo: z.string(), note: z.string() })).min(1),
+        // logoDark: the owner's official dark-surface wordmark, shown instead of logo in dark mode (DESIGN.md, Shape).
+        credentials: z.array(z.object({ text: z.string(), logo: z.string(), logoDark: z.string().optional(), note: z.string() })).min(1),
         cta: textLink,
         secondaryCta: textLink,
       })

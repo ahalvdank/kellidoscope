@@ -45,7 +45,7 @@ const workCards = flagships.map(({ preview, previewAlt, previewDark, previewDim,
   dimInDark: previewDim ?? false,
   thumbnailAlt: previewAlt,
 }));
-assertPublicAssets(...hero.credentials.map((credential) => credential.logo));
+assertPublicAssets(...hero.credentials.flatMap((credential) => [credential.logo, credential.logoDark ?? null]));
 assertPublicAssets(...workCards.flatMap((card) => [card.thumbnail, card.thumbnailDark]));
 assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
@@ -87,7 +87,7 @@ const LOGO_CLASS: Record<string, string> = {
   "/logos/georgia-tech.svg": "h-6",
   "/logos/exxonmobil.svg": "h-4",
   "/logos/mcmaster-carr.svg": "h-4",
-  "/logos/kellogg.svg": "h-4",
+  "/logos/kellogg.png": "h-4",
 };
 // Each headline line is about 12.2 em wide in Newsreader, so the size keeps each line on one line in its column:
 // fluid on phones and tablets (the column is the viewport less its padding), then fixed from lg, where the text
@@ -110,7 +110,15 @@ const SECONDARY_BUTTON =
             hero.credentials.map((credential) => (
               <li class="flex flex-col items-start gap-1.5">
                 {/* Wordmarks differ in shape, so each gets the height that makes them look about equal. */}
-                <img src={credential.logo} alt={credential.text} class={`w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
+                {/* A logo with an official dark-surface version swaps to it in dark; the hidden one is out of the accessibility tree. */}
+                {credential.logoDark ? (
+                  <>
+                    <img src={credential.logo} alt={credential.text} class={`light-only w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
+                    <img src={credential.logoDark} alt={credential.text} class={`dark-only w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
+                  </>
+                ) : (
+                  <img src={credential.logo} alt={credential.text} class={`w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
+                )}
                 <span aria-hidden="true" class="text-xs font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
               </li>
             ))

@@ -6,48 +6,58 @@
 import colors from "tailwindcss/colors";
 import plugin from "tailwindcss/plugin";
 
-const PALETTES = ["slate", "stone", "zinc", "indigo", "emerald", "amber", "rose", "red", "green", "teal", "sky", "violet", "orange", "blue", "purple", "yellow", "gray"];
+const PALETTES = ["slate", "stone", "zinc", "oxblood", "emerald", "amber", "rose", "red", "green", "teal", "sky", "violet", "orange", "blue", "purple", "yellow", "gray"];
 const SHADES = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
 const MIRROR = { 50: "950", 100: "900", 200: "800", 300: "700", 400: "500", 500: "400", 600: "300", 700: "300", 800: "200", 900: "100", 950: "50" };
 
-// The neutrals are tuned by hand: a navy canvas, cards one step lighter, borders a step above that.
-const NEUTRAL_DARK = ["#0f1729", "#1b2437", "#263247", "#3a475e", "#64748b", "#94a3b8", "#aab6ca", "#cbd5e1", "#e2e8f0", "#f1f5f9", "#f8fafc"];
+// The accent family. Tailwind has no oxblood, so the ramp is written out; 700 is the light accent (#7c2d37) and
+// 950 the tint behind highlighted stages in dark. Dark mode mirrors it like the built-in palettes (50 <-> 950).
+const CUSTOM_PALETTES = {
+  oxblood: {
+    50: "#fdf2f4", 100: "#fbe4e8", 200: "#f5c6ce", 300: "#e99aa8", 400: "#d36a7e", 500: "#b04257",
+    600: "#963745", 700: "#7c2d37", 800: "#62222b", 900: "#4a1a21", 950: "#2a1419",
+  },
+};
+
+// The neutrals are tuned by hand: a cool obsidian canvas, cards one step lighter, borders a step above that.
+// Neutral, not navy, so the warm rose accent reads balanced instead of pink-on-blue.
+const NEUTRAL_DARK = ["#0d0f12", "#161a22", "#262b36", "#3a4150", "#646d7c", "#94a0b0", "#aab4c2", "#cbd2dc", "#e2e6ec", "#f1f3f6", "#f8f9fb"];
 const NEUTRALS = {
   slate: NEUTRAL_DARK,
-  stone: ["#0f1729", "#0f1626", ...NEUTRAL_DARK.slice(2)],
+  stone: NEUTRAL_DARK,
   zinc: NEUTRAL_DARK,
   gray: NEUTRAL_DARK,
 };
 
 const SURFACES = {
   light: {
-    "--editorial-bg": "#fafaf9", "--editorial-surface": "#ffffff", "--editorial-ink": "#0f172a",
-    "--editorial-muted": "#475569", "--editorial-border": "#e2e8f0", "--editorial-accent": "#3730a3",
+    "--editorial-bg": "#ffffff", "--editorial-band": "#f5f6f8", "--editorial-surface": "#ffffff", "--editorial-ink": "#0f172a",
+    "--editorial-muted": "#475569", "--editorial-border": "#e2e8f0", "--editorial-accent": "#7c2d37", "--editorial-accent-tint": "#fdf2f4",
     "--workspace-bg": "#f8fafc", "--workspace-surface": "#ffffff", "--workspace-ink": "#0f172a",
     "--workspace-muted": "#475569", "--workspace-border": "#cbd5e1",
   },
   dark: {
-    "--editorial-bg": "#0b1120", "--editorial-surface": "#141d30", "--editorial-ink": "#e2e8f0",
-    "--editorial-muted": "#a8b3c7", "--editorial-border": "#263247", "--editorial-accent": "#a5b4fc",
-    "--workspace-bg": "#0b1120", "--workspace-surface": "#141d30", "--workspace-ink": "#e2e8f0",
-    "--workspace-muted": "#a8b3c7", "--workspace-border": "#3a475e",
+    "--editorial-bg": "#0d0f12", "--editorial-band": "#12151b", "--editorial-surface": "#161a22", "--editorial-ink": "#e2e6ec",
+    "--editorial-muted": "#a6afbd", "--editorial-border": "#262b36", "--editorial-accent": "#fda4af", "--editorial-accent-tint": "#2a1419",
+    "--workspace-bg": "#0d0f12", "--workspace-surface": "#161a22", "--workspace-ink": "#e2e6ec",
+    "--workspace-muted": "#a6afbd", "--workspace-border": "#3a4150",
   },
 };
 
 /** The architecture diagrams carry their light colors as SVG attributes; these replace them in dark. */
 const DIAGRAM_DARK = {
   fill: {
-    "#f1f5f9": "#1b2437", "#eef2ff": "#1e1b4b", "#ecfdf5": "#052e22",
-    "#0f172a": "#f1f5f9", "#475569": "#aab6ca", "#1e1b4b": "#e0e7ff", "#3730a3": "#a5b4fc",
-    "#064e3b": "#d1fae5", "#065f46": "#6ee7b7", "#64748b": "#94a3b8",
+    "#f1f5f9": "#161a22", "#fdf2f4": "#2a1419", "#ecfdf5": "#052e22",
+    "#0f172a": "#f1f3f6", "#475569": "#aab4c2", "#4a1a21": "#fbe4e8", "#7c2d37": "#fda4af",
+    "#064e3b": "#d1fae5", "#065f46": "#6ee7b7", "#64748b": "#94a0b0",
   },
-  stroke: { "#94a3b8": "#64748b", "#6366f1": "#818cf8", "#10b981": "#34d399", "#64748b": "#94a3b8" },
+  stroke: { "#94a3b8": "#646d7c", "#b04257": "#e57285", "#10b981": "#34d399", "#64748b": "#94a0b0" },
 };
 
 const PROSE_DARK = {
-  body: "#cbd5e1", headings: "#f1f5f9", lead: "#aab6ca", links: "#a5b4fc", bold: "#f1f5f9", counters: "#94a3b8",
-  bullets: "#64748b", hr: "#263247", quotes: "#f1f5f9", "quote-borders": "#3a475e", captions: "#94a3b8",
-  kbd: "#f1f5f9", code: "#f1f5f9", "pre-code": "#e2e8f0", "pre-bg": "#0f1729", "th-borders": "#3a475e", "td-borders": "#263247",
+  body: "#cbd2dc", headings: "#f1f3f6", lead: "#aab4c2", links: "#fda4af", bold: "#f1f3f6", counters: "#94a0b0",
+  bullets: "#646d7c", hr: "#262b36", quotes: "#f1f3f6", "quote-borders": "#3a4150", captions: "#94a0b0",
+  kbd: "#f1f3f6", code: "#f1f3f6", "pre-code": "#e2e6ec", "pre-bg": "#0d0f12", "th-borders": "#3a4150", "td-borders": "#262b36",
 };
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
@@ -56,7 +66,8 @@ function variables(mode) {
   const out = { "color-scheme": mode, ...SURFACES[mode], "--c-white": channels(mode === "light" ? "#ffffff" : SURFACES.dark["--editorial-surface"]) };
   for (const name of PALETTES) {
     SHADES.forEach((shade, i) => {
-      const hex = mode === "light" ? colors[name][shade] : (NEUTRALS[name]?.[i] ?? colors[name][MIRROR[shade]]);
+      const ramp = CUSTOM_PALETTES[name] ?? colors[name];
+      const hex = mode === "light" ? ramp[shade] : (NEUTRALS[name]?.[i] ?? ramp[MIRROR[shade]]);
       out[`--c-${name}-${shade}`] = channels(hex);
     });
   }

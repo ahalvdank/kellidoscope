@@ -47,7 +47,7 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
 >
   <article class="space-y-10">
     <header class="max-w-3xl space-y-4">
-      <p class="font-mono text-xs uppercase tracking-wider text-editorial-accent">Case study</p>
+      <p class="text-xs font-medium uppercase tracking-wider text-editorial-accent">Case study</p>
       <h1 class="text-3xl font-semibold tracking-tight">10-K / 10-Q research knowledge base</h1>
       <Prose html={html.intro} />
     </header>
@@ -66,7 +66,7 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
               <li>
                 <a
                   href={`/demos/10k-kb/q/${t.slug}/`}
-                  class="inline-block rounded-full border border-editorial-border bg-white px-3 py-1.5 text-sm text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent"
+                  class="inline-block rounded-md border border-editorial-border bg-white px-3 py-1.5 text-sm text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent"
                 >
                   {t.title}
                 </a>

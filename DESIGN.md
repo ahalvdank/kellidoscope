@@ -1,0 +1,71 @@
+# Design system: Option B, Crisp Archival Oxblood
+
+The site's visual rules. Read this before changing any color, font, radius or card. The goal is an art-directed
+editorial look: crisp white paper, a cool obsidian dark mode, one oxblood accent and a serif display face.
+Do not drift back to default indigo, Inter-only headings, warm stone backgrounds or mixed corner radii.
+
+## Where tokens live
+
+- **Colors** are CSS variables defined once in `theme.mjs` (`SURFACES`, `NEUTRAL_DARK`, `CUSTOM_PALETTES`,
+  `DIAGRAM_DARK`, `PROSE_DARK`). Tailwind's palettes are served from those variables, so components keep their
+  usual classes (`bg-white`, `text-slate-700`) and dark mode swaps underneath them. Never write a second set
+  of `dark:` classes. Each shade takes the value of its mirror (50 <-> 950) in dark, and `white` becomes the dark
+  card surface, so a filled button turns into a light fill with dark text. `black` is left alone.
+- **Fonts** are in `tailwind.config.mjs` (`font-sans`, `font-display`, `font-mono`) and loaded in `src/layouts/BaseLayout.astro`.
+- **Heading rule, motion and the dark image filter** are in `src/styles/global.css`.
+- The home page's chapter bands use `bg-editorial-band`, never a Tailwind stone or slate tint.
+
+## Color
+
+| Token | Light | Dark |
+|---|---|---|
+| `--editorial-bg` | `#ffffff` | `#0d0f12` |
+| `--editorial-band` (alternating chapters) | `#f5f6f8` | `#12151b` |
+| `--editorial-surface` (cards) | `#ffffff` | `#161a22` |
+| `--editorial-border` | `#e2e8f0` | `#262b36` |
+| `--editorial-ink` | `#0f172a` | `#e2e6ec` |
+| `--editorial-muted` | `#475569` | `#a6afbd` |
+| `--editorial-accent` | `#7c2d37` | `#fda4af` |
+| `--editorial-accent-tint` (highlighted stage) | `#fdf2f4` | `#2a1419` |
+
+- The accent family is the `oxblood` palette (`CUSTOM_PALETTES` in `theme.mjs`). There is no `indigo` palette; do not add one.
+- Dark neutrals are cool charcoal, not navy, so the warm `#fda4af` reads balanced.
+- Architecture diagrams carry light hex colors as SVG attributes; `DIAGRAM_DARK` maps each to its dark value.
+  Change an SVG color and its `DIAGRAM_DARK` entry together.
+- Category colors (the catalog flow's purple LLM node, the entity buckets) are data encodings, not accents. They stay distinct hues.
+- Logos keep their own colors in both themes. Never recolor them or box them.
+- Every `bg-editorial-accent text-white` pair must pass WCAG AA in both themes (`e2e/theme.spec.ts` checks text contrast).
+
+## Typography
+
+- **Newsreader** (`font-display`, optical sizing auto, weights 400-600): `h1`, `h2`, `h3` on editorial pages (global rule,
+  scoped to `body.bg-editorial-bg` so the dense workspace tier keeps Inter) and the verbatim SEC filing quotes in `ProofStrip`.
+- **Inter**: body prose, navigation, buttons, badges and dates (use `tabular-nums` for dates and metrics).
+- **JetBrains Mono**: only genuine system or filing telemetry: the `ProofStrip` trace tag and FY/Item lines, the
+  `SystemSchematic` stage and node labels, and code or numeric tables. Not for credential notes, card metrics or status,
+  track tags, job dates, product status tags, eyebrows or the footer.
+
+## Shape
+
+- Containers (cards, `ProofStrip`, the headshot, media frames, dialogs): `rounded` (4px).
+- Clickable buttons and CTAs: `rounded-md` (6px).
+- `rounded-full` only for the 28px nav avatar, the `ThemeToggle` icon button and decorative window-chrome dots.
+- No decorative left-border stripes or boxed tag pills. Use hairline dividers and whitespace.
+- Selected work cards: framed 16:7 preview strip, then a hairline meta bar (bold metric left, plain status right).
+- Bright light-mode captures get a 1px `border-editorial-border` frame and the `dim-in-dark` class (`brightness(0.94)` in
+  dark). Dark captures (the cellar and atlas) stay unfiltered.
+
+## Motion
+
+Pure CSS, 150-200ms `ease-out`, always inside `@media (prefers-reduced-motion: no-preference)`: the clip dialog open,
+the top-bar menu reveal and card border color. No animation libraries.
+
+## Locked constraints
+
+- `scripts/check-rendered-copy.mjs` runs `copyViolations` over the visible text of every built page, so design changes that
+  add copy (captions, alt text, aria-labels) are checked too. Hero copy is pinned by `tests/home-copy.test.ts`; change it deliberately.
+- `npm run build` must pass all six post-build checks, including the CSP hash check and the bundle budget (250 KB / 80 KB).
+  Fonts load from Google Fonts, which the CSP in `vercel.json` already allows.
+- On the home page, Selected work must stay at least 1.25x the area of Independent products (`e2e/home.spec.ts`).
+- Maps keep their attribution: the atlas caption on `/projects/wine-platform` carries the OpenStreetMap, OpenFreeMap,
+  OpenMapTiles, Mapzen/AWS, Mapterhorn, USDA and USGS credit.

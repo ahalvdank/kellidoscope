@@ -38,6 +38,8 @@ const card = z.object({
   // A siteConfig "*Preview" key naming the card's screenshot, with its alt text.
   preview: z.string().optional(),
   previewAlt: z.string().optional(),
+  // A siteConfig "*Preview" key for a 4:5 crop of the same screenshot, used beside the text from sm up.
+  previewPortrait: z.string().optional(),
   // A siteConfig "*Clip" key naming the card's screen recording, with its caption.
   clip: z.string().optional(),
   clipCaption: z.string().optional(),

@@ -10,10 +10,10 @@ hero:
       note: ChemE
     - text: Ex-ExxonMobil
       logo: /logos/exxonmobil.svg
-      note: Former
+      note: 2018–23
     - text: Ex-McMaster-Carr
       logo: /logos/mcmaster-carr.svg
-      note: Former
+      note: 2023–26
     - text: Kellogg MBA '26
       logo: /logos/kellogg.svg
       note: MBA '26
@@ -25,6 +25,8 @@ hero:
     href: resumePath
 flagships:
   - name: 10-K / 10-Q research knowledge base
+    preview: filingsKbPreview
+    previewAlt: Screenshot of the knowledge base explorer after a search for NVIDIA export controls, with scored passages from SEC filings listed beside it
     metric: 973 filings · 186 companies
     status: In daily use
     summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph. Each chunk carries its source filing and section, and a query can see what was known at that time.
@@ -34,6 +36,8 @@ flagships:
       - label: How it works
         href: /projects/10k-kb
   - name: VC deal-diligence platform
+    preview: vcDiligencePreview
+    previewAlt: Screenshot of the synthetic Example Crisps workbook, an IRR sensitivity sheet driven by live formulas
     metric: ~60h → ~25h per deal
     status: Fund standard
     summary: A multi-agent diligence platform that became an early-stage CPG fund's standard workflow. It ties deal facts to their source pages, builds financial models with live formulas and puts the IC memo through adversarial review, and average diligence time per deal fell by more than half.
@@ -41,13 +45,17 @@ flagships:
       - label: How it works
         href: /projects/vc-diligence
   - name: Catalog content pipelines
+    preview: catalogQaPreview
+    previewAlt: Screenshot of the catalog QA view, which checks each attribute against the product pages it came from
     metric: ~75% less copy effort
-    status: Part of a wider system run on 10 pilots
+    status: 10-pilot system
     summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
     links:
       - label: See the pipelines
         href: /projects/catalog-pipelines
   - name: Portfolio manager
+    preview: portfolioPreview
+    previewAlt: Screenshot of the portfolio manager dashboard on synthetic demo data
     metric: Daily use since spring 2025
     status: Human-in-the-loop
     summary: My system for equity research and decision support, with a custom transformer regime autoencoder, ML models at several horizons, tax-lot checks across accounts and a shadow-mode agent committee. Retrains have to pass promotion gates, and every trade recommendation needs my approval.
@@ -111,7 +119,7 @@ builds:
   cards:
     - name: Wine journal & 3D atlas
       preview: cellarPreview
-      previewAlt: Screenshot of the wine journal's 3D cellar
+      previewAlt: Screenshot of the wine atlas, Napa Valley on 3D terrain with its sub-appellations listed beside the map
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
       page: /projects/wine-platform
@@ -141,6 +149,7 @@ builds:
           href: /projects/wine-platform
     - name: Class tasting
       preview: classTastingPreview
+      previewPortrait: classTastingPortraitPreview
       previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet
       clip: classTastingClip
       clipCaption: "Screen recording of a staged class on a local copy of the app: invented instructor and students, one wine, reveal and scoring. The instructor's console is on the left, one student's phone on the right."
@@ -153,6 +162,7 @@ builds:
           href: classTastingApp
     - name: Blind-tasting game
       preview: blindTastingPreview
+      previewPortrait: blindTastingPortraitPreview
       previewAlt: Screenshot of the blind-tasting game
       clip: blindTastingClip
       clipCaption: "Screen recording of the live blind-tasting game, one practice round. The recording script simulated the phone's motion sensors for the swirl, nose and sip."

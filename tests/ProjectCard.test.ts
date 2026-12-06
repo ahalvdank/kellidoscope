@@ -21,7 +21,7 @@ describe("ProjectCard clip trigger", () => {
     expect(html).not.toContain("<video");
   });
 
-  it("puts a 'Watch demo' trigger on the thumbnail that links to the clip file and carries its caption", async () => {
+  it("puts a 'Watch demo' trigger in the card's action row, not over the thumbnail, that links to the clip file and carries its caption", async () => {
     const html = await render({
       thumbnail: THUMB,
       recording: { src: "/media/x.mp4", poster: "/media/x-poster.jpg", caption: "Screen recording of the thing." },
@@ -35,8 +35,10 @@ describe("ProjectCard clip trigger", () => {
     expect(trigger).toContain('data-clip-caption="Screen recording of the thing."');
     // No video element on the card: the clip loads only inside the modal.
     expect(html).not.toContain("<video");
-    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("data-clip-open"));
-    expect(html.indexOf("data-clip-open")).toBeLessThan(html.indexOf("<h3"));
+    // The screenshot stays clear of overlays (they hid UI text on phones); the trigger sits in the action row below the title.
+    expect(html.indexOf("<img")).toBeLessThan(html.indexOf("<h3"));
+    expect(html.indexOf("<h3")).toBeLessThan(html.indexOf("data-clip-open"));
+    expect(html).not.toContain("absolute bottom-3 left-3");
   });
 
   it("gives each card's trigger a distinct accessible name", async () => {

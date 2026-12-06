@@ -47,7 +47,7 @@ function buildMarkdownComponents(onCite: (citeNum: number) => void): Components 
           <button
             type="button"
             onClick={() => onCite(num)}
-            className="mx-0.5 inline-flex items-center rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-xs font-medium text-editorial-accent hover:bg-indigo-100"
+            className="mx-0.5 inline-flex items-center rounded bg-oxblood-50 px-1.5 py-0.5 font-mono text-xs font-medium text-editorial-accent hover:bg-oxblood-100"
           >
             {children}
           </button>
@@ -326,7 +326,7 @@ export default function TraceViewer({ manifest, initialTrace }: TraceViewerProps
               type="button"
               aria-label={`Go to citation ${c.cite}`}
               onClick={() => handleCitationClick(c.cite as number)}
-              className="rounded bg-indigo-50 px-1.5 py-0.5 font-medium text-editorial-accent hover:bg-indigo-100"
+              className="rounded bg-oxblood-50 px-1.5 py-0.5 font-medium text-editorial-accent hover:bg-oxblood-100"
             >
               [{c.cite}]
             </button>
@@ -422,7 +422,7 @@ export default function TraceViewer({ manifest, initialTrace }: TraceViewerProps
                   onClick={() => selectTrace(item.slug)}
                   className={`flex w-56 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-left transition ${
                     isSelected
-                      ? "border-editorial-accent bg-indigo-50/40 ring-1 ring-editorial-accent"
+                      ? "border-editorial-accent bg-oxblood-50/40 ring-1 ring-editorial-accent"
                       : "border-workspace-border bg-workspace-surface hover:border-slate-400"
                   }`}
                 >
@@ -802,7 +802,7 @@ function PassageCard({
       data-highlighted={highlighted ? "true" : undefined}
       className={`rounded-md border p-3 text-xs transition ${
         highlighted
-          ? "border-editorial-accent bg-indigo-50/50 ring-2 ring-editorial-accent/30"
+          ? "border-editorial-accent bg-oxblood-50/50 ring-2 ring-editorial-accent/30"
           : "border-workspace-border bg-white"
       }`}
     >

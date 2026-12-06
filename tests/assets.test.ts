@@ -50,12 +50,25 @@ describe("resolvePreview", () => {
     expect(() => resolvePreview("cellarApp")).toThrow('"cellarApp"');
   });
 
-  it("every build card in copy-home.md names a preview key that resolves", () => {
+  it("every selected-work and build card in copy-home.md names a preview key that resolves to a real file", () => {
     const home = readFileSync("content/copy-home.md", "utf8");
     const keys = [...home.matchAll(/^\s+preview: (\S+)$/gm)].map((m) => m[1]);
-    expect(keys).toEqual(["cellarPreview", "classTastingPreview", "blindTastingPreview"]);
-    for (const key of keys) expect(() => resolvePreview(key)).not.toThrow();
-    expect([...home.matchAll(/^\s+previewAlt: /gm)]).toHaveLength(3);
+    expect(keys).toEqual([
+      "filingsKbPreview",
+      "vcDiligencePreview",
+      "catalogQaPreview",
+      "portfolioPreview",
+      "cellarPreview",
+      "classTastingPreview",
+      "blindTastingPreview",
+    ]);
+    const portraitKeys = [...home.matchAll(/^\s+previewPortrait: (\S+)$/gm)].map((m) => m[1]);
+    expect(portraitKeys).toEqual(["classTastingPortraitPreview", "blindTastingPortraitPreview"]);
+    for (const key of [...keys, ...portraitKeys]) {
+      expect(() => resolvePreview(key)).not.toThrow();
+      expect(publicAssetExists(resolvePreview(key)), key).toBe(true);
+    }
+    expect([...home.matchAll(/^\s+previewAlt: /gm)]).toHaveLength(7);
   });
 });
 
@@ -89,15 +102,15 @@ describe("resolveClip", () => {
     expect(bytes).toBeLessThan(5_000_000);
   });
 
-  it("ships the configured wine-journal clip, poster and 1280x720 thumbnail, the clip under 5,000,000 bytes", () => {
+  it("ships the configured wine-journal clip and poster, and the wine card's atlas image, the clip under 5,000,000 bytes", () => {
     const clip = resolveClip("cellarClip");
     expect(clip).toEqual({ src: "/media/wine-journal-clip.mp4", poster: "/media/wine-journal-clip-poster.jpg" });
-    expect(siteConfig.cellarPreview).toBe("/media/wine-journal-thumb.jpg");
+    expect(siteConfig.cellarPreview).toBe("/media/wine-atlas-napa.jpg");
     for (const path of [clip!.src, clip!.poster, siteConfig.cellarPreview]) expect(publicAssetExists(path)).toBe(true);
     const bytes = statSync(join("public", clip!.src)).size;
     expect(bytes).toBeGreaterThan(0);
     expect(bytes).toBeLessThan(5_000_000);
-    expect(jpegSize(join("public", siteConfig.cellarPreview!))).toEqual({ width: 1280, height: 720 });
+    expect(jpegSize(join("public", siteConfig.cellarPreview!))).toEqual({ width: 1200, height: 750 });
   });
 
   it("ships the configured class-tasting clip, poster and 1280x720 thumbnail, the clip under 5,000,000 bytes", () => {

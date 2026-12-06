@@ -8,17 +8,20 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Newsreader", "Georgia", "serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
         ...themedColors,
         editorial: {
           bg: "var(--editorial-bg)",
+          band: "var(--editorial-band)",
           surface: "var(--editorial-surface)",
           ink: "var(--editorial-ink)",
           muted: "var(--editorial-muted)",
           border: "var(--editorial-border)",
           accent: "var(--editorial-accent)",
+          "accent-tint": "var(--editorial-accent-tint)",
         },
         workspace: {
           bg: "var(--workspace-bg)",

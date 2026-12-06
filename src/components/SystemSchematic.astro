@@ -28,8 +28,8 @@ const { label, stages, footer } = Astro.props;
           )}
           <div
             class:list={[
-              "w-full rounded-md border px-3 py-2",
-              stage.highlight ? "border-editorial-accent bg-indigo-50" : "border-slate-300 bg-white",
+              "w-full rounded border px-3 py-2",
+              stage.highlight ? "border-editorial-accent bg-editorial-accent-tint" : "border-slate-300 bg-white",
             ]}
           >
             <p class:list={["font-mono text-xs font-semibold", stage.highlight ? "text-editorial-accent" : "text-editorial-ink"]}>
@@ -37,7 +37,7 @@ const { label, stages, footer } = Astro.props;
             </p>
             {stage.detail && <p class="mt-0.5 text-xs text-editorial-muted">{stage.detail}</p>}
             {stage.nodes && (
-              <ul class="mt-2 grid grid-cols-2 gap-1.5">
+              <ul class:list={["mt-2 grid gap-1.5", stage.nodes.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"]}>
                 {stage.nodes.map((node) => (
                   <li class="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-center font-mono text-[11px] text-editorial-ink">
                     {node}
@@ -50,5 +50,5 @@ const { label, stages, footer } = Astro.props;
       ))
     }
   </ol>
-  {footer && <figcaption class="mt-3 font-mono text-[11px] text-editorial-muted">{footer}</figcaption>}
+  {footer && <figcaption class="mt-3 text-[11px] text-editorial-muted">{footer}</figcaption>}
 </figure>

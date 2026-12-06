@@ -23,7 +23,7 @@ sections.assertAllUsed();
 // A card's preview and clip keys must be siteConfig *Preview / *Clip keys, and set paths must exist:
 // all fail the build. A clip needs its caption, so a recording never ships unexplained. A card's
 // status (a staging or pilot note) moves into the clip caption, next to the footage it qualifies.
-const buildCards = builds.cards.map(({ preview, previewAlt, clip, clipCaption, status, ...card }) => {
+const buildCards = builds.cards.map(({ preview, previewAlt, previewPortrait, clip, clipCaption, status, ...card }) => {
   const recording = clip ? resolveClip(clip) : null;
   if (recording && !clipCaption) throw new Error(`Build card "${card.name}" has a clip but no clipCaption`);
   const caption = [clipCaption, status].filter(Boolean).join(" ");
@@ -31,12 +31,20 @@ const buildCards = builds.cards.map(({ preview, previewAlt, clip, clipCaption, s
     ...card,
     status: recording ? undefined : status,
     thumbnail: preview ? resolvePreview(preview) : null,
+    thumbnailPortrait: previewPortrait ? resolvePreview(previewPortrait) : null,
     thumbnailAlt: previewAlt,
     recording: recording ? { ...recording, caption } : null,
   };
 });
+// The same guard for Selected work: each flagship names a siteConfig *Preview key for its image strip.
+const workCards = flagships.map(({ preview, previewAlt, ...card }) => ({
+  ...card,
+  thumbnail: preview ? resolvePreview(preview) : null,
+  thumbnailAlt: previewAlt,
+}));
 assertPublicAssets(...hero.credentials.map((credential) => credential.logo));
-assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.recording?.src ?? null, card.recording?.poster ?? null]));
+assertPublicAssets(...workCards.map((card) => card.thumbnail));
+assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
 const headshot = findHeadshot();
 const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
@@ -62,13 +70,13 @@ const contactLinks = [
 
 // Sticky-header offset for in-page anchors, and a deeper one while the phone menu is open.
 const ANCHOR = "scroll-mt-20 [body:has(.site-menu[open])_&]:scroll-mt-[28rem]";
-// Each chapter is a full-width band, alternating between the page canvas and a warm stone tint.
+// Each chapter is a full-width band, alternating between the page canvas and a cool neutral band.
 const CHAPTER = "py-20 lg:py-28";
-const TINT = "bg-stone-100";
+const TINT = "bg-editorial-band";
 const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
 // Height per wordmark. The logos keep their own colors in both themes.
 const LOGO_CLASS: Record<string, string> = {
-  "/logos/georgia-tech.svg": "h-8",
+  "/logos/georgia-tech.svg": "h-6",
   "/logos/exxonmobil.svg": "h-4",
   "/logos/mcmaster-carr.svg": "h-4",
   "/logos/kellogg.svg": "h-4",
@@ -79,22 +87,23 @@ const SECONDARY_BUTTON =
 
 <BaseLayout title={data.title} description={data.description} jsonLd={jsonLd} chapters>
   <div class={`${WRAP} flex flex-col justify-center py-8 sm:py-12 lg:min-h-[calc(100svh-55px)] lg:py-8`}>
-    <section class={headshot ? "grid gap-5 lg:grid-cols-12 lg:items-center lg:gap-10" : "max-w-3xl"}>
-      <div class={headshot ? "lg:col-span-8" : undefined}>
+    {/* On phones the portrait sits beside the credentials (the text column dissolves into the grid); from lg it is a framed column. */}
+    <section class={headshot ? "grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-5 lg:grid-cols-12 lg:gap-x-10" : "max-w-3xl"}>
+      <div class={headshot ? "contents lg:col-span-8 lg:block" : undefined}>
         <ul class="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-label="Credentials">
           {
             hero.credentials.map((credential) => (
               <li class="flex flex-col items-start gap-1.5">
                 {/* Wordmarks differ in shape, so each gets the height that makes them look about equal. */}
                 <img src={credential.logo} alt={credential.text} class={`w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
-                <span aria-hidden="true" class="font-mono text-[11px] font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
+                <span aria-hidden="true" class="text-[11px] font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
               </li>
             ))
           }
         </ul>
-        <h1 class="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1]">{hero.headline}</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-editorial-muted">{hero.subhead}</p>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <h1 class="col-span-2 text-4xl font-medium tracking-tight sm:text-5xl lg:mt-4 lg:text-6xl lg:leading-[1.05]">{hero.headline}</h1>
+        <p class="col-span-2 max-w-2xl text-lg leading-relaxed text-editorial-muted lg:mt-5">{hero.subhead}</p>
+        <div class="col-span-2 flex flex-wrap gap-3 lg:mt-6">
           <a
             href={resolveHref(hero.cta.href)}
             data-goatcounter-click="hero-cta"
@@ -123,7 +132,7 @@ const SECONDARY_BUTTON =
             height="800"
             loading="eager"
             fetchpriority="high"
-            class="order-first h-[72px] w-[72px] rounded-xl border border-editorial-border object-cover object-top lg:order-none lg:col-span-4 lg:ml-auto lg:aspect-[4/5] lg:h-auto lg:w-full lg:max-w-[320px] lg:rounded-2xl"
+            class="order-first h-[72px] w-[72px] rounded border border-editorial-border object-cover object-top lg:order-none lg:col-span-4 lg:ml-auto lg:aspect-[4/5] lg:h-auto lg:w-full lg:max-w-[320px]"
           />
         )
       }
@@ -136,9 +145,9 @@ const SECONDARY_BUTTON =
     <div class={WRAP}>
     <span id="systems" class={ANCHOR} aria-hidden="true"></span>
     <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
-    <h2 id="work-heading" class="text-2xl font-semibold tracking-tight">Selected work</h2>
+    <h2 id="work-heading" class="text-2xl font-medium tracking-tight">Selected work</h2>
     <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
-      {flagships.map((card) => <WorkCard {...card} />)}
+      {workCards.map((card) => <WorkCard {...card} />)}
     </div>
     </div>
   </section>
@@ -146,7 +155,7 @@ const SECONDARY_BUTTON =
   <section id="background" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="background-heading">
     <div class={`${WRAP} grid gap-6 lg:grid-cols-12`}>
     <div class="lg:col-span-8">
-      <h2 id="background-heading" class="text-2xl font-semibold tracking-tight">{background.heading}</h2>
+      <h2 id="background-heading" class="text-2xl font-medium tracking-tight">{background.heading}</h2>
       <ol class="mt-4 space-y-3">
         {
           background.roles.map((role) => {
@@ -158,14 +167,14 @@ const SECONDARY_BUTTON =
                     <span class="font-semibold text-editorial-ink">{role.org}</span>
                     <span
                       class:list={[
-                        "inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-medium",
+                        "inline-block rounded border px-2 py-0.5 text-[11px] font-medium",
                         operating ? "border-editorial-accent bg-editorial-accent text-white" : "border-slate-300 bg-white text-editorial-muted",
                       ]}
                     >
                       {role.track}
                     </span>
                   </p>
-                  <p class="font-mono text-xs text-editorial-muted">{role.dates}</p>
+                  <p class="text-xs tabular-nums text-editorial-muted">{role.dates}</p>
                 </div>
                 <p class="mt-1 text-sm italic text-editorial-muted">{role.title}</p>
                 <p class="mt-1 text-sm leading-snug text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
@@ -193,21 +202,18 @@ const SECONDARY_BUTTON =
         {background.link.label} ↗
       </a>
     </div>
-    <aside class="self-start rounded-lg border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
+    <aside class="self-start rounded border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
       <h3 id="how-i-build" class="text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
       <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
       <h3 class="mt-6 border-t border-editorial-border pt-5 text-lg font-semibold tracking-tight">{howIBuild.principles.heading}</h3>
-      <ul class="mt-3 space-y-3">
+      <ul class="mt-1 divide-y divide-editorial-border">
         {
           howIBuild.principles.items.map((principle) => (
-            <li class="border-l-2 border-indigo-200 pl-3 text-sm leading-relaxed text-editorial-ink">
+            <li class="py-3 text-sm leading-relaxed text-editorial-ink last:pb-0">
               <strong class="font-semibold">{principle.title}:</strong> {principle.detail}
             </li>
           ))
         }
-      </ul>
-      <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Stack">
-        {howIBuild.stack.map((tag) => <li class="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-editorial-ink">{tag}</li>)}
       </ul>
     </aside>
     </div>
@@ -217,7 +223,7 @@ const SECONDARY_BUTTON =
     <div class={WRAP}>
     <span id="builds" class={ANCHOR} aria-hidden="true"></span>
     <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
-    <h2 id="experiments-heading" class="text-xl font-semibold tracking-tight text-editorial-muted">{builds.heading}</h2>
+    <h2 id="experiments-heading" class="text-2xl font-medium tracking-tight text-editorial-ink">{builds.heading}</h2>
     <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{builds.subtitle}</p>
     {/* A card with entries is the section's feature: full width above the others. Every card is horizontal from sm,
         so the section stays well under Selected work in height (e2e/home.spec.ts holds it to 1.25x less area). */}
@@ -239,8 +245,8 @@ const SECONDARY_BUTTON =
 
   <section id="contact" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="contact-heading">
     <div class={WRAP}>
-    <div class="rounded-xl border border-editorial-border bg-white p-6 sm:p-8">
-    <h2 id="contact-heading" class="text-2xl font-semibold tracking-tight">{contact.heading}</h2>
+    <div class="rounded border border-editorial-border bg-white p-6 sm:p-8">
+    <h2 id="contact-heading" class="text-2xl font-medium tracking-tight">{contact.heading}</h2>
     <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{emphasize(contact.body).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
       {

@@ -21,7 +21,7 @@ const FLOORS_LEGEND = `Floors in this synthetic view: ${FLOORS.CORE.toFixed(2)} 
 
 /** Role badge colours; the role name is always shown as text too. Full class strings so Tailwind keeps them. */
 const ROLE_CLASS: Record<Role, string> = {
-  CORE: "border-indigo-300 bg-indigo-50 text-indigo-800",
+  CORE: "border-oxblood-300 bg-oxblood-50 text-oxblood-800",
   SELECTION: "border-teal-300 bg-teal-50 text-teal-800",
   FIT: "border-amber-300 bg-amber-50 text-amber-800",
 };

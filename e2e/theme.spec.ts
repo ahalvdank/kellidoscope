@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 // Light and dark: the system setting decides, the top bar toggle overrides it, text stays readable.
 
-const DARK_BG = "rgb(11, 17, 32)";
-const LIGHT_BG = "rgb(250, 250, 249)";
+const DARK_BG = "rgb(13, 15, 18)";
+const LIGHT_BG = "rgb(255, 255, 255)";
 const PAGES = [
   "/",
   "/projects/10k-kb/",

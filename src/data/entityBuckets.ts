@@ -23,8 +23,8 @@ export const ENTITY_BUCKETS: Record<EntityBucketId, EntityBucketMeta> = {
   company: {
     id: "company",
     label: "Company & Market",
-    pillClass: "bg-oxblood-50 text-oxblood-800 border-oxblood-200",
-    borderClass: "border-l-oxblood-600",
+    pillClass: "bg-blue-50 text-blue-800 border-blue-200",
+    borderClass: "border-l-blue-600",
   },
   risk: {
     id: "risk",

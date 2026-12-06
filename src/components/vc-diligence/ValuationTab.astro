@@ -85,7 +85,7 @@ const tables = ([3, 5] as const).map((years) => ({ years, rows: irrTable(EXAMPLE
               <tr data-scenario={row.scenario}>
                 <th scope="row" class="whitespace-nowrap px-3 py-1.5 print:px-1 text-left font-sans font-medium">
                   {row.scenario}
-                  <span class="block font-mono text-[11px] font-normal print:text-[8px] text-slate-500">
+                  <span class="block font-mono text-xs font-normal print:text-[8px] text-slate-500">
                     {formatUsd(revenueScenarios[i].exitRevenueCents)} exit revenue
                   </span>
                 </th>

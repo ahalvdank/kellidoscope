@@ -96,7 +96,7 @@ const SECONDARY_BUTTON =
               <li class="flex flex-col items-start gap-1.5">
                 {/* Wordmarks differ in shape, so each gets the height that makes them look about equal. */}
                 <img src={credential.logo} alt={credential.text} class={`w-auto ${LOGO_CLASS[credential.logo] ?? "h-4"}`} />
-                <span aria-hidden="true" class="text-[11px] font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
+                <span aria-hidden="true" class="text-xs font-medium uppercase tracking-wider text-editorial-muted">{credential.note}</span>
               </li>
             ))
           }
@@ -167,7 +167,7 @@ const SECONDARY_BUTTON =
                     <span class="font-semibold text-editorial-ink">{role.org}</span>
                     <span
                       class:list={[
-                        "inline-block rounded border px-2 py-0.5 text-[11px] font-medium",
+                        "inline-block rounded border px-2 py-0.5 text-xs font-medium",
                         operating ? "border-editorial-accent bg-editorial-accent text-white" : "border-slate-300 bg-white text-editorial-muted",
                       ]}
                     >

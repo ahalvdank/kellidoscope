@@ -77,7 +77,7 @@ const ROW_LAYOUT: Record<FlowRow["direction"], string> = {
                   ]}
                 >
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class:list={["font-mono text-[11px] font-semibold uppercase", KIND[node.kind].badge]}>
+                    <span class:list={["font-mono text-xs font-semibold uppercase", KIND[node.kind].badge]}>
                       {node.badge}
                     </span>
                     {node.tag && (

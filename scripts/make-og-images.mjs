@@ -35,7 +35,7 @@ const html = ({ eyebrow, title, line, chips, address }) => `<!doctype html><html
   body{box-sizing:border-box;padding:72px 80px;background:#ffffff;color:#0f172a;font-family:Inter,system-ui,sans-serif;
        display:flex;flex-direction:column;border-top:14px solid #7c2d37}
   .eyebrow{align-self:flex-start;font:500 24px "JetBrains Mono",monospace;color:#7c2d37;background:#fdf2f4;
-           border:2px solid #c7d2fe;border-radius:999px;padding:10px 22px}
+           border:2px solid #f5c6ce;border-radius:999px;padding:10px 22px}
   h1{margin:40px 0 0;font-size:${title.length > 20 ? 62 : 96}px;line-height:1.08;letter-spacing:-0.02em}
   p{margin:24px 0 0;font-size:34px;line-height:1.35;color:#475569;max-width:960px}
   .chips{display:flex;gap:16px;margin-top:auto}

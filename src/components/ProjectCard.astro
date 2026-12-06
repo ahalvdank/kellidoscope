@@ -89,7 +89,7 @@ const triggerData = recording
               <a href={entryHref(entry.anchor)} class="text-sm font-semibold text-editorial-ink hover:text-editorial-accent hover:underline">
                 {entry.name}
               </a>
-              <span data-entry-status class={`ml-1.5 text-[11px] ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
+              <span data-entry-status class={`ml-1.5 text-xs ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
               <p class="mt-0.5 text-[13px] leading-snug text-editorial-ink">{entry.summary}</p>
             </li>
           ))}

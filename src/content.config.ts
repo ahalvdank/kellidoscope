@@ -40,6 +40,10 @@ const card = z.object({
   previewAlt: z.string().optional(),
   // A siteConfig "*Preview" key for a 4:5 crop of the same screenshot, used beside the text from sm up.
   previewPortrait: z.string().optional(),
+  // A siteConfig "*Preview" key for the same view captured in dark mode; it replaces the light capture in dark.
+  previewDark: z.string().optional(),
+  // A stark white capture with no dark twin: lowered to brightness(0.88) in dark mode.
+  previewDim: z.boolean().optional(),
   // A siteConfig "*Clip" key naming the card's screen recording, with its caption.
   clip: z.string().optional(),
   clipCaption: z.string().optional(),

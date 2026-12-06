@@ -102,10 +102,10 @@ describe("resolveClip", () => {
     expect(bytes).toBeLessThan(5_000_000);
   });
 
-  it("ships the configured wine-journal clip and poster, and the wine card's atlas image, the clip under 5,000,000 bytes", () => {
+  it("ships the configured wine-journal clip and poster, and the wine card's 3D cellar image, the clip under 5,000,000 bytes", () => {
     const clip = resolveClip("cellarClip");
     expect(clip).toEqual({ src: "/media/wine-journal-clip.mp4", poster: "/media/wine-journal-clip-poster.jpg" });
-    expect(siteConfig.cellarPreview).toBe("/media/wine-atlas-napa.jpg");
+    expect(siteConfig.cellarPreview).toBe("/media/wine-cellar-3d.jpg");
     for (const path of [clip!.src, clip!.poster, siteConfig.cellarPreview]) expect(publicAssetExists(path)).toBe(true);
     const bytes = statSync(join("public", clip!.src)).size;
     expect(bytes).toBeGreaterThan(0);

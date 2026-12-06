@@ -26,7 +26,8 @@ hero:
 flagships:
   - name: 10-K / 10-Q research knowledge base
     preview: filingsKbPreview
-    previewAlt: Screenshot of the knowledge base explorer after a search for NVIDIA export controls, with scored passages from SEC filings listed beside it
+    previewDark: filingsKbDarkPreview
+    previewAlt: "Screenshot of one cited source in a 10-K query trace: NVIDIA's FY2022 Item 1A risk factors, scored 0.484, with the quoted passage highlighted"
     metric: 973 filings · 186 companies
     status: In daily use
     summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph. Each chunk carries its source filing and section, and a query can see what was known at that time.
@@ -37,7 +38,8 @@ flagships:
         href: /projects/10k-kb
   - name: VC deal-diligence platform
     preview: vcDiligencePreview
-    previewAlt: Screenshot of the synthetic Example Crisps workbook, an IRR sensitivity sheet driven by live formulas
+    previewDark: vcDiligenceDarkPreview
+    previewAlt: "Screenshot of the method selection step for the synthetic Example Crisps deal: each valuation method, whether it applies and why, with the VC method recommended"
     metric: ~60h → ~25h per deal
     status: Fund standard
     summary: A multi-agent diligence platform that became an early-stage CPG fund's standard workflow. It ties deal facts to their source pages, builds financial models with live formulas and puts the IC memo through adversarial review, and average diligence time per deal fell by more than half.
@@ -46,7 +48,8 @@ flagships:
         href: /projects/vc-diligence
   - name: Catalog content pipelines
     preview: catalogQaPreview
-    previewAlt: Screenshot of the catalog QA view, which checks each attribute against the product pages it came from
+    previewDark: catalogQaDarkPreview
+    previewAlt: Screenshot of the catalog QA view on synthetic data, with presentation, candidate, kept and excluded attribute counts above the per-run results for each product family
     metric: ~75% less copy effort
     status: 10-pilot system
     summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
@@ -119,7 +122,7 @@ builds:
   cards:
     - name: Wine journal & 3D atlas
       preview: cellarPreview
-      previewAlt: Screenshot of the wine atlas, Napa Valley on 3D terrain with its sub-appellations listed beside the map
+      previewAlt: Screenshot of the wine journal's 3D cellar, a stone-vaulted passage between wooden wine racks
       clip: cellarClip
       clipCaption: "Screen recording of the live wine journal's read-only demo collection: the 3D cellar, the catalog, one bottle and the atlas."
       page: /projects/wine-platform
@@ -150,19 +153,21 @@ builds:
     - name: Class tasting
       preview: classTastingPreview
       previewPortrait: classTastingPortraitPreview
-      previewAlt: Screenshot of the instructor's run console beside a student's class-tasting sheet
+      previewDim: true
+      previewAlt: Screenshot of a student's class-tasting sheet
       clip: classTastingClip
       clipCaption: "Screen recording of a staged class on a local copy of the app: invented instructor and students, one wine, reveal and scoring. The instructor's console is on the left, one student's phone on the right."
       summary: Replaces paper tasting sheets in wine classes. Students calibrate their tasting in real time, answer keys stay on the server, and each sheet is scored point by point at the reveal. Demoed to the program, revised to its requests, dry-run tested, and now used live in every class of a Chicago wine professional program.
       links:
-        - label: Try the demo class
+        - label: Try demo
           href: classTastingDemo
           event: demo-class
-        - label: See how it works
+        - label: Overview
           href: classTastingApp
     - name: Blind-tasting game
       preview: blindTastingPreview
       previewPortrait: blindTastingPortraitPreview
+      previewDim: true
       previewAlt: Screenshot of the blind-tasting game
       clip: blindTastingClip
       clipCaption: "Screen recording of the live blind-tasting game, one practice round. The recording script simulated the phone's motion sensors for the swirl, nose and sip."

@@ -18,20 +18,29 @@ const parts = wineCard.entries.map((entry) => ({ ...entry, html: sections.get(en
 
 // One framed capture under each of three parts, keyed by the part's anchor; Sommelier has none (no interface to show).
 // A missing file fails the build. Captions say exactly what the capture is; the map credit travels with the atlas image.
-const FIGURES: Record<string, { src: string; alt: string; caption: string }> = {
+// Each figure carries its file's real size, so the page reserves the right box before the image loads. A stark white capture
+// (the print studio) is lowered in dark mode; the dark cellar and atlas renders stay unfiltered.
+const FIGURES: Record<string, { src: string; width: number; height: number; dimInDark?: boolean; alt: string; caption: string }> = {
   "3d-cellar": {
     src: "/media/wine-cellar-3d.jpg",
+    width: 1200,
+    height: 750,
     alt: "The 3D cellar: a stone-vaulted passage between wooden wine racks, with view controls below",
     caption: "The 3D cellar in the read-only public demo collection.",
   },
   "wine-atlas": {
     src: "/media/wine-atlas-napa.jpg",
+    width: 1200,
+    height: 750,
     alt: "The wine atlas on 3D terrain, zoomed to Napa Valley with its sub-appellations listed beside the map",
     caption:
       "The wine atlas on 3D terrain, zoomed to Napa Valley and its sub-appellations. Map data © OpenStreetMap contributors via OpenFreeMap and OpenMapTiles; terrain from Mapzen/AWS and Mapterhorn; imagery from USDA and USGS The National Map.",
   },
   "map-prints": {
     src: "/media/wine-print-studio.jpg",
+    width: 1240,
+    height: 940,
+    dimInDark: true,
     alt: "The print studio's Napa Valley order dialog: a to-scale preview of the map plate beside size, paper and finish options",
     caption: "The print studio, with a to-scale preview of the Napa Valley plate. Ordering is switched off, so no order can be placed.",
   },
@@ -87,10 +96,10 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
                 <img
                   src={FIGURES[part.anchor]!.src}
                   alt={FIGURES[part.anchor]!.alt}
-                  width="1280"
-                  height="800"
+                  width={FIGURES[part.anchor]!.width}
+                  height={FIGURES[part.anchor]!.height}
                   loading="lazy"
-                  class="w-full rounded border border-editorial-border"
+                  class:list={["w-full rounded border border-editorial-border", { "dim-in-dark": FIGURES[part.anchor]!.dimInDark }]}
                 />
                 <figcaption class="mt-2 text-xs leading-snug text-editorial-muted">{FIGURES[part.anchor]!.caption}</figcaption>
               </figure>

@@ -22,6 +22,9 @@ export default {
           border: "var(--editorial-border)",
           accent: "var(--editorial-accent)",
           "accent-tint": "var(--editorial-accent-tint)",
+          btn: "var(--editorial-btn)",
+          "btn-ink": "var(--editorial-btn-ink)",
+          "btn-edge": "var(--editorial-btn-edge)",
         },
         workspace: {
           bg: "var(--workspace-bg)",

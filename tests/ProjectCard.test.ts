@@ -98,12 +98,12 @@ describe("ProjectCard layout", () => {
 });
 
 describe("ProjectCard class-tasting links", () => {
-  it("renders 'Try the demo class' as the counted primary button, then 'See how it works' as a text link", async () => {
+  it("renders 'Try demo' as the counted primary button, then 'Overview' as a text link", async () => {
     const html = await render({
       name: "Class tasting",
       links: [
-        { label: "Try the demo class", href: "classTastingDemo", event: "demo-class" },
-        { label: "See how it works", href: "classTastingApp" },
+        { label: "Try demo", href: "classTastingDemo", event: "demo-class" },
+        { label: "Overview", href: "classTastingApp" },
       ],
     });
     const anchors = html.match(/<a\b[^>]*>[^<]*/g)!;
@@ -111,10 +111,10 @@ describe("ProjectCard class-tasting links", () => {
     expect(anchors[0]).toContain('href="https://class-tasting.kellidoscope.com/demo"');
     expect(anchors[0]).toContain('data-goatcounter-click="demo-class"');
     expect(anchors[0]).toContain("bg-editorial-accent");
-    expect(anchors[0]).toContain("Try the demo class");
+    expect(anchors[0]).toContain("Try demo");
     expect(anchors[1]).toContain('href="https://class-tasting.kellidoscope.com"');
     expect(anchors[1]).not.toContain("data-goatcounter-click");
-    expect(anchors[1]).toContain("See how it works");
+    expect(anchors[1]).toContain("Overview");
   });
 });
 

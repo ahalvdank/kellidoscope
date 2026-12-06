@@ -401,7 +401,7 @@ export default function TraceViewer({ manifest, initialTrace }: TraceViewerProps
               onClick={() => setSelectedCategory(cat)}
               className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                 selectedCategory === cat
-                  ? "border-editorial-accent bg-editorial-accent text-white"
+                  ? "border-editorial-btn-edge bg-editorial-btn text-editorial-btn-ink"
                   : "border-workspace-border bg-workspace-surface text-workspace-muted hover:text-workspace-ink"
               }`}
             >
@@ -448,8 +448,8 @@ export default function TraceViewer({ manifest, initialTrace }: TraceViewerProps
 
       {loading && (
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="h-72 animate-pulse rounded-lg bg-slate-200 lg:col-span-7" />
-          <div className="h-72 animate-pulse rounded-lg bg-slate-200 lg:col-span-5" />
+          <div className="h-72 motion-safe:animate-pulse rounded-lg bg-slate-200 lg:col-span-7" />
+          <div className="h-72 motion-safe:animate-pulse rounded-lg bg-slate-200 lg:col-span-5" />
         </div>
       )}
 

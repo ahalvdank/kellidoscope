@@ -23,7 +23,7 @@ sections.assertAllUsed();
 // A card's preview and clip keys must be siteConfig *Preview / *Clip keys, and set paths must exist:
 // all fail the build. A clip needs its caption, so a recording never ships unexplained. A card's
 // status (a staging or pilot note) moves into the clip caption, next to the footage it qualifies.
-const buildCards = builds.cards.map(({ preview, previewAlt, previewPortrait, clip, clipCaption, status, ...card }) => {
+const buildCards = builds.cards.map(({ preview, previewAlt, previewPortrait, previewDim, clip, clipCaption, status, ...card }) => {
   const recording = clip ? resolveClip(clip) : null;
   if (recording && !clipCaption) throw new Error(`Build card "${card.name}" has a clip but no clipCaption`);
   const caption = [clipCaption, status].filter(Boolean).join(" ");
@@ -33,17 +33,20 @@ const buildCards = builds.cards.map(({ preview, previewAlt, previewPortrait, cli
     thumbnail: preview ? resolvePreview(preview) : null,
     thumbnailPortrait: previewPortrait ? resolvePreview(previewPortrait) : null,
     thumbnailAlt: previewAlt,
+    dimInDark: previewDim ?? false,
     recording: recording ? { ...recording, caption } : null,
   };
 });
 // The same guard for Selected work: each flagship names a siteConfig *Preview key for its image strip.
-const workCards = flagships.map(({ preview, previewAlt, ...card }) => ({
+const workCards = flagships.map(({ preview, previewAlt, previewDark, previewDim, ...card }) => ({
   ...card,
   thumbnail: preview ? resolvePreview(preview) : null,
+  thumbnailDark: previewDark ? resolvePreview(previewDark) : null,
+  dimInDark: previewDim ?? false,
   thumbnailAlt: previewAlt,
 }));
 assertPublicAssets(...hero.credentials.map((credential) => credential.logo));
-assertPublicAssets(...workCards.map((card) => card.thumbnail));
+assertPublicAssets(...workCards.flatMap((card) => [card.thumbnail, card.thumbnailDark]));
 assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
 // The headline's last sentence always starts its own line ("Engineer. Operator. Investor." / "Built to own the
@@ -89,8 +92,10 @@ const LOGO_CLASS: Record<string, string> = {
 // Each headline line is about 12.2 em wide in Newsreader, so the size keeps each line on one line in its column:
 // fluid on phones and tablets (the column is the viewport less its padding), then fixed from lg, where the text
 // column is the hero width less the portrait and gap (688px at 1024, 784px from 1280, where the subhead also fits on three lines). The 12.6 divisor leaves slack for rendering.
+// The 1.5rem floor keeps browser zoom from shrinking it: zoom narrows the viewport in CSS px, so below the floor
+// the size holds and the line wraps instead (only at 200%+ zoom on a phone; at 375px wide it is about 27px).
 const HEADLINE_SIZE =
-  "text-[length:min(3.5rem,calc((100vw-2rem)/12.6))] sm:text-[length:min(3.75rem,calc((100vw-3rem)/12.6))] lg:text-[3.25rem] xl:text-6xl";
+  "text-[length:clamp(1.5rem,calc((100vw-2rem)/12.6),3.5rem)] sm:text-[length:clamp(1.5rem,calc((100vw-3rem)/12.6),3.75rem)] lg:text-[3.25rem] xl:text-6xl";
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
@@ -117,7 +122,7 @@ const SECONDARY_BUTTON =
           <a
             href={resolveHref(hero.cta.href)}
             data-goatcounter-click="hero-cta"
-            class="inline-block rounded-md bg-editorial-accent px-5 py-3 text-base font-medium text-white hover:opacity-90"
+            class="inline-block rounded-md bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge px-5 py-3 text-base font-medium hover:opacity-90"
           >
             {hero.cta.label} →
           </a>
@@ -178,7 +183,7 @@ const SECONDARY_BUTTON =
                     <span
                       class:list={[
                         "inline-block rounded border px-2 py-0.5 text-xs font-medium",
-                        operating ? "border-editorial-accent bg-editorial-accent text-white" : "border-slate-300 bg-white text-editorial-muted",
+                        operating ? "border-editorial-btn-edge bg-editorial-btn text-editorial-btn-ink" : "border-slate-300 bg-white text-editorial-muted",
                       ]}
                     >
                       {role.track}
@@ -189,7 +194,7 @@ const SECONDARY_BUTTON =
                 <p class="mt-1 text-sm italic text-editorial-muted">{role.title}</p>
                 <p class="mt-1 text-sm leading-snug text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
                 {role.artifact && (
-                  <div class="mt-2 rounded-md border border-editorial-border bg-white px-3 py-2 text-sm">
+                  <div class="mt-2 rounded border border-editorial-border bg-white px-3 py-2 text-sm">
                     <a href={resolveHref(role.artifact.href)} class="font-medium text-editorial-accent hover:underline">
                       {role.artifact.label} →
                     </a>
@@ -264,7 +269,7 @@ const SECONDARY_BUTTON =
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
       {
         emailHref && (
-          <a href={emailHref} data-goatcounter-click="email" class="rounded-md bg-editorial-accent px-4 py-2 text-white hover:opacity-90">
+          <a href={emailHref} data-goatcounter-click="email" class="rounded-md bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge px-4 py-2 hover:opacity-90">
             {siteConfig.contactEmail}
           </a>
         )

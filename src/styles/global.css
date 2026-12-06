@@ -61,17 +61,19 @@
     animation: menu-in 160ms ease-out;
   }
 
+  /* The individual `translate` property adds to an element's own transform (the menu panel is centred with
+     -translate-x-1/3), where animating `transform` would replace it and jump the panel sideways. */
   @keyframes modal-in {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      translate: 0 6px;
     }
   }
 
   @keyframes menu-in {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      translate: 0 -4px;
     }
   }
 

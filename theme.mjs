@@ -8,6 +8,10 @@ import plugin from "tailwindcss/plugin";
 
 const PALETTES = ["slate", "stone", "zinc", "oxblood", "emerald", "amber", "rose", "red", "green", "teal", "sky", "violet", "orange", "blue", "purple", "yellow", "gray"];
 const SHADES = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"];
+// Not a strict reversal: 600 and 700 both map to 300 (a literal mirror would send 600 to 400). Deliberate: the coloured
+// 600s and 700s are the category stripes and strong accents, and on dark surfaces they should read as bright as their
+// light-mode role. Measured on the #161a22 card across the coloured palettes: at least 9.18:1 as 300, 6.30:1 as 400
+// (both pass AA). The neutrals (slate, stone, zinc, gray) do not use this map; they take the hand-tuned NEUTRAL_DARK ramp.
 const MIRROR = { 50: "950", 100: "900", 200: "800", 300: "700", 400: "500", 500: "400", 600: "300", 700: "300", 800: "200", 900: "100", 950: "50" };
 
 // The accent family. Tailwind has no oxblood, so the ramp is written out; 700 is the light accent (#7c2d37) and

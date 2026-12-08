@@ -34,9 +34,11 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 | Telegram approval | I approve each order before it goes to the broker | Live |
 | Protective stop orders | Placed without an approval tap | Live, automated |
 | Transformer regime encoder | Compresses 60 days of market features into a 32-number state for the regime model | Corrected version validated offline; install pending |
-| LSTM volatility forecaster | Forecasts volatility for position sizing | Shadow |
+| HAR volatility model | Forecasts volatility for position sizing; chosen over GARCH and 14 other forecasters | Shadow: sizing suggestions logged, not applied |
+| LSTM volatility forecaster | Flags extreme volatility, which can turn a trim into a sell | Live, exit urgency only |
 | Specialist agent committee | Six agents review each candidate from different angles | Shadow; verdicts recorded |
-| 10-K filing signals | Flag year-over-year changes in a company's filings | Shadow |
+| 10-K knowledge base | Answers my research questions and agents' ad-hoc analysis | Live for research |
+| 10-K filing signals in the n8n workflows | Flag year-over-year filing changes to the recommendation and approval triggers | Shadow |
 | Loss-harvesting scanner | Proposes tax-loss sales | Built, switched off |
 | Engines B and C | Sector-relative ranking and valuation | Off |
 
@@ -44,7 +46,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 
 - **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, a two-state hidden Markov regime model, and a custom transformer autoencoder built to feed it. A model has to pass promotion gates before it is used.
 - **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its verdicts are recorded, starting with a first batch of 900 evaluations of 30 candidates from a live discovery run, and they do not change a recommendation.
-- **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
+- **The knowledge base is live for research, not for trading.** I query it through its front end and agents run ad-hoc analysis on it. Its filing signals' wiring into the n8n workflows and approval triggers runs in shadow mode and does not drive trades.
 - **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).
 - **Stack.** Python, FastAPI, n8n workflows and a 25-page React dashboard.
@@ -103,7 +105,7 @@ Automated pipeline recommendations arrive in Telegram as a read-only report with
 
 ### Volatility bake-off
 
-I pre-registered a contest of 16 volatility forecasters from five families on 342 stocks and 54 funds. A classical range-based HAR model beat my LSTM (loss 0.284 against 0.326, lower is better), although it under-forecast shocks more often than a simple trailing measure. The recommendation is to trial the swap in shadow. The LSTM itself runs in shadow mode and does not size live positions.
+I pre-registered a contest of 16 volatility forecasters from five families on 342 stocks and 54 funds. A classical range-based HAR model beat my LSTM (loss 0.284 against 0.326, lower is better), although it under-forecast shocks more often than a simple trailing measure. It also beat the best GARCH model on the validation window (0.377 against 0.387). The HAR model is now the forecaster for position sizing, which runs in shadow mode: it logs a suggested size for each buy without changing a share count. The LSTM does not size positions; it only flags extreme volatility, which can turn a trim into a sell.
 
 ## Tax awareness
 

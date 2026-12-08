@@ -11,7 +11,7 @@ The private corpus holds 973 filings from 186 companies: mostly 10-Ks, plus 44 1
 - 45,791 entities and 70,458 relationships
 - 40,910 claims extracted by an LLM into 9 claim types, including risks, material events, capital structure, legal proceedings and guidance
 
-I use it for manual fundamental research through agent skills, and that research feeds my portfolio manager's governance sandbox. Its automated filing signals run in shadow mode and change no recommendation.
+I use it live for research: I ask it questions through its explorer front end, and agents run ad-hoc analysis on it. What runs in shadow mode is its wiring into my portfolio manager's n8n workflows and approval triggers, where its filing signals are computed but change no recommendation.
 
 ## Query traces
 
@@ -37,7 +37,7 @@ Versioning is bitemporal: prior versions are closed out, never deleted, so a que
 
 Three signals compare a filing with the prior year's: tone shift (embedding drift between a section and the same section a year earlier), FinBERT sentiment shift, and an LLM claim-by-claim diff between the two filings. I got the tone-shift idea from the *Lazy Prices* paper. I did not replicate the paper and make no claim about returns.
 
-The signals run in shadow mode: the system computes them but keeps them switched off for trading, so the knowledge base does not drive trades.
+Their wiring into the portfolio manager's n8n workflows and approval triggers runs in shadow mode: the system computes the signals but keeps them switched off for trading, so the knowledge base does not drive trades.
 
 FinBERT reads at most 512 tokens. In the public sample, 747 of the 2,898 chunks scored (25.8%) were longer and were truncated, so their sentiment reflects only their first 512 tokens.
 
@@ -53,7 +53,7 @@ I set the architecture: bitemporal versioning that closes out old facts instead 
 
 **Private system**
 
-- Filing signals run in shadow mode only.
+- The filing signals' wiring into the portfolio manager's workflows runs in shadow mode only.
 - The corpus is mostly 10-Ks: 44 10-Qs, some 20-Fs and no 8-Ks.
 - About 25,000 entity-resolution reviews are still open.
 - Ingests ran as manual batches through mid-November 2026.

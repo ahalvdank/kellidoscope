@@ -79,9 +79,9 @@ describe("home page structure", () => {
     expect(home).not.toMatch(/^moreWork:|Enterprise work/m);
   });
 
-  it("credits the launch-time result to the wider system, not to the two catalog pipelines", () => {
+  it("credits the launch-time result to the product-development system, not to the two catalog pipelines", () => {
     const card = item(block("flagships"), "  - name: Catalog content pipelines");
-    expect(card).toContain("wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots");
+    expect(card).toContain("one part of an agentic product-development system, built by the 8-person team I led, that cut new-product launch time 40–60% across 10 pilots");
     expect(card).toContain("metric: ~75% less copy effort\n");
     expect(card).not.toMatch(/metric:.*40/);
     expect(card).toContain(`- label: See the pipelines\n        href: ${CATALOG}\n`);
@@ -124,7 +124,7 @@ describe("home page structure", () => {
     const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
     expect(study).toContain("Three retrain runs failed them");
     expect(study).toContain("loss-harvesting scanner is built but not yet switched on");
-    expect(study).toContain("Model recommendations arrive as a daily report and cannot be executed from it");
+    expect(study).toContain("Automated pipeline recommendations arrive in Telegram as a read-only report with no Execute button.");
   });
 
   it("the segmentation artifact names the original's audience, says the data is synthetic and what a visitor can do", () => {
@@ -136,8 +136,9 @@ describe("home page structure", () => {
     expect(role).not.toMatch(/early stage|one view|some marketing|rebuil/i);
   });
 
-  it("states four operating principles", () => {
-    expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(4);
+  it("states three operating principles", () => {
+    expect(block("howIBuild").match(/^ {6}- title: /gm)).toHaveLength(3);
+    expect(block("howIBuild")).not.toContain("Strong hypotheses, zero ego");
   });
 
   it("the selected-work cards pass the home page's copy rules and never name the employer", () => {

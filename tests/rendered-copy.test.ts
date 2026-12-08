@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkRenderedCopy, visibleText } from "../scripts/check-rendered-copy.mjs";
-import { copyViolations, AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
+import { copyViolations, OWN_AND_AGENT_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
 
 const page = (body: string, description = "A clean page.") =>
   `<!doctype html><html><head><title>T</title><meta name="description" content="${description}" /></head><body>${body}</body></html>`;
@@ -42,8 +42,8 @@ describe("visibleText", () => {
 });
 
 describe("checkRenderedCopy", () => {
-  it("passes a clean site, including the full role sentence", () => {
-    write("index.html", page(`<p>${AI_BUILD_ROLE_SENTENCE}.</p>`));
+  it("passes a clean site, including the code clause", () => {
+    write("index.html", page(`<p>${OWN_AND_AGENT_CODE_CLAUSE}.</p>`));
     expect(checkRenderedCopy(dist)).toEqual([]);
   });
 
@@ -112,15 +112,14 @@ describe("checkRenderedCopy", () => {
 });
 
 describe("copyViolations", () => {
-  it("allows 'engineering team lead' only inside the full role sentence", () => {
-    expect(copyViolations(`${AI_BUILD_ROLE_SENTENCE}.`)).toEqual([]);
-    expect(copyViolations("I was the engineering team lead.")).toEqual(["team-lead-outside-role-sentence"]);
+  it("bans the retired role boilerplate everywhere", () => {
+    expect(copyViolations("I was the engineering team lead.")).toEqual(["retired-role-boilerplate"]);
+    expect(copyViolations("AI agents acted like my staff engineers.")).toEqual(["retired-role-boilerplate"]);
   });
 
-  it("allows 'wrote' only inside the approved role sentence", () => {
-    expect(AI_BUILD_ROLE_SENTENCE).toBe(
-      "I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers",
-    );
+  it("allows 'wrote' only inside the approved code clause", () => {
+    expect(OWN_AND_AGENT_CODE_CLAUSE).toBe("I wrote code, and AI coding agents multiplied execution");
+    expect(copyViolations(`${OWN_AND_AGENT_CODE_CLAUSE}.`)).toEqual([]);
     expect(copyViolations("I wrote code.")).toEqual(["wrote-or-coded"]);
     expect(copyViolations("AI coding agents wrote most of the code.")).toEqual(["wrote-or-coded"]);
   });

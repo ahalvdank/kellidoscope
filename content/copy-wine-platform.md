@@ -29,6 +29,10 @@ The bottles are generic models carrying photo labels, not 3D reconstructions of 
 
 The atlas is built on MapLibre with 3D terrain. A tilt control switches the map into its 3D view.
 
+- **Base map and boundaries.** An OpenFreeMap base map, with INAO appellation boundaries (France) and TTB AVA boundaries (Bay Area) drawn as GeoJSON fill and line layers draped over MapLibre terrain.
+- **Terrain.** A Terrarium elevation model served through a custom `wine-dem://` protocol, which switches to Mapterhorn LiDAR inside the regions it covers.
+- **Collection layer.** Bottle-icon and count overlays, placed by matching each wine's region text to a geography.
+
 A separate Three.js close-up of the Douro is in development and not deployed.
 
 ## Map prints
@@ -45,7 +49,7 @@ It stays held back until it passes two promotion gates: a source-overlap gate an
 
 ## My role
 
-I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.
+I chose generic Blender bottle models carrying photo labels over per-bottle 3D reconstructions, with an HTML list as the fallback when 3D graphics fail. I kept print ordering switched off while checkout and fulfillment are tested only against stand-ins, and held the sommelier back behind source-overlap and judge-agreement gates. I wrote code, and AI coding agents multiplied execution.
 
 ## Known limits
 

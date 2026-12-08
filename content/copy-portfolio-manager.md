@@ -1,12 +1,12 @@
 ---
 title: Portfolio manager | Andrew Kell
-description: A personal research and portfolio-management system, running since spring 2025, with a custom transformer regime encoder, several model engines, tax-aware checks and an agent committee. Every order except a protective stop needs my approval.
+description: An AI governance sandbox for high-stakes decisions, tested on my own equity research since spring 2025. Model engines, a custom transformer regime encoder, a shadow-mode agent committee and cross-account tax checks share one loop, and every order except a protective stop needs my approval.
 disclaimer: Personal research project; not investment advice.
 schematic:
   label: Portfolio manager decision loop, ending at human approval
   stages:
     - title: Market data
-      detail: 60-day windows of 15 market features feed the regime encoder
+      detail: 60-day windows of 15 market features for the regime encoder (corrected version validated offline)
     - title: Model engines + regime models
       nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]
     - title: Specialist agent committee (shadow mode)
@@ -19,12 +19,31 @@ schematic:
   footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
 ---
 
-A personal research and portfolio-management system, in daily use. It has been running since spring 2025, with new features added continuously. It trades some live money; new features run first in paper trading / shadow mode before they touch live money. I approve each order before the system sends it to the broker, and I override its recommendations daily.
+An AI governance sandbox for high-stakes decisions, with my own equity research as the test case. Market and filing context, quantitative model engines, a specialist agent committee, cross-account tax checks and my approval sit in one decision loop. A new component has to pass promotion gates in shadow mode before it can affect a live decision. The system has run daily since spring 2025.
+
+**What drives a trade today.** Engine A's 5-day outlook, with Engine D able to veto a buy and a two-state regime model as context, produces a read-only research report in Telegram, with no Execute button. Executable orders start on the dashboard and need my approval in Telegram before the system sends them to the broker; protective stop orders are the one automated exception. It is decision support for a small personal allocation, and I override its recommendations daily.
+
+## What is live and what is gated today
+
+| Component | Plain-English job | Status |
+| --- | --- | --- |
+| Engine A (LightGBM, XGBoost, random forest, ElasticNet) | Scores each stock's 5-day outlook | Live |
+| Engine D (LightGBM, XGBoost, random forest) | Picks stocks over 63 days and can veto a buy | Live, as a buy veto |
+| Two-state hidden Markov model | Labels the market bull or bear, as context for the other models | Live |
+| Cross-account wash-sale guard | Blocks a buy that would trigger a wash sale in any household account | Live on every real buy |
+| Telegram approval | I approve each order before it goes to the broker | Live |
+| Protective stop orders | Placed without an approval tap | Live, automated |
+| Transformer regime encoder | Compresses 60 days of market features into a 32-number state for the regime model | Corrected version validated offline; install pending |
+| LSTM volatility forecaster | Forecasts volatility for position sizing | Shadow |
+| Specialist agent committee | Six agents review each candidate from different angles | Shadow |
+| 10-K filing signals | Flag year-over-year changes in a company's filings | Shadow |
+| Loss-harvesting scanner | Proposes tax-loss sales | Built, switched off |
+| Engines B and C | Sector-relative ranking and valuation | Off |
 
 ## How it works
 
-- **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, and a hidden Markov regime model fed by a custom transformer autoencoder. A model has to pass promotion gates before it is used.
-- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its results are recorded but do not yet change a recommendation.
+- **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, a two-state hidden Markov regime model, and a custom transformer autoencoder built to feed it. A model has to pass promotion gates before it is used.
+- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode and does not change a recommendation.
 - **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
 - **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).
@@ -80,11 +99,11 @@ The bars were fixed before each run: stability of the learned state, reconstruct
 | C | 60-day sector-relative valuation | Random forest on valuation ratios | Off |
 | D | 63-day stock selection | LightGBM, XGBoost and random forest; 50 features; 524 symbols, including delisted ones | Can veto a buy |
 
-Model recommendations arrive as a daily report and cannot be executed from it; an order goes out only after I enter or approve it.
+Automated pipeline recommendations arrive in Telegram as a read-only report with no Execute button. Executable orders start on the dashboard.
 
 ### Volatility bake-off
 
-I pre-registered a contest of 16 volatility forecasters from five families on 342 stocks and 54 funds. A classical range-based HAR model beat my LSTM (loss 0.284 against 0.326, lower is better), although it under-forecast shocks more often than a simple trailing measure. The recommendation is to trial the swap in shadow; the LSTM is still in use.
+I pre-registered a contest of 16 volatility forecasters from five families on 342 stocks and 54 funds. A classical range-based HAR model beat my LSTM (loss 0.284 against 0.326, lower is better), although it under-forecast shocks more often than a simple trailing measure. The recommendation is to trial the swap in shadow. The LSTM itself runs in shadow mode and does not size live positions.
 
 ## Tax awareness
 
@@ -99,11 +118,12 @@ I pre-registered a contest of 16 volatility forecasters from five families on 34
 - An overfitting gate failed. An audit found the statistic averaged 0.65 even on data with no overfitting, so I registered a successor, froze the list of 22 trials before computing it, and kept the original failure on record. One part of the successor is still unmeasured.
 - I found label leakage in 2.4% of training rows and reran: the gate's information coefficient fell from 0.077 to 0.068 and still passed.
 - I dropped an insider-filing signal that passed its raw test (t of 4.4) but fell to about 1.5 after adjusting for autocorrelation.
+- Promotions are logged as well as rejections: Engine D's arm A2 passed its gates and was promoted on 2026-09-04, while all three regime-encoder retrains were blocked.
 - The repository holds more than 90 decision records and 9,000 test functions.
 
 ## My role
 
-I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.
+I designed the decision loop and its controls: promotion bars fixed before each retrain, a reserved window no model trains on, one wash-sale calendar across accounts, and my approval before any order reaches the broker. I designed and trained the transformer regime encoder, chose two regimes over four on held-out likelihood, and turned down the AI reviewers' 6 to 0 vote to replace the hidden Markov model. I wrote code, and AI coding agents multiplied execution.
 
 ## What this page leaves out
 

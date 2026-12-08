@@ -4,17 +4,21 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import EvalsLedger from "../src/components/EvalsLedger.astro";
 import { leakHits, loadDenylistSections } from "../scripts/check-leak-denylist.mjs";
-import { AI_BUILD_ROLE_SENTENCE } from "../scripts/copy-rules.mjs";
+import { OWN_AND_AGENT_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
 
 const copy = readFileSync("content/copy-10k-kb.md", "utf8");
 const body = copy.replace(/^---\n[\s\S]*?\n---\n/, "");
 const headingIndex = (h: string) => body.indexOf(`\n## ${h}\n`);
 
 describe("10-K case study copy", () => {
-  it("the 10-K intro no longer opens with the role sentence", () => {
+  it("the 10-K intro leads with what it is for and an example question before the corpus counts", () => {
     const intro = body.slice(0, body.indexOf("\n## "));
-    expect(intro).not.toContain(AI_BUILD_ROLE_SENTENCE);
-    expect(copy).toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(intro).not.toContain(OWN_AND_AGENT_CODE_CLAUSE);
+    expect(intro.indexOf("For example:")).toBeGreaterThan(-1);
+    expect(intro.indexOf("For example:")).toBeLessThan(intro.indexOf("973 filings"));
+    expect(intro).toContain("The public demo is a separate 61-filing sample");
+    expect(intro).toContain("Its automated filing signals run in shadow mode and change no recommendation.");
+    expect(intro).not.toMatch(/as part of my portfolio manager/);
   });
 
   it("the 10-K My role section sits between The public rewrite and Known limits", () => {
@@ -24,16 +28,30 @@ describe("10-K case study copy", () => {
     expect(rewrite).toBeGreaterThan(-1);
     expect(role).toBeGreaterThan(rewrite);
     expect(limits).toBeGreaterThan(role);
-    expect(body.slice(role, limits)).toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(body.slice(role, limits)).toContain(OWN_AND_AGENT_CODE_CLAUSE);
+    expect(body.slice(role, limits)).toContain("bitemporal versioning");
   });
 });
 
 describe("EvalsLedger", () => {
-  it("renders the 12 measured rows, including the 4 v2 evals, and no planned line", async () => {
+  it("renders the 12 measured rows: 5 headline rows, then the other 7 in a closed box, and no planned line", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(EvalsLedger);
-    const tbody = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? "";
-    expect(tbody.match(/<tr[\s>]/g)).toHaveLength(12);
+    const tbodies = html.match(/<tbody[\s\S]*?<\/tbody>/g) ?? [];
+    expect(tbodies).toHaveLength(2);
+    const [headline = "", others = ""] = tbodies;
+    expect(headline.match(/<tr[\s>]/g)).toHaveLength(5);
+    expect(others.match(/<tr[\s>]/g)).toHaveLength(7);
+    for (const name of ["Retrieval recall@k", "Claim extraction audit", "Citation faithfulness", "Per-sentence citation", "Extraction model A/B"]) {
+      expect(headline).toContain(name);
+    }
+    const details = html.slice(html.indexOf("<details"));
+    expect(details).toContain("Show the other 7 of 12 measured evaluations");
+    expect(details).toContain(others);
+    // The failure-mode callouts sit above the table.
+    expect(html.indexOf("Failure mode caught #1")).toBeLessThan(html.indexOf("<table"));
+    expect(html).toContain("13 of 126 filing-years");
+    const tbody = tbodies.join("");
     expect(html).not.toContain("Planned for v2");
     expect(tbody.match(/>\s*Measured\s*</g)).toHaveLength(12);
     for (const name of ["Retrieval recall@k", "Citation faithfulness", "Claim extraction audit", "Cost per 10-K"]) {
@@ -52,14 +70,15 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
 
   it("PM intro no longer opens with the role sentence; a My role section follows How it works", () => {
     const intro = pmBody.slice(0, pmBody.indexOf("\n## "));
-    expect(intro).not.toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(intro).not.toContain(OWN_AND_AGENT_CODE_CLAUSE);
     const how = at(pmBody, "How it works");
     const role = at(pmBody, "My role");
     const leaves = at(pmBody, "What this page leaves out");
     expect(how).toBeGreaterThan(-1);
     expect(role).toBeGreaterThan(how);
     expect(leaves).toBeGreaterThan(role);
-    expect(pmBody.slice(role, leaves)).toContain(AI_BUILD_ROLE_SENTENCE);
+    expect(pmBody.slice(role, leaves)).toContain(OWN_AND_AGENT_CODE_CLAUSE);
+    expect(pmBody.slice(role, leaves)).toContain("promotion bars fixed before each retrain");
   });
 
   it("VC diligence My role follows How it works", () => {
@@ -436,7 +455,7 @@ describe("Catalog pipelines case study copy", () => {
     expect(cat).toMatch(/40–60%/);
     expect(cat).toContain("10 pilot projects");
     const launch = cat.split(/(?<=\.)\s/).find((s) => s.includes("40–60%")) ?? "";
-    expect(launch).toMatch(/wider system/);
+    expect(launch).toMatch(/whole system, not to these two pipelines alone/);
   });
 
   it("the refactor section has goals, execution order, a before/after block, a prompt inventory table and outcomes", () => {
@@ -509,8 +528,9 @@ describe("Wine platform case study", () => {
     for (const status of ["Live demo", "Studio live", "In development"]) expect(page).not.toContain(status);
   });
 
-  it("uses the agreed role sentence and says what is not open to visitors", () => {
-    expect(copy).toContain("I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.");
+  it("uses its own role section and says what is not open to visitors", () => {
+    expect(copy).toContain(`${OWN_AND_AGENT_CODE_CLAUSE}.`);
+    expect(copy).toContain("generic Blender bottle models");
     expect(copy).toMatch(/ordering is (switched )?off/i);
     expect(copy).toMatch(/Douro[^.]*in development/);
     expect(copy).toMatch(/not open to visitors/i);

@@ -11,7 +11,7 @@ test.describe("10-K case study layout", () => {
 
   test("the role sentence is in My role after The public rewrite, not in the opening", async ({ page }) => {
     await page.goto("/projects/10k-kb/");
-    const role = "I was the architect, product manager and engineering team lead";
+    const role = "I set the architecture: bitemporal versioning";
     const opening = page.locator("article header");
     await expect(opening).toHaveCount(1);
     await expect(opening).not.toContainText(role);

@@ -31,7 +31,7 @@ flagships:
     previewAlt: "Screenshot of one cited source in a 10-K query trace: NVIDIA's FY2022 Item 1A risk factors, scored 0.484, with the quoted passage highlighted"
     metric: 973 filings · 186 companies
     status: In daily use
-    summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph. Each chunk carries its source filing and section, and a query can see what was known at that time.
+    summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph, so a query sees what was known at that time. On a 30-question public test, 65 of 68 relevant passages came back in the top 10, and I dropped a trace that passed the automated checks but failed my own review.
     links:
       - label: Inspect query traces
         href: /demos/10k-kb
@@ -73,7 +73,7 @@ background:
       title: MBA Investment Intern, Lower Middle Market Buyouts
       dates: Sep 2026 – Dec 2026
       track: MBA Investing
-      summary: "Supporting the **Fund IV staffing thesis**: location-quotient market sizing, a quantitative scorecard that ranks hundreds of staffing firms per metro, and reusable AI screening workflows (Claude skills) so the deal team can keep screening after the internship."
+      summary: "Supported the **Fund IV staffing thesis** with location-quotient market sizing and a quantitative scorecard that ranked hundreds of staffing firms per metro. Encoded the screening method in reusable AI workflows (Claude skills), handed off so the firm can continue the screening after the internship."
     - org: Beckett Industries
       title: Senior Associate (part-time), early-stage CPG venture fund (Fund I)
       dates: Mar 2025 – present
@@ -83,22 +83,22 @@ background:
       title: VC Lab Fellow
       dates: Aug 2025 – Dec 2025
       track: MBA Investing
-      summary: Authored a solar investment thesis by modeling project-level cash flows (residential, C&I, utility-scale) under rate, incentive and policy scenarios; community and utility-scale economics hold without federal tax credits.
+      summary: Authored a solar investment thesis by modeling project-level cash flows (residential, community, C&I, utility-scale) under rate, incentive and policy scenarios; community and utility-scale economics hold without federal tax credits.
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
-      dates: 2023 – 2026
+      dates: Mar 2023 – Aug 2026
       track: Full-Time Operating
-      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team as its throughput rose **~33%**, and designed an LLM copy workflow that cut copy effort per product page **~75%**.
+      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team as its throughput rose **~33%** (43 to 57 data requests per person per day), and designed an LLM copy workflow that cut copy effort per product page **~75%**.
       artifact:
         label: "Interactive artifact: Customer segmentation dashboard (synthetic data)"
         href: /projects/segmentation-dashboard/#dashboard
         summary: "A self-serve dashboard I built in Tableau, used by FP&A, senior leadership, customer service and marketing. The version here runs on synthetic data and drills from the whole US down to a county, opens an industry to its companies and ranks top and bottom performers."
     - org: ExxonMobil
       title: Commercial Scheduler (Ethane & Ethylene) · Strategic Business Analyst · Process Engineer
-      dates: 2018 – 2023
+      dates: Dec 2018 – Mar 2023
       track: Full-Time Operating
-      summary: Process engineering, strategic analysis and commercial scheduling across Houston, Corpus Christi and Baton Rouge. Coordinated **53 term and spot contracts** with the trader to help capture **$7M margin** during Winter Storm Uri.
-  education: MBA, Northwestern University Kellogg School of Management (expected Dec 2026) · B.S. Chemical & Biomolecular Engineering, Georgia Institute of Technology (2018)
+      summary: Process engineering, strategic analysis and commercial scheduling across Houston, Corpus Christi and Baton Rouge. When Winter Storm Uri shut down Gulf Coast refineries and steam crackers, coordinated **53 term and spot contracts** with the trader to take on the excess ethane and ethylene at low prices and help capture **$7M margin**.
+  education: MBA, Northwestern University Kellogg School of Management (Dec 2026) · B.S. Chemical & Biomolecular Engineering, Georgia Institute of Technology (2018)
   link:
     label: Full work history on the résumé
     href: resumePath
@@ -138,7 +138,7 @@ builds:
           status: Live
           anchor: wine-atlas
         - name: Map prints
-          summary: Poster studio for region maps; checkout and fulfilment code built, tested only against stand-ins.
+          summary: Poster studio for region maps; checkout and fulfillment code built, tested only against stand-ins.
           status: Studio live · ordering off
           anchor: map-prints
         - name: Sommelier

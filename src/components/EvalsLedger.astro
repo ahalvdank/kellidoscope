@@ -11,7 +11,7 @@ const rows: EvalRow[] = [
   {
     eval: "Extraction model A/B (119 sections)",
     tested: "Private pipeline: Claude Sonnet 4.6 against Sonnet 5 on entity extraction",
-    result: "Kept Sonnet 4.6. Sonnet 5 found 84% fewer company entities.",
+    result: "Kept Sonnet 4.6. Sonnet 5 found 84% fewer company entities. In a hand check, 4.6 found 15 correct third-party companies that Sonnet 5 missed; 9 of its other company rows were the filer naming itself, which the prompt excludes.",
   },
   {
     eval: "Open-model extraction benchmark",
@@ -21,7 +21,7 @@ const rows: EvalRow[] = [
   {
     eval: "Noise floor and cheaper effort setting",
     tested: "Private pipeline: the same model run against itself, as the bar for judging a cheaper setting",
-    result: "The cheaper setting would cut cost per section about 56%, from $0.300 to $0.133. Not adopted.",
+    result: "The cheaper setting would cut cost per section about 56%, from $0.300 to $0.133. Not adopted: across two samples its high-yield entity recall was 7 points above, then 11 points below, the default setting's.",
   },
   {
     eval: "Pipeline audit",
@@ -51,7 +51,7 @@ const rows: EvalRow[] = [
   {
     eval: "Retrieval recall@k (30 questions)",
     tested: "Public sample: whether the retriever, searching only the filing section a question is about, ranks the passages that answer it near the top, against 68 passages I labelled relevant in a pooled set of 230",
-    result: "Recall@5 0.84 (57 of 68), @10 0.96, @20 1.00, in sections of 23 to 100 passages. The pool comes from the retriever plus a keyword search, so relevant passages neither found are not counted.",
+    result: "Recall@5 0.84 (57 of 68), @10 0.96 (65 of 68), @20 1.00, in sections of 23 to 100 passages. The pool comes from the retriever plus a keyword search, so relevant passages neither found are not counted.",
   },
   {
     eval: "Citation faithfulness (126 sentences)",

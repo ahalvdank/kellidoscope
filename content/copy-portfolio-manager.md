@@ -1,6 +1,6 @@
 ---
 title: Portfolio manager | Andrew Kell
-description: A personal research and portfolio-management system, running since spring 2025, with a custom transformer regime encoder, several model engines, tax-aware checks and an agent committee. Every trade recommendation needs human approval.
+description: A personal research and portfolio-management system, running since spring 2025, with a custom transformer regime encoder, several model engines, tax-aware checks and an agent committee. Every order except a protective stop needs my approval.
 disclaimer: Personal research project; not investment advice.
 schematic:
   label: Portfolio manager decision loop, ending at human approval
@@ -14,19 +14,19 @@ schematic:
     - title: Tax checks
       detail: Wash sales across accounts, tax lots and holding periods
     - title: Human approval required
-      detail: Every trade recommendation, approved over Telegram
+      detail: Every order except protective stops, approved over Telegram
       highlight: true
   footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
 ---
 
-A personal research and portfolio-management system, in daily use. It has been running since spring 2025, with new features added continuously. It trades some live money; new features run first in paper trading / shadow mode before they touch live money.
+A personal research and portfolio-management system, in daily use. It has been running since spring 2025, with new features added continuously. It trades some live money; new features run first in paper trading / shadow mode before they touch live money. I approve each order before the system sends it to the broker, and I override its recommendations daily.
 
 ## How it works
 
 - **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, and a hidden Markov regime model fed by a custom transformer autoencoder. A model has to pass promotion gates before it is used.
 - **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its results are recorded but do not yet change a recommendation.
 - **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
-- **Human approval.** Every trade recommendation needs human approval, given over Telegram.
+- **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).
 - **Stack.** Python, FastAPI, n8n workflows and a 25-page React dashboard.
 
@@ -80,7 +80,7 @@ The bars were fixed before each run: stability of the learned state, reconstruct
 | C | 60-day sector-relative valuation | Random forest on valuation ratios | Off |
 | D | 63-day stock selection | LightGBM, XGBoost and random forest; 50 features; 524 symbols, including delisted ones | Can veto a buy |
 
-Trade ideas that originate in the ML models are currently shown as shadow and cannot be executed.
+Model recommendations arrive as a daily report and cannot be executed from it; an order goes out only after I enter or approve it.
 
 ### Volatility bake-off
 
@@ -91,7 +91,7 @@ I pre-registered a contest of 16 volatility forecasters from five families on 34
 - **Lot relief.** Highest-cost, minimum-tax and first-in-first-out methods. The loss-harvesting scanner is built but not yet switched on, and refuses to act if its lot method and the broker's disagree.
 - **Wash sales.** One 61-day calendar across household accounts, retirement accounts included, checked on buys and sells.
 - **Holding periods.** A rule can overrule a model's sell on a taxable gain that is close to becoming long-term.
-- **Limit.** Wash-sale adjustments to cost basis are not modelled; the broker's tax form is the authority.
+- **Limit.** Wash-sale adjustments to cost basis are not modeled; the broker's tax form is the authority.
 
 ## How changes earn their way in
 

@@ -99,7 +99,7 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     );
   });
 
-  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2 and VD-M6 sentences, boxed above the clip and the preview", () => {
+  it("VC diligence Methods section is exactly the agreed VD-M1, VD-M2, VD-M6 and BK8 sentences, boxed above the clip and the preview", () => {
     const start = at(vcBody, "Methods");
     expect(start).toBeGreaterThan(-1);
     const afterHeading = vcBody.slice(start + "\n## Methods\n".length);
@@ -110,6 +110,7 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
         "The platform selects valuation methods by company stage and the data available: revenue multiples, the VC method for convertible notes and SAFEs, DCF (CAPM, a VC-adjusted CAPM, or WACC when the company has debt), and a scorecard method for seed-stage companies with a benchmark.",
         "It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a justification rather than blending them.",
         "Its financial models are Excel workbooks with live formulas, so the numbers in the memo can be audited cell by cell.",
+        "The agents supply the assumptions; Python code, not the LLM, writes every formula, and the stage fails if fewer than 30% of the workbook's cells are formulas.",
       ].join(" "),
     );
     const page = readFileSync("src/pages/projects/vc-diligence.astro", "utf8");
@@ -239,7 +240,7 @@ describe("Segmentation dashboard case study copy", () => {
       expect(read, term).toContain(term);
     }
     expect(read).toMatch(/measure or change column header/);
-    expect(read).toContain("recolours the map");
+    expect(read).toContain("recolors the map");
     expect(read).toContain("switches between Top and Bottom");
     expect(read).toMatch(/[Hh]over over or focus a table row to see its measure over time above the table/);
     expect(read).not.toMatch(/beside/);

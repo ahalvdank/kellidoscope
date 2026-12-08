@@ -124,7 +124,7 @@ describe("home page structure", () => {
     const study = readFileSync("content/copy-portfolio-manager.md", "utf8");
     expect(study).toContain("Three retrain runs failed them");
     expect(study).toContain("loss-harvesting scanner is built but not yet switched on");
-    expect(study).toContain("Trade ideas that originate in the ML models are currently shown as shadow");
+    expect(study).toContain("Model recommendations arrive as a daily report and cannot be executed from it");
   });
 
   it("the segmentation artifact names the original's audience, says the data is synthetic and what a visitor can do", () => {

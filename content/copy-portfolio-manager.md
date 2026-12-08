@@ -35,7 +35,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 | Protective stop orders | Placed without an approval tap | Live, automated |
 | Transformer regime encoder | Compresses 60 days of market features into a 32-number state for the regime model | Corrected version validated offline; install pending |
 | LSTM volatility forecaster | Forecasts volatility for position sizing | Shadow |
-| Specialist agent committee | Six agents review each candidate from different angles | Shadow |
+| Specialist agent committee | Six agents review each candidate from different angles | Shadow; verdicts recorded |
 | 10-K filing signals | Flag year-over-year changes in a company's filings | Shadow |
 | Loss-harvesting scanner | Proposes tax-loss sales | Built, switched off |
 | Engines B and C | Sector-relative ranking and valuation | Off |
@@ -43,7 +43,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 ## How it works
 
 - **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, a two-state hidden Markov regime model, and a custom transformer autoencoder built to feed it. A model has to pass promotion gates before it is used.
-- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode and does not change a recommendation.
+- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its verdicts are recorded, starting with a first batch of 900 evaluations of 30 candidates from a live discovery run, and they do not change a recommendation.
 - **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
 - **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).

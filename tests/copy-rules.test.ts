@@ -195,7 +195,7 @@ describe("fixed copy", () => {
     expect(pm).toContain("protective stop orders are the one automated exception");
     expect(pm).toContain("## What is live and what is gated today");
     expect(pm).not.toContain("trades some live money");
-    expect(pm).not.toMatch(/results are recorded/);
+    expect(pm).toContain("its verdicts are recorded, starting with a first batch of 900 evaluations");
     expect(pm).toMatch(/run daily since spring 2025/i);
   });
 

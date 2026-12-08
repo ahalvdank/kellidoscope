@@ -81,6 +81,7 @@ const copy = defineCollection({
     title: z.string(),
     description: z.string(),
     disclaimer: z.string().optional(),
+    catches: z.array(z.object({ title: z.string(), body: z.string() })).optional(),
     schematic: schematic.optional(),
     hero: z
       .object({

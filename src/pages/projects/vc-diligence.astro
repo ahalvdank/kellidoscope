@@ -6,6 +6,7 @@ import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import VcFlowPreview from "../../components/VcFlowPreview.astro";
 import VcModelClip from "../../components/VcModelClip.astro";
 import VcArchDiagram from "../../components/diagrams/VcArchDiagram.astro";
+import CaughtRisks from "../../components/CaughtRisks.astro";
 import { siteConfig } from "../../data/siteConfig";
 import { assertPublicAssets } from "../../lib/assets";
 import { loadCopy } from "../../lib/copy";
@@ -13,6 +14,7 @@ import { caseStudyJsonLd } from "../../lib/jsonld";
 
 const { data, sections } = await loadCopy("copy-vc-diligence");
 if (!data.disclaimer) throw new Error("content/copy-vc-diligence.md needs its disclaimer");
+if (!data.catches?.length) throw new Error("content/copy-vc-diligence.md needs its caught risks");
 
 const html = {
   intro: sections.get("intro"),
@@ -41,6 +43,8 @@ assertPublicAssets(siteConfig.vcModelWorkbook, siteConfig.vcModelClip, siteConfi
     <section id="architecture" class="scroll-mt-20 sm:scroll-mt-24" aria-label="Architecture">
       <VcArchDiagram />
     </section>
+
+    <CaughtRisks heading="What the review caught" items={data.catches} />
 
     <Disclosure summary="Click for valuation methods" class="max-w-3xl">
       <Prose html={html.methods} />

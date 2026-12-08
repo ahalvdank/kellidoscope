@@ -36,7 +36,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 | Transformer regime encoder | Compresses 60 days of market features into a 32-number state for the regime model | Corrected version validated offline; install pending |
 | HAR volatility model | Forecasts volatility for position sizing; chosen over GARCH and 14 other forecasters | Shadow: sizing suggestions logged, not applied |
 | LSTM volatility forecaster | Flags extreme volatility, which can turn a trim into a sell | Live, exit urgency only |
-| Specialist agent committee | Six agents review each candidate from different angles | Shadow; verdicts recorded |
+| Specialist agent committee | Six agents review each candidate from different angles | Shadow; runs weekly, verdicts recorded |
 | 10-K knowledge base | Answers my research questions and agents' ad-hoc analysis | Live for research |
 | 10-K filing signals in the n8n workflows | Flag year-over-year filing changes to the recommendation and approval triggers | Shadow |
 | Loss-harvesting scanner | Proposes tax-loss sales | Built, switched off |
@@ -45,7 +45,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 ## How it works
 
 - **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, a two-state hidden Markov regime model, and a custom transformer autoencoder built to feed it. A model has to pass promotion gates before it is used.
-- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its verdicts are recorded, starting with a first batch of 900 evaluations of 30 candidates from a live discovery run, and they do not change a recommendation.
+- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs every Sunday in shadow mode, after the weekly discovery run. Its verdicts are recorded, starting with a first batch of 900 evaluations of 30 candidates, and they do not change a recommendation.
 - **The knowledge base is live for research, not for trading.** I query it through its front end and agents run ad-hoc analysis on it. Its filing signals' wiring into the n8n workflows and approval triggers runs in shadow mode and does not drive trades.
 - **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).

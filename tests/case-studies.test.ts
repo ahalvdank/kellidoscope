@@ -17,7 +17,8 @@ describe("10-K case study copy", () => {
     expect(intro.indexOf("For example:")).toBeGreaterThan(-1);
     expect(intro.indexOf("For example:")).toBeLessThan(intro.indexOf("973 filings"));
     expect(intro).toContain("The public demo is a separate 61-filing sample");
-    expect(intro).toContain("Its automated filing signals run in shadow mode and change no recommendation.");
+    expect(intro).toContain("I use it live for research");
+    expect(intro).toContain("What runs in shadow mode is its wiring into my portfolio manager's n8n workflows and approval triggers");
     expect(intro).not.toMatch(/as part of my portfolio manager/);
   });
 

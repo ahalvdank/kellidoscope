@@ -1,9 +1,9 @@
 ---
 title: 10-K / 10-Q research knowledge base | Andrew Kell
-description: A retrieval and knowledge-graph system over 973 SEC filings from 186 companies, in daily use. Replayable query traces from a public 61-filing sample, with the evals and limits.
+description: A retrieval and knowledge-graph system over 973 SEC filings from 186 companies, which I use daily for research. Replayable query traces from a public 61-filing sample, with the evals and limits.
 ---
 
-A knowledge base and entity graph over 973 SEC filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. It is in daily use as part of my portfolio manager.
+A knowledge base and entity graph over 973 SEC filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. I use it daily for research through agent skills. It is part of my portfolio manager, but its filing signals run in shadow mode and change no recommendation.
 
 - 394,913 text chunks, embedded with Qwen3-Embedding-0.6B and stored in ChromaDB
 - 45,791 entities and 70,458 relationships

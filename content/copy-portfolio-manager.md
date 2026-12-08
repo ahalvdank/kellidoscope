@@ -24,7 +24,7 @@ A personal research and portfolio-management system, in daily use. It has been r
 ## How it works
 
 - **Classic ML.** Gradient-boosted tree ensembles (LightGBM, XGBoost) with random forest and ElasticNet, an LSTM volatility forecaster, and a hidden Markov regime model fed by a custom transformer autoencoder. A model has to pass promotion gates before it is used.
-- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs in shadow mode: its results are recorded but do not yet change a recommendation.
+- **Agent committee.** Fundamentals, valuation, macro, catalyst, devil's-advocate and knowledge-base specialist agents, plus an aggregator. The committee runs every Sunday in shadow mode. Its verdicts are recorded beside each week's candidates, and I read them when I review recommendations, but they do not yet change a recommendation on their own.
 - **Filing signals stay out of trading.** The 10-K knowledge base's filing signals run in shadow mode and do not drive trades.
 - **Human approval.** Every order needs my approval, given over Telegram, before the system sends it to the broker by API. Protective stop orders are the one exception.
 - **Tax-aware.** It checks wash sales, tax lots and holding periods (details below).

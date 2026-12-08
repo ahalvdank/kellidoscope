@@ -4,11 +4,11 @@ description: An agentic diligence platform for an early-stage CPG venture fund, 
 disclaimer: All deal data, company names and fund figures omitted.
 ---
 
-An agentic diligence platform for an early-stage CPG venture fund. It is still the fund's standard diligence process. Average diligence time fell from about 60 hours per deal to about 25, roughly 58% less. The sample is small: 4 deals before and 4 after.
+An agentic diligence platform for an early-stage CPG venture fund. It is still the fund's standard diligence process. Average diligence time fell from about 60 hours per deal to about 25, roughly 58% less. The baseline is the time I spent on each of the four deals before the platform existed (30, 80, 70 and 60 hours); the next four averaged 25. The sample is small: 4 deals before and 4 after.
 
 ## Methods
 
-The platform selects valuation methods by company stage and the data available: revenue multiples, the VC method for convertible notes and SAFEs, DCF (CAPM, a VC-adjusted CAPM, or WACC when the company has debt), and a scorecard method for seed-stage companies with a benchmark. It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a justification rather than blending them. Its financial models are Excel workbooks with live formulas, so the numbers in the memo can be audited cell by cell.
+The platform selects valuation methods by company stage and the data available: revenue multiples, the VC method for convertible notes and SAFEs, DCF (CAPM, a VC-adjusted CAPM, or WACC when the company has debt), and a scorecard method for seed-stage companies with a benchmark. It presents every method's result, flags methods that differ by more than 50%, and recommends one method with a justification rather than blending them. Its financial models are Excel workbooks with live formulas, so the numbers in the memo can be audited cell by cell. The agents supply the assumptions; Python code, not the LLM, writes every formula, and the stage fails if fewer than 30% of the workbook's cells are formulas.
 
 ## How it works
 

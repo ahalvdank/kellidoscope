@@ -11,7 +11,7 @@ I built a segmentation dashboard in Tableau in spring 2024 for an industrial sup
 - **Map.** On Geography, start at the whole US and click a state, then a three-digit ZIP code (ZIP3) area, then a county. The breadcrumb leads back up. From the keyboard, use the list below the map.
 - **Industries.** On this tab, click an industry to see its companies in the current place.
 - **Top / Bottom N.** Rank customers or industries in the current place: Top or Bottom, 5, 10 or 20.
-- **Sorting.** Click a measure or change column header to sort by it; on Geography it also recolours the map. Click it again to reverse the order, which on Top / Bottom N switches between Top and Bottom.
+- **Sorting.** Click a measure or change column header to sort by it; on Geography it also recolors the map. Click it again to reverse the order, which on Top / Bottom N switches between Top and Bottom.
 - **Trends.** Hover over or focus a table row to see its measure over time above the table.
 
 ## My role

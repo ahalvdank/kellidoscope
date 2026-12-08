@@ -27,7 +27,7 @@ Static Astro site (React islands for the trace viewer, QA explorer and segmentat
 ## Capabilities and Constraints
 
 - Copy and claims: only facts the author has agreed to appear in public text. Beckett platform wording leads with "designed, directed and approved". Andrew wrote code on his software work and AI coding agents acted as force multipliers; never say he wrote none or claim he wrote all of it. No unverified causal claims about why a system behaves as it does; state method and numbers. `scripts/check-rendered-copy.mjs` enforces banned wording on every built page, and `tests/home-copy.test.ts` pins the hero block.
-- Honest status: demos use invented data and say so; anything not launched (for example map-print ordering) is labelled, never implied live. Map images keep their data credits.
+- Honest status: demos use invented data and say so; anything not launched (for example map-print ordering) is labeled, never implied live. Map images keep their data credits.
 - No availability framing: no banners, badges or "open to work" styling. Contact copy stays as written.
 - Technical gates: CSP hash check, 250 KB / 80 KB bundle budget, Selected work at least 1.25x the area of Independent products on the home page, WCAG AA contrast in both themes.
 - Third-party fonts load from Google Fonts (allowed by the CSP in `vercel.json`).
@@ -42,7 +42,7 @@ Live 10-K query traces (`/demos/10k-kb`), five case studies under `/projects/`, 
 
 ## Product Principles
 
-1. Provenance over fluency: every claim traces to a source or a labelled demo.
+1. Provenance over fluency: every claim traces to a source or a labeled demo.
 2. Show the work: let the visitor inspect traces, formulas and limits instead of reading adjectives.
 3. Status honesty: say what is live, staged, synthetic or switched off.
 4. Restraint: the work leads; the interface recedes.

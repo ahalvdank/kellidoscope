@@ -29,7 +29,7 @@ Two connected LLM pipelines for an industrial supplier's product catalog. One di
 
 In a time study of about 100 product pages, the LLM copy workflow cut total copy effort per page by about 75%: from 4–8 hours, counting everyone involved in drafting, review and rewriting, to about 1–2 hours.
 
-The two pipelines are one part of a wider agentic product-development system, built by the team I led. Across 10 pilot projects, that wider system cut new-product launch time 40–60%; the result belongs to the wider system, not to these two pipelines alone.
+The two pipelines are one part of a wider agentic product-development system, built by the team I led. Across the 10 pilot projects in the initial rounds, while I was on the team, that wider system cut new-product launch time 40–60%; the result belongs to the wider system, not to these two pipelines alone.
 
 ## Copy generation
 

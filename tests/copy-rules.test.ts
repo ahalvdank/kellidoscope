@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { copyViolations, AI_BUILD_ROLE_SENTENCE, OWN_AND_AGENT_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
+import { copyViolations, OWN_AND_AGENT_CODE_CLAUSE } from "../scripts/copy-rules.mjs";
 
 // Every public sentence must trace to an agreed fact. These rules catch the known ways copy drifts:
 // wrong role wording, scrubbed VC deal data, stale sample numbers, a parity figure, missing
@@ -165,10 +165,14 @@ describe("no 'production' for the 10-K KB or the portfolio manager", () => {
 });
 
 describe("role wording", () => {
-  it.each(["content/copy-10k-kb.md", "content/copy-portfolio-manager.md"])(
-    "%s carries the full role sentence",
+  it.each(["content/copy-10k-kb.md", "content/copy-portfolio-manager.md", "content/copy-wine-platform.md"])(
+    "%s has its own My role with the code clause and no retired boilerplate",
     (rel) => {
-      expect(read(rel)).toContain(AI_BUILD_ROLE_SENTENCE);
+      const text = read(rel);
+      const role = text.slice(text.indexOf("\n## My role\n"), text.indexOf("\n## ", text.indexOf("\n## My role\n") + 1));
+      expect(role).toContain(`${OWN_AND_AGENT_CODE_CLAUSE}.`);
+      expect(role).not.toMatch(/engineering team lead|staff engineer|architect, product manager/);
+      expect(role.split(/(?<=\.)\s/).length).toBeGreaterThanOrEqual(3);
     },
   );
 
@@ -186,10 +190,13 @@ describe("fixed copy", () => {
   it("the portfolio manager carries its disclaimer and its status facts", () => {
     const pm = read("content/copy-portfolio-manager.md");
     expect(pm).toContain(PM_DISCLAIMER);
-    expect(pm).toMatch(/in daily use/i);
-    expect(pm).toContain("trades some live money");
-    expect(pm).toContain("paper trading / shadow mode");
-    expect(pm).toMatch(/running since spring 2025/i);
+    expect(pm).toContain("AI governance sandbox for high-stakes decisions");
+    expect(pm).toContain("decision support for a small personal allocation");
+    expect(pm).toContain("protective stop orders are the one automated exception");
+    expect(pm).toContain("## What is live and what is gated today");
+    expect(pm).not.toContain("trades some live money");
+    expect(pm).not.toMatch(/results are recorded/);
+    expect(pm).toMatch(/run daily since spring 2025/i);
   });
 
   it("home wine section is Independent products, led by the wine journal with its four entries in order", () => {
@@ -245,17 +252,17 @@ describe("fixed copy", () => {
     expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
     expect(home).toContain("Senior Associate (part-time)");
     expect(home).toContain("40–60% across 10 pilots");
-    expect(home).toContain("throughput rose ~33%");
+    expect(home).toContain("raised its output from 43 to 57 data requests per person per day (~33%)");
     expect(home).toContain("copy effort per product page ~75%");
     expect(home).toContain("Designed, directed and approved the fund's multi-agent diligence platform");
     expect(home).toContain("help capture $7M margin");
     expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+/);
   });
 
-  it("home keeps the staff-engineer role sentence off the page; the case studies keep it", () => {
-    expect(read("content/copy-home.md")).not.toContain("staff engineers");
-    expect(read("content/copy-10k-kb.md")).toContain(AI_BUILD_ROLE_SENTENCE);
-    expect(read("content/copy-portfolio-manager.md")).toContain(AI_BUILD_ROLE_SENTENCE);
+  it("no copy file keeps the retired staff-engineer role boilerplate", () => {
+    for (const rel of ["content/copy-home.md", "content/copy-10k-kb.md", "content/copy-portfolio-manager.md", "content/copy-wine-platform.md", "content/copy-vc-diligence.md"]) {
+      expect(read(rel)).not.toMatch(/staff engineers|engineering team lead/);
+    }
   });
 
   it("home carries the agreed card metrics", () => {

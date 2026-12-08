@@ -1,0 +1,34 @@
+---
+// One table of measured evals; EvalsLedger renders the headline rows and, in a closed box, the rest.
+interface Props {
+  rows: { eval: string; tested: string; result: string }[];
+}
+const { rows } = Astro.props;
+---
+
+<div class="overflow-x-auto rounded border border-editorial-border bg-white">
+  <table class="min-w-full border-collapse text-left text-sm">
+    <thead class="border-b border-editorial-border bg-slate-50 font-mono text-xs text-editorial-muted">
+      <tr>
+        <th class="px-4 py-3">Eval</th>
+        <th class="px-4 py-3">What it tested</th>
+        <th class="px-4 py-3">Result</th>
+        <th class="px-4 py-3">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-editorial-border">
+      {rows.map((r) => (
+        <tr>
+          <td class="px-4 py-3 font-medium text-editorial-ink">{r.eval}</td>
+          <td class="px-4 py-3 text-editorial-muted">{r.tested}</td>
+          <td class="px-4 py-3 text-editorial-ink">{r.result}</td>
+          <td class="px-4 py-3 font-mono text-xs">
+            <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-800 border border-emerald-200">
+              Measured
+            </span>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

@@ -16,6 +16,7 @@ if (!data.disclaimer || !data.schematic) throw new Error("content/copy-portfolio
 
 const html = {
   intro: sections.get("intro"),
+  status: sections.get("what-is-live-and-what-is-gated-today"),
   how: sections.get("how-it-works"),
   encoder: sections.get("the-regime-encoder"),
   regimes: sections.get("choosing-the-number-of-regimes"),
@@ -63,6 +64,8 @@ assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
       <h2 id="architecture-heading" class="mb-4 text-xl font-semibold tracking-tight">Architecture</h2>
       <SystemSchematic {...data.schematic} />
     </section>
+
+    <Prose html={html.status} />
 
     <TelegramApprovalPreview />
 

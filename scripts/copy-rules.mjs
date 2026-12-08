@@ -1,8 +1,7 @@
 // Banned-copy rules shared by tests/copy-rules.test.ts (source files) and
 // scripts/check-rendered-copy.mjs (visible text of the built pages).
 
-export const OWN_AND_AGENT_CODE_CLAUSE = "I wrote code, and AI coding agents acted like my staff engineers and force multipliers";
-export const AI_BUILD_ROLE_SENTENCE = `I was the architect, product manager and engineering team lead. ${OWN_AND_AGENT_CODE_CLAUSE}`;
+export const OWN_AND_AGENT_CODE_CLAUSE = "I wrote code, and AI coding agents multiplied execution";
 
 /** A North-American style number: 404-357-9516, (404) 357 9516, +1 404.357.9516. */
 export const PHONE_NUMBER = /(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b/;
@@ -12,11 +11,9 @@ const GLOBAL_RULES = [
   // Andrew wrote code himself; AI agents multiplied that work and were not the only coders.
   // This rule still flags "coded" anywhere, and "wrote" outside the approved clause above.
   ["wrote-or-coded", (t) => /\bwrote\b|\bcoded\b/i.test(t.split(OWN_AND_AGENT_CODE_CLAUSE).join(""))],
-  [
-    "team-lead-outside-role-sentence",
-    (t) => (t.match(/engineering team lead/gi) ?? []).length !== t.split(AI_BUILD_ROLE_SENTENCE).length - 1,
-  ],
-  // The staff-engineer comparison is a metaphor; never imply he managed human engineers.
+  // The old boilerplate role sentence is retired: each build's My role names its own decisions, and
+  // nothing on a solo build may read as if he managed human engineers.
+  ["retired-role-boilerplate", (t) => /engineering team lead|staff engineers?\b/i.test(t)],
   ["my-team", (t) => /\bmy team\b|managed (a |my )?team/i.test(t)],
   ["vendor-or-deal-figure", (t) => /PitchBook|Mintel|IBISWorld|Euromonitor|\$4M|\$50M|8 deals|6 closed|SPV/.test(t)],
   ["partner-permission", (t) => /partner permission/i.test(t)],

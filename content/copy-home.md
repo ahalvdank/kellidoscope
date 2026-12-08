@@ -30,8 +30,8 @@ flagships:
     previewDark: filingsKbDarkPreview
     previewAlt: "Screenshot of one cited source in a 10-K query trace: NVIDIA's FY2022 Item 1A risk factors, scored 0.484, with the quoted passage highlighted"
     metric: 973 filings · 186 companies
-    status: In daily use
-    summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph, so a query sees what was known at that time. On a 30-question public test, 65 of 68 relevant passages came back in the top 10, and I dropped a trace that passed the automated checks but failed my own review.
+    status: Active research use
+    summary: A point-in-time research engine over SEC filings from 2022 to 2026, combining semantic search with a bitemporal knowledge graph, so a query sees what was known at that time. Retrieval scores 0.96 recall@10 on a 30-question public eval (65 of 68 relevant passages), and I dropped one trace that passed every automated check but failed my own review.
     links:
       - label: Inspect query traces
         href: /demos/10k-kb
@@ -53,7 +53,7 @@ flagships:
     previewAlt: Screenshot of the catalog QA view on synthetic data, with presentation, candidate, kept and excluded attribute counts above the per-run results for each product family
     metric: ~75% less copy effort
     status: 10-pilot system
-    summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric. They cut copy effort per page ~75% as part of a wider system, built by the team I led, that cut new-product launch time 40–60% across 10 pilots.
+    summary: Two connected LLM pipelines for an industrial supplier's catalog find the attributes that define a product page, then draft copy and score it against a rubric, cutting copy effort per page ~75%. They are one part of an agentic product-development system, built by the 8-person team I led, that cut new-product launch time 40–60% across 10 pilots.
     links:
       - label: See the pipelines
         href: /projects/catalog-pipelines
@@ -62,7 +62,7 @@ flagships:
     previewAlt: Screenshot of the portfolio manager dashboard on synthetic demo data
     metric: Daily use since spring 2025
     status: Human-in-the-loop
-    summary: My system for equity research and decision support, with a custom transformer regime autoencoder, ML models at several horizons, tax-lot checks across accounts and a shadow-mode agent committee. Retrains have to pass promotion gates, and every trade recommendation needs my approval.
+    summary: An AI governance sandbox for high-stakes decisions, tested on my own equity research. ML models at several horizons, a custom transformer regime autoencoder, a shadow-mode agent committee and cross-account tax checks share one decision loop. New components must pass promotion gates in shadow mode, and every order except a protective stop needs my approval.
     links:
       - label: How it works
         href: /projects/portfolio-manager
@@ -73,7 +73,7 @@ background:
       title: MBA Investment Intern, Lower Middle Market Buyouts
       dates: Sep 2026 – Dec 2026
       track: MBA Investing
-      summary: "Supported the **Fund IV staffing thesis** with location-quotient market sizing and a quantitative scorecard that ranked hundreds of staffing firms per metro. Encoded the screening method in reusable AI workflows (Claude skills), handed off so the firm can continue the screening after the internship."
+      summary: "Supported the **Fund IV staffing thesis** with location-quotient market sizing and a quantitative scorecard that ranked hundreds of staffing firms per metro. Encoded the screening method in reusable AI workflows (Claude skills), handed off so the firm can continue the screening work after the internship."
     - org: Beckett Industries
       title: Senior Associate (part-time), early-stage CPG venture fund (Fund I)
       dates: Mar 2025 – present
@@ -83,12 +83,12 @@ background:
       title: VC Lab Fellow
       dates: Aug 2025 – Dec 2025
       track: MBA Investing
-      summary: Authored a solar investment thesis by modeling project-level cash flows (residential, community, C&I, utility-scale) under rate, incentive and policy scenarios; community and utility-scale economics hold without federal tax credits.
+      summary: Authored a solar investment thesis by modeling project-level cash flows for residential, community, C&I and utility-scale solar under rate, incentive and policy scenarios. In that modeling, community and utility-scale projects kept their economics without federal tax credits.
     - org: McMaster-Carr
       title: Research & Strategy Manager · Product Development Manager · FP&A Project Manager
       dates: Mar 2023 – Aug 2026
       track: Full-Time Operating
-      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team as its throughput rose **~33%** (43 to 57 data requests per person per day), and designed an LLM copy workflow that cut copy effort per product page **~75%**.
+      summary: Led an **8-person team** building an agentic product-development workflow that cut new-product launch time **40–60% across 10 pilots**. Managed the 6-person analytics team and raised its output from 43 to 57 data requests per person per day (**~33%**), and designed an LLM copy workflow that cut copy effort per product page **~75%**.
       artifact:
         label: "Interactive artifact: Customer segmentation dashboard (synthetic data)"
         href: /projects/segmentation-dashboard/#dashboard
@@ -115,11 +115,9 @@ howIBuild:
         detail: Models and agent workflows prove themselves in shadow mode or side-by-side evals before they touch live decisions.
       - title: Human sign-off on high-stakes actions
         detail: Agents do the synthesis, modeling and adversarial critique. People give final approval.
-      - title: Strong hypotheses, zero ego
-        detail: I look for failure modes before the work starts, test against real data and change course when an approach stops holding up.
 builds:
   heading: Independent products
-  subtitle: Full-stack consumer, 3D spatial and multi-user apps built for wine education and collection management.
+  subtitle: "A domain-craft and full-stack engineering lab: consumer, 3D spatial and multi-user apps for wine education and collection management."
   cards:
     - name: Wine journal & 3D atlas
       preview: cellarPreview

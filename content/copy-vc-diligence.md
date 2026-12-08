@@ -30,7 +30,7 @@ Stages are idempotent and resumable. The harness is model- and provider-agnostic
 
 ## My role
 
-I designed, directed and approved the platform. I wrote code, and AI coding agents acted like my staff engineers and force multipliers. I set the direction, designed the system and the agent flow, inspected the work, approved the pull requests, and audited the outputs and tuned the prompts against actual memos and files. I was the final judge of quality on the financial models and memos. I also made these technical decisions: the database schema, the embedding model, the chunking strategy, the repo and branching workflow, and the evaluation protocol.
+I designed, directed and approved the platform. I wrote code, and AI coding agents multiplied execution. I set the direction, designed the system and the agent flow, inspected the work, approved the pull requests, and audited the outputs and tuned the prompts against actual memos and files. I was the final judge of quality on the financial models and memos. I also made these technical decisions: the database schema, the embedding model, the chunking strategy, the repo and branching workflow, and the evaluation protocol.
 
 ## Evaluation
 

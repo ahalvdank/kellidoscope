@@ -1,17 +1,22 @@
 ---
+import Disclosure from "./Disclosure.astro";
+import EvalTable from "./EvalTable.astro";
 import { siteConfig } from "../data/siteConfig";
 
 interface EvalRow {
   eval: string;
   tested: string;
   result: string;
+  /** Shown in the main table; the rest sit in the closed box below it. */
+  headline?: boolean;
 }
 
 const rows: EvalRow[] = [
   {
     eval: "Extraction model A/B (119 sections)",
     tested: "Private pipeline: Claude Sonnet 4.6 against Sonnet 5 on entity extraction",
-    result: "Kept Sonnet 4.6. Sonnet 5 found 84% fewer company entities. In a hand check, 4.6 found 15 correct third-party companies that Sonnet 5 missed; 9 of its other company rows were the filer naming itself, which the prompt excludes.",
+    result: "Kept Sonnet 4.6. Sonnet 5 found 84% fewer company entities. In a hand check of company entities, Sonnet 4.6 found 15 correct third parties that Sonnet 5 missed; 9 of 4.6's extra rows were the filer naming itself, which the prompt excludes.",
+    headline: true,
   },
   {
     eval: "Open-model extraction benchmark",
@@ -21,12 +26,12 @@ const rows: EvalRow[] = [
   {
     eval: "Noise floor and cheaper effort setting",
     tested: "Private pipeline: the same model run against itself, as the bar for judging a cheaper setting",
-    result: "The cheaper setting would cut cost per section about 56%, from $0.300 to $0.133. Not adopted: across two samples its high-yield entity recall was 7 points above, then 11 points below, the default setting's.",
+    result: "The cheaper setting would cut cost per section about 56%, from $0.300 to $0.133. Across two samples, high-yield entity recall swung +7 then −11 points against a 69–77% same-model noise floor, so it was not adopted.",
   },
   {
     eval: "Pipeline audit",
     tested: "Private pipeline: dropped entity links and empty filing-years",
-    result: "Found 7 tickers with dropped entity links and 12 of 126 filing-years that were empty table-of-contents stubs. Both fixed to zero.",
+    result: "Found 7 tickers with dropped entity links and 13 of 126 filing-years that were empty table-of-contents stubs. Both fixed to zero.",
   },
   {
     eval: "Section-text fidelity",
@@ -37,6 +42,7 @@ const rows: EvalRow[] = [
     eval: "Per-sentence citation, number and scale checks",
     tested: "Public sample: every sentence cites a passage, and every number appears in a passage it cites, at the same scale",
     result: "12 traces, 0 problems. 8 of the 144 numbers appear in their passage without a scale, such as a table cell under an \"in millions\" header, and go to a human audit list.",
+    headline: true,
   },
   {
     eval: "SEC links",
@@ -50,18 +56,21 @@ const rows: EvalRow[] = [
   },
   {
     eval: "Retrieval recall@k (30 questions)",
-    tested: "Public sample: whether the retriever, searching only the filing section a question is about, ranks the passages that answer it near the top, against 68 passages I labelled relevant in a pooled set of 230",
+    tested: "Public sample: whether the retriever, searching only the filing section a question is about, ranks the passages that answer it near the top, against 68 passages I labeled relevant in a pooled set of 230",
     result: "Recall@5 0.84 (57 of 68), @10 0.96 (65 of 68), @20 1.00, in sections of 23 to 100 passages. The pool comes from the retriever plus a keyword search, so relevant passages neither found are not counted.",
+    headline: true,
   },
   {
     eval: "Citation faithfulness (126 sentences)",
     tested: "Public sample: whether each answer sentence's cited passages state everything it claims, judged by three LLMs (the Gemini run was manual) and checked against my blind labels on 52 sentences",
     result: "Judged supported: Opus 5.5 101 of 126, GPT-6.2 Sol 89, Gemini 110. Agreement with my labels: 43, 43 and 36 of 52. The 52 include every flagged sentence, so agreement describes that sample.",
+    headline: true,
   },
   {
     eval: "Claim extraction audit (50 claims)",
     tested: "Private pipeline's extractions on the public sample: whether every field of a claim matches the filing, by my manual review",
     result: "42 of 50 fully correct (84%; 95% Wilson interval 71.5% to 91.7%). Failures: 6 wrong attribute, 1 wrong fiscal year, 1 hallucinated (the disclosure is not in the text).",
+    headline: true,
   },
   {
     eval: "Cost per 10-K (extraction stage)",
@@ -69,6 +78,21 @@ const rows: EvalRow[] = [
     result: "Median $3.82 logged per 10-K, p90 $5.67, over 14 filings. Billing was $61.70 against $53.71 logged, so the logs capture 87.1%, assuming all Sonnet 4.6 and Haiku 5.5 usage on that API key during the run was this run. Billed mean $4.11 per 10-K over 15 filings.",
   },
 ];
+
+const HEADLINE_ORDER = [
+  "Retrieval recall@k (30 questions)",
+  "Claim extraction audit (50 claims)",
+  "Citation faithfulness (126 sentences)",
+  "Per-sentence citation, number and scale checks",
+  "Extraction model A/B (119 sections)",
+];
+const headline = HEADLINE_ORDER.map((name) => {
+  const row = rows.find((r) => r.eval === name && r.headline);
+  if (!row) throw new Error(`EvalsLedger: headline row missing: ${name}`);
+  return row;
+});
+const others = rows.filter((r) => !r.headline);
+if (headline.length + others.length !== rows.length) throw new Error("EvalsLedger: a row is flagged headline but not in HEADLINE_ORDER");
 ---
 
 <section class="my-10 space-y-6">
@@ -78,43 +102,6 @@ const rows: EvalRow[] = [
       Checks already run on the private pipeline and the public sample.
     </p>
   </div>
-
-  <div class="overflow-x-auto rounded border border-editorial-border bg-white">
-    <table class="min-w-full border-collapse text-left text-sm">
-      <thead class="border-b border-editorial-border bg-slate-50 font-mono text-xs text-editorial-muted">
-        <tr>
-          <th class="px-4 py-3">Eval</th>
-          <th class="px-4 py-3">What it tested</th>
-          <th class="px-4 py-3">Result</th>
-          <th class="px-4 py-3">Status</th>
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-editorial-border">
-        {rows.map((r) => (
-          <tr>
-            <td class="px-4 py-3 font-medium text-editorial-ink">{r.eval}</td>
-            <td class="px-4 py-3 text-editorial-muted">{r.tested}</td>
-            <td class="px-4 py-3 text-editorial-ink">{r.result}</td>
-            <td class="px-4 py-3 font-mono text-xs">
-              <span class="rounded bg-emerald-50 px-2 py-0.5 text-emerald-800 border border-emerald-200">
-                Measured
-              </span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-
-  <p class="text-sm text-editorial-muted">
-    Method, inputs and how each number is computed for the four newest rows are in the
-    <a
-      href={`${siteConfig.filingsKbRepo}#v2-evals`}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="font-medium text-editorial-accent hover:underline"
-    >public repository README ↗</a>.
-  </p>
 
   <!-- Failure Modes Caught -->
   <div class="grid gap-4 sm:grid-cols-2">
@@ -136,4 +123,21 @@ const rows: EvalRow[] = [
       </p>
     </div>
   </div>
+
+  <EvalTable rows={headline} />
+
+  <Disclosure summary={`Show the other ${others.length} of ${rows.length} measured evaluations`}>
+    <EvalTable rows={others} />
+  </Disclosure>
+
+  <p class="text-sm text-editorial-muted">
+    Method, inputs and how each number is computed for the four newest rows are in the
+    <a
+      href={`${siteConfig.filingsKbRepo}#v2-evals`}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="font-medium text-editorial-accent hover:underline"
+    >public repository README ↗</a>.
+  </p>
+
 </section>

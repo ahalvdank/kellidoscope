@@ -1,13 +1,17 @@
 ---
 title: 10-K / 10-Q research knowledge base | Andrew Kell
-description: A retrieval and knowledge-graph system over 973 SEC filings from 186 companies, which I use daily for research. Replayable query traces from a public 61-filing sample, with the evals and limits.
+description: A standalone research engine for cited, point-in-time questions across SEC filings, over a private 973-filing corpus. Replayable query traces from a separate public 61-filing sample, with the evals and limits.
 ---
 
-A knowledge base and entity graph over 973 SEC filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. I use it daily for research through agent skills. It is part of my portfolio manager, but its filing signals run in shadow mode and change no recommendation.
+A standalone research engine for SEC filings, built to answer cross-year questions with each sentence cited to its source. For example: *How did NVIDIA's risk-factor disclosures on export controls and customer concentration change between its FY2022 and FY2026 10-Ks?* A query can run as of a past date and see only what was known then.
+
+The private corpus holds 973 filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. The public demo is a separate 61-filing sample that anyone can replay.
 
 - 394,913 text chunks, embedded with Qwen3-Embedding-0.6B and stored in ChromaDB
 - 45,791 entities and 70,458 relationships
 - 40,910 claims extracted by an LLM into 9 claim types, including risks, material events, capital structure, legal proceedings and guidance
+
+I use it for manual fundamental research through agent skills, and that research feeds my portfolio manager's governance sandbox. Its automated filing signals run in shadow mode and change no recommendation.
 
 ## Query traces
 
@@ -43,7 +47,7 @@ The public repository is a rewrite of the private pipeline: the code is rewritte
 
 ## My role
 
-I was the architect, product manager and engineering team lead. I wrote code, and AI coding agents acted like my staff engineers and force multipliers.
+I set the architecture: bitemporal versioning that closes out old facts instead of deleting them, identifier-first entity linking with a manual-review queue, and a closed vocabulary of claim types. I chose the extraction model by A/B test, keeping Sonnet 4.6 over Sonnet 5 and the open models, and I designed the evals, freezing the 30 recall questions before building any pool and labeling every sheet blind. I wrote code, and AI coding agents multiplied execution.
 
 ## Known limits
 

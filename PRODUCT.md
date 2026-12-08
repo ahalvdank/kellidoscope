@@ -26,7 +26,7 @@ Static Astro site (React islands for the trace viewer, QA explorer and segmentat
 
 ## Capabilities and Constraints
 
-- Copy and claims: only facts the author has agreed to appear in public text. Beckett platform wording leads with "designed, directed and approved". Andrew wrote code on his software work and AI coding agents acted as force multipliers; never say he wrote none or claim he wrote all of it. No unverified causal claims about why a system behaves as it does; state method and numbers. `scripts/check-rendered-copy.mjs` enforces banned wording on every built page, and `tests/home-copy.test.ts` pins the hero block.
+- Copy and claims: only facts the author has agreed to appear in public text. Beckett platform wording leads with "designed, directed and approved". Andrew wrote code on his software work and AI coding agents multiplied execution; never say he wrote none or claim he wrote all of it. Each case study's My role names that build's own decisions; the old "engineering team lead" / "staff engineers" boilerplate is retired and banned. No unverified causal claims about why a system behaves as it does; state method and numbers. `scripts/check-rendered-copy.mjs` enforces banned wording on every built page, and `tests/home-copy.test.ts` pins the hero block.
 - Honest status: demos use invented data and say so; anything not launched (for example map-print ordering) is labeled, never implied live. Map images keep their data credits.
 - No availability framing: no banners, badges or "open to work" styling. Contact copy stays as written.
 - Technical gates: CSP hash check, 250 KB / 80 KB bundle budget, Selected work at least 1.25x the area of Independent products on the home page, WCAG AA contrast in both themes.

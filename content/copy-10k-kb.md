@@ -13,6 +13,8 @@ The private corpus holds 973 filings from 186 companies: mostly 10-Ks, plus 44 1
 
 I use it live for research: I ask it questions through its explorer front end, and agents run ad-hoc analysis on it. What runs in shadow mode is its wiring into my portfolio manager's n8n workflows and approval triggers, where its filing signals are computed but change no recommendation.
 
+The design boundary: in the portfolio manager, filings serve manual fundamental research today, with automated signals in shadow mode. They are built to act as asymmetric risk vetoes and as verbatim citations for adversarial review, not as short-horizon return predictors.
+
 ## Query traces
 
 The traces come from a public rewrite of the pipeline, run on a sample of 61 filings: 12 companies, five fiscal years each, plus one 10-K/A.

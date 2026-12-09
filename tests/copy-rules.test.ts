@@ -199,21 +199,27 @@ describe("fixed copy", () => {
     expect(pm).toMatch(/run daily since spring 2025/i);
   });
 
-  it("home wine section is Independent products, led by the wine journal with its four entries in order", () => {
-    const home = read("content/copy-home.md");
-    expect(home).toContain("builds:\n  heading: Independent products\n");
-    expect(home).toContain("    - name: Wine journal & 3D atlas\n");
-    const wine = home.slice(home.indexOf("    - name: Wine journal & 3D atlas"), home.indexOf("    - name: Class tasting"));
-    expect([...wine.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1])).toEqual(WINE_ANCHORS);
-    const statuses = [...wine.matchAll(/^ {10}status: (.+)$/gm)].map((m) => m[1]);
+  it("the wine platform page lists its four parts in order, each with an allowed status, and leads with the demo link", () => {
+    const wine = read("content/copy-wine-platform.md");
+    const parts = wine.slice(wine.indexOf("parts:\n"), wine.indexOf("apps:\n"));
+    expect([...parts.matchAll(/^ {4}anchor: (\S+)$/gm)].map((m) => m[1])).toEqual(WINE_ANCHORS);
+    const statuses = [...parts.matchAll(/^ {4}status: (.+)$/gm)].map((m) => m[1]);
     expect(statuses).toHaveLength(4);
     for (const status of statuses) expect(ALLOWED_STATUSES).toContain(status);
-    expect(wine).toContain("page: /projects/wine-platform");
-    expect(wine).not.toMatch(/^ {6}summary:/m);
     // The demo link is counted as "demo-cellar", like the class-tasting demo's "demo-class".
-    expect(wine).toContain("- label: Open the demo collection\n          href: cellarApp\n          event: demo-cellar");
-    // The demo link comes first, so it renders as the primary button (demo clicks are the section's north star).
-    expect(wine.indexOf("label: Open the demo collection")).toBeLessThan(wine.indexOf("label: How it works"));
+    expect(wine).toContain("- label: Open the demo collection\n        href: cellarApp\n        event: demo-cellar");
+  });
+
+  it("home independent products are three compact tiles, one link each", () => {
+    const home = read("content/copy-home.md");
+    const builds = home.slice(home.indexOf("builds:\n"), home.indexOf("contact:\n"));
+    expect(builds).toContain("builds:\n  heading: Independent products\n");
+    expect([...builds.matchAll(/^ {4}- name: (.*)$/gm)].map((m) => m[1])).toEqual(["Wine journal & 3D atlas", "Class tasting", "Blind-tasting game"]);
+    expect(builds.match(/^ {8}- label: /gm)).toHaveLength(3);
+    expect(builds).toContain("- label: Explore platform\n          href: /projects/wine-platform\n");
+    expect(builds).toContain("- label: Try demo\n          href: classTastingDemo\n          event: demo-class");
+    expect(builds).toContain("- label: Play it\n          href: blindTastingApp\n");
+    expect(builds).not.toMatch(/clip:|entries:/);
   });
 
   it("wine copy uses none of the banned overclaims, names or plans, and no sommelier numbers", () => {
@@ -223,40 +229,54 @@ describe("fixed copy", () => {
     }
   });
 
-  it("home wine cards use the blind-tasting sentence and the agreed link labels", () => {
-    const home = read("content/copy-home.md");
-    expect(home).toContain(BLIND_TASTING_CARD_SENTENCE);
-    expect(home).toContain("label: Play it");
-    expect(home).toContain("label: Code");
-    expect(home).toContain("label: Open the demo collection");
+  it("the wine platform's app cards keep the blind-tasting sentence and the agreed link labels", () => {
+    const wine = read("content/copy-wine-platform.md");
+    expect(wine).toContain(BLIND_TASTING_CARD_SENTENCE);
+    expect(wine).toContain("label: Play it");
+    expect(wine).toContain("label: Code");
+    expect(wine).toContain("label: Open the demo collection");
   });
 
-  it("home carries the class-tasting card with its agreed copy", () => {
-    const home = read("content/copy-home.md");
-    expect(home).toContain(CLASS_TASTING_CARD_SENTENCE);
-    expect(home).toContain("label: Overview");
-    expect(home).toContain("href: classTastingApp");
+  it("the wine platform carries the class-tasting card with its agreed copy", () => {
+    const wine = read("content/copy-wine-platform.md");
+    expect(wine).toContain(CLASS_TASTING_CARD_SENTENCE);
+    expect(wine).toContain("label: Overview");
+    expect(wine).toContain("href: classTastingApp");
     // The demo link comes first (it renders as the primary button) and is counted as "demo-class".
-    expect(home).toContain("- label: Try demo\n          href: classTastingDemo\n          event: demo-class");
-    expect(home.indexOf("label: Try demo")).toBeLessThan(home.indexOf("label: Overview"));
+    expect(wine).toContain("- label: Try demo\n        href: classTastingDemo\n        event: demo-class");
+    expect(wine.indexOf("label: Try demo")).toBeLessThan(wine.indexOf("label: Overview"));
     // Only the blind-tasting card has a Code link: the class-tasting repo is private.
-    expect(home.match(/label: Code/g)).toHaveLength(1);
+    expect(wine.match(/label: Code/g)).toHaveLength(1);
   });
 
   it("home hero uses the agreed headline", () => {
-    expect(read("content/copy-home.md")).toContain("Engineer. Operator. Investor. Built to own the whole stack.");
+    expect(read("content/copy-home.md")).toContain("headline: Operating & AI leader. From business case to adoption.\n");
   });
 
-  it("home background uses the résumé's titles and agreed figures", () => {
+  it("home track record uses the résumé's titles and agreed figures", () => {
     const home = read("content/copy-home.md").replace(/\*\*/g, "");
-    expect(home).toContain("Research & Strategy Manager · Product Development Manager · FP&A Project Manager");
+    for (const title of ["Research & Strategy Manager", "Product Development Manager", "FP&A Project Manager", "Commercial Scheduler (Ethane & Ethylene)", "Strategic Business Analyst", "Process Engineer"]) {
+      expect(home).toContain(`- title: ${title}\n`);
+    }
     expect(home).toContain("Senior Associate (part-time)");
     expect(home).toContain("40–60% across 10 pilots");
-    expect(home).toContain("raised its output from 43 to 57 data requests per person per day (~33%)");
-    expect(home).toContain("copy effort per product page ~75%");
-    expect(home).toContain("Designed, directed and approved the fund's multi-agent diligence platform");
+    expect(home).toContain("from 43 to 57 data requests per person per day (~33%)");
+    expect(home).toContain("Cut copy effort per product page ~75%");
+    expect(home).toContain("Designed, directed and approved Fund I's agentic diligence platform");
     expect(home).toContain("help capture $7M margin");
-    expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+/);
+    expect(home).not.toMatch(/Analytics Mgr|\+35%|1,500\+|captured \$7M|secured \$7M/);
+  });
+
+  it("keeps the Tyree & D'Angelo screening and the Claude-skills handoff in separate sentences (fact TD5)", () => {
+    const home = read("content/copy-home.md");
+    const screening = home.split("\n").find((line) => line.includes("Identified 100+ staffing acquisition targets"))!;
+    expect(screening).toBeDefined();
+    expect(screening).not.toMatch(/Claude skills/);
+    expect(home).toContain("- Encoded the screening method in reusable Claude skills so the firm can continue the screening work after the internship.\n");
+  });
+
+  it("keeps community solar in the Impact Engine thesis", () => {
+    expect(read("content/copy-home.md")).toContain("residential, community, C&I and utility-scale solar");
   });
 
   it("no copy file keeps the retired staff-engineer role boilerplate", () => {
@@ -276,17 +296,17 @@ describe("fixed copy", () => {
     expect(read("content/copy-vc-diligence.md")).toContain("4 deals before and 4 after");
   });
 
-  it("the top bar lists three home sections and Query Traces, not the experiments", () => {
+  it("the top bar lists three home sections, with no Query Traces link and no Work menu", () => {
     const topBar = read("src/components/TopBar.astro");
     for (const [label, href] of [
-      ["Work", "/#work"],
-      ["Query Traces", "/demos/10k-kb"],
-      ["Background", "/#background"],
+      ["Leadership", "/#leadership"],
+      ["Case Studies", "/#work"],
       ["Contact", "/#contact"],
     ]) {
-      expect(topBar).toContain(`{ label: "${label}", href: "${href}"`);
+      expect(topBar).toContain(`{ label: "${label}", href: "${href}" }`);
     }
-    expect(topBar.match(/\{ label: "/g)).toHaveLength(4);
+    expect(topBar.match(/\{ label: "/g)).toHaveLength(3);
+    expect(topBar).not.toMatch(/Query Traces|NavGroups/);
   });
 
   it("the top bar says Résumé", () => {

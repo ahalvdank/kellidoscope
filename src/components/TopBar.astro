@@ -1,5 +1,4 @@
 ---
-import NavGroups from "./NavGroups.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { siteConfig } from "../data/siteConfig";
 import { findHeadshot } from "../lib/assets";
@@ -12,11 +11,10 @@ const { tier = "editorial" } = Astro.props;
 const thumb = findHeadshot() && "/headshot-thumb.jpg";
 const bgClass = tier === "workspace" ? "bg-workspace-surface" : "bg-editorial-bg";
 
-/** Home-page sections plus the trace explorer. Section links are absolute so they work from any page. */
+/** The home page's three destinations. Links are absolute so they work from any page; the Résumé button sits on the right. */
 const NAV = [
-  { label: "Work", href: "/#work" },
-  { label: "Query Traces", href: "/demos/10k-kb", accent: true },
-  { label: "Background", href: "/#background" },
+  { label: "Leadership", href: "/#leadership" },
+  { label: "Case Studies", href: "/#work" },
   { label: "Contact", href: "/#contact" },
 ];
 const ICON_PATHS = {
@@ -34,31 +32,11 @@ const ICON_PATHS = {
     </a>
     <nav aria-label="Primary" class="hidden items-center gap-4 lg:gap-6 whitespace-nowrap text-sm text-editorial-muted md:flex">
       {
-        NAV.map((item) => {
-          const link = (
-            <a href={item.href} class={item.accent ? "font-medium text-editorial-accent hover:underline" : "hover:text-editorial-ink"}>
-              {item.label}
-            </a>
-          );
-          if (item.label !== "Work") return link;
-          // Work still goes to Selected work; the arrow beside it opens every page and demo.
-          return (
-            <div class="relative flex items-center gap-2">
-              {link}
-              <details class="group/work" data-menu>
-                <summary
-                  aria-label="All pages and demos"
-                  class="flex h-6 w-6 cursor-pointer list-none items-center justify-center rounded hover:bg-slate-100 hover:text-editorial-ink marker:hidden [&::-webkit-details-marker]:hidden"
-                >
-                  <span aria-hidden="true" class="inline-block text-base leading-none motion-safe:transition-transform group-open/work:rotate-180">▾</span>
-                </summary>
-                <div class="absolute left-1/2 top-full mt-3 grid w-[36rem] -translate-x-1/3 grid-cols-3 gap-5 whitespace-normal rounded border border-editorial-border bg-white p-4 text-sm shadow-lg">
-                  <NavGroups />
-                </div>
-              </details>
-            </div>
-          );
-        })
+        NAV.map((item) => (
+          <a href={item.href} class="hover:text-editorial-ink">
+            {item.label}
+          </a>
+        ))
       }
     </nav>
 
@@ -76,19 +54,9 @@ const ICON_PATHS = {
         >
           {
             NAV.map((item) => (
-              <>
-                <a href={item.href} class={item.accent ? "py-2 font-medium text-editorial-accent" : "py-2 text-editorial-ink"}>
-                  {item.label}
-                </a>
-                {item.label === "Work" && (
-                  <details class="pl-3">
-                    <summary class="cursor-pointer py-2 text-editorial-muted">All pages and demos</summary>
-                    <div class="space-y-3 pb-2 pl-3">
-                      <NavGroups />
-                    </div>
-                  </details>
-                )}
-              </>
+              <a href={item.href} class="py-2 text-editorial-ink">
+                {item.label}
+              </a>
             ))
           }
           <a href={siteConfig.resumePath} target="_blank" rel="noopener noreferrer" data-goatcounter-click="resume" class="py-2 text-editorial-muted">Résumé</a>

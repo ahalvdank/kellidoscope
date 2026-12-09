@@ -1,27 +1,45 @@
 ---
 title: Portfolio manager | Andrew Kell
-description: An AI governance sandbox for high-stakes decisions, tested on my own equity research since spring 2025. Model engines, a custom transformer regime encoder, a shadow-mode agent committee and cross-account tax checks share one loop, and every order except a protective stop needs my approval.
+description: An AI governance sandbox for high-stakes decisions, tested on my own equity research since spring 2025. A five-layer decision architecture with promotion gates, a shadow-mode agent committee, 10-K filings as risk vetoes rather than price predictors, cross-account tax checks, and my approval on every order except a protective stop.
 disclaimer: Personal research project; not investment advice.
 schematic:
-  label: Portfolio manager decision loop, ending at human approval
+  label: Portfolio manager target decision architecture in five layers, ending at human approval
   stages:
-    - title: Market data
-      detail: 60-day windows of 15 market features for the regime encoder (corrected version validated offline)
-    - title: Model engines + regime models
-      nodes: [LightGBM / XGBoost, Random forest / ElasticNet, Custom transformer autoencoder, Hidden Markov regimes, LSTM volatility forecaster]
-    - title: Specialist agent committee (shadow mode)
-      detail: Fundamentals, valuation, macro, catalyst, devil's advocate and knowledge base
-    - title: Tax checks
-      detail: Wash sales across accounts, tax lots and holding periods
-    - title: Human approval required
-      detail: Every order except protective stops, approved over Telegram
+    - title: 1 · Evidence & state store
+      detail: "Live: daily price snapshots, an as-traded close history and the 10-K / 10-Q knowledge base (SQL, vector and graph). Built, not yet scheduled: a point-in-time fundamentals table"
+    - title: 2 · Regime & risk context
+      detail: Sets sizing and risk tolerance; never starts a trade
+      nodes: [Two-state hidden Markov model (live), LSTM exit urgency (live), HAR sizing (shadow), Transformer encoder (install pending)]
+    - title: 3 · Quantitative screening & veto
+      nodes: [Engine A 5-day outlook (live), Engine D buy veto (live), 10-K filing flags (shadow)]
+    - title: 4 · Governed specialist committee
+      detail: "Shadow, verdicts recorded. Planned: a cited dossier from the knowledge base for held positions"
+    - title: 5 · Portfolio, tax & human gate
+      detail: "Live: household wash-sale calendar, holding-period rule and my Telegram approval on every order except protective stops"
       highlight: true
-  footer: Models must pass promotion gates before use; new features run in paper trading / shadow mode first
+  footer: Contracts between layers are fixed; a component moves up only by passing its promotion gates in shadow mode first
 ---
 
-An AI governance sandbox for high-stakes decisions, with my own equity research as the test case. Market and filing context, quantitative model engines, a specialist agent committee, cross-account tax checks and my approval sit in one decision loop. A new component has to pass promotion gates in shadow mode before it can affect a live decision. The system has run daily since spring 2025.
+An AI governance sandbox for high-stakes decisions, with my own equity research as the test case. The target design has five layers with fixed contracts between them: evidence, regime and risk context, quantitative screening and veto, a specialist agent committee, and portfolio, tax and human approval. A new component has to pass promotion gates in shadow mode before it can affect a live decision, and the status table below says which parts are live today. The system has run daily since spring 2025.
 
 **What drives a trade today.** Engine A's 5-day outlook, with Engine D able to veto a buy and a two-state regime model as context, produces a read-only research report in Telegram, with no Execute button. Executable orders start on the dashboard and need my approval in Telegram before the system sends them to the broker; protective stop orders are the one automated exception. It is decision support for a small personal allocation, and I override its recommendations daily.
+
+## The five layers
+
+1. **Evidence and state store.** Daily as-of price snapshots and an as-traded close history with split and dividend events, plus the 10-K / 10-Q knowledge base, where every claim and passage traces to its SEC accession number and filing date and superseded sections are closed out rather than deleted. A point-in-time fundamentals table is built, but its nightly ingest is not yet scheduled or backfilled.
+2. **Regime and risk context.** It sets sizing and risk tolerance and never starts a trade. The two-state hidden Markov model labels the market bull or bear (live), the LSTM flags extreme volatility for exit urgency (live), and the HAR model logs sizing suggestions in shadow mode. The corrected transformer encoder is validated offline, with its install pending.
+3. **Quantitative screening and veto.** Engine A scores the 5-day outlook, Engine D can veto a buy over 63 days, and filing flags run in shadow mode. The design choice: 10-K and 10-Q filings belong in the loop as asymmetric risk vetoes and conviction flags (new litigation, an escalating risk factor, a guidance cut), not as 5-day price predictors.
+4. **Governed specialist committee.** Six specialist agents and an aggregator review candidates in shadow mode, and their verdicts are recorded without changing a recommendation. Planned next: for held positions with a new filing, a structured dossier with a bull case, a devil's-advocate case and cited risks drawn from the knowledge base and the layer 3 scores.
+5. **Portfolio, tax and human gate.** One 61-day wash-sale calendar across the household's taxable and retirement accounts, a holding-period rule that can hold back a sale close to long-term treatment, and my approval in Telegram before any order reaches the broker. Protective stops are the one automated exception.
+
+## How a component earns influence
+
+| Stage | What it means | Example today |
+| --- | --- | --- |
+| 0 · Offline research | Walk-forward tests and a reserved holdout must beat the simpler incumbent on a metric fixed in advance | Corrected transformer encoder |
+| 1 · Shadow, logged | Runs on live daily data and writes to evaluation logs, with no effect on recommendations | HAR sizing, the agent committee, 10-K filing signals |
+| 2 · Advisory or veto | Appears in the Telegram brief or blocks a buy, but cannot start or size an order | Engine D's buy veto |
+| 3 · Live, gated | Contributes to ranked proposals that pass the layer 5 tax checks and my approval | Engine A |
 
 ## What is live and what is gated today
 
@@ -41,6 +59,12 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 | 10-K filing signals in the n8n workflows | Flag year-over-year filing changes to the recommendation and approval triggers | Shadow |
 | Loss-harvesting scanner | Proposes tax-loss sales | Built, switched off |
 | Engines B and C | Sector-relative ranking and valuation | Off |
+
+### Planned next (not yet built)
+
+- Remove the retired experimental engines, and make every model refuse to run when its serving artifacts don't match training.
+- Feed cited knowledge-base passages and filing risk alerts into the committee's dossier for held positions.
+- Keep promotion and rejection records in one model-promotions ledger table.
 
 ## How it works
 

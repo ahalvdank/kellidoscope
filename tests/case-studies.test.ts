@@ -508,24 +508,24 @@ describe("Case-study click-to-open boxes", () => {
 
 describe("Wine platform case study", () => {
   const copy = readFileSync("content/copy-wine-platform.md", "utf8");
-  const home = readFileSync("content/copy-home.md", "utf8");
   const page = readFileSync("src/pages/projects/wine-platform.astro", "utf8");
-  const wineCard = home.slice(home.indexOf("    - name: Wine journal & 3D atlas"), home.indexOf("    - name: Class tasting"));
-  const anchors = [...wineCard.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1]);
+  const parts = copy.slice(copy.indexOf("parts:\n"), copy.indexOf("apps:\n"));
+  const anchors = [...parts.matchAll(/^ {4}anchor: (\S+)$/gm)].map((m) => m[1]);
 
-  it("appears in llms inputs and the Work menu", () => {
+  it("appears in llms inputs, the walkthrough and the home page's tiles", () => {
     expect(readFileSync("src/lib/llmsInputs.ts", "utf8")).toContain('id: "copy-wine-platform", path: "/projects/wine-platform/"');
-    expect(readFileSync("src/data/navMenu.ts", "utf8")).toContain('href: "/projects/wine-platform/"');
+    expect(readFileSync("src/data/walkthrough.ts", "utf8")).toContain('href: "/projects/wine-platform/"');
+    expect(readFileSync("content/copy-home.md", "utf8")).toContain("href: /projects/wine-platform\n");
   });
 
-  it("has a section heading for every home-card entry, so each entry link lands", () => {
+  it("has a section heading for every part, so each part's status sits on its section", () => {
     const headings = [...copy.matchAll(/^## (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"));
     expect(anchors).toHaveLength(4);
     for (const anchor of anchors) expect(headings).toContain(anchor);
   });
 
-  it("reads each section's status from the home card's entries, not retyped strings", () => {
-    expect(page).toContain('loadCopy("copy-home")');
+  it("reads each section's status from its parts, not retyped strings", () => {
+    expect(page).toContain("data.parts.map");
     for (const status of ["Live demo", "Studio live", "In development"]) expect(page).not.toContain(status);
   });
 

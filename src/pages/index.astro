@@ -1,61 +1,51 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ClipModal from "../components/ClipModal.astro";
-import ProjectCard from "../components/ProjectCard.astro";
-import ProofStrip from "../components/ProofStrip.astro";
+import ProductTile from "../components/ProductTile.astro";
+import TrackRecordRow from "../components/TrackRecordRow.astro";
 import WorkCard from "../components/WorkCard.astro";
-import { getTrace } from "../data/traces";
 import { siteConfig } from "../data/siteConfig";
 import { loadCopy } from "../lib/copy";
 import { emphasize } from "../lib/emphasis";
-import { buildHeroTrace, HERO_TRACE } from "../lib/heroTrace";
 import { homeJsonLd } from "../lib/jsonld";
 import { resolveHref } from "../lib/links";
-import { assertPublicAssets, findHeadshot, resolveClip, resolvePreview } from "../lib/assets";
+import { assertPublicAssets, findHeadshot, resolvePreview } from "../lib/assets";
 
 const { data, sections } = await loadCopy("copy-home");
-const { hero, flagships, background, howIBuild, builds, contact } = data;
-if (!hero || !flagships || !background || !howIBuild || !builds || !contact) {
-  throw new Error("content/copy-home.md needs hero, flagships, background, howIBuild, builds and contact");
+const { hero, scope, leadership, principles, work, builds, contact } = data;
+if (!hero || !scope || !leadership || !principles || !work || !builds || !contact) {
+  throw new Error("content/copy-home.md needs hero, scope, leadership, principles, work, builds and contact");
 }
 sections.assertAllUsed();
 
-// A card's preview and clip keys must be siteConfig *Preview / *Clip keys, and set paths must exist:
-// all fail the build. A clip needs its caption, so a recording never ships unexplained. A card's
-// status (a staging or pilot note) moves into the clip caption, next to the footage it qualifies.
-const buildCards = builds.cards.map(({ preview, previewAlt, previewPortrait, previewDim, clip, clipCaption, status, ...card }) => {
-  const recording = clip ? resolveClip(clip) : null;
-  if (recording && !clipCaption) throw new Error(`Build card "${card.name}" has a clip but no clipCaption`);
-  const caption = [clipCaption, status].filter(Boolean).join(" ");
-  return {
-    ...card,
-    status: recording ? undefined : status,
-    thumbnail: preview ? resolvePreview(preview) : null,
-    thumbnailPortrait: previewPortrait ? resolvePreview(previewPortrait) : null,
-    thumbnailAlt: previewAlt,
-    dimInDark: previewDim ?? false,
-    recording: recording ? { ...recording, caption } : null,
-  };
-});
-// The same guard for Selected work: each flagship names a siteConfig *Preview key for its image strip.
-const workCards = flagships.map(({ preview, previewAlt, previewDark, previewDim, ...card }) => ({
+// A card's preview key must be a siteConfig *Preview key, and set paths must exist: both fail the build.
+const buildCards = builds.cards.map(({ preview, previewAlt, previewDim, ...card }) => ({
   ...card,
   thumbnail: preview ? resolvePreview(preview) : null,
-  thumbnailDark: previewDark ? resolvePreview(previewDark) : null,
-  dimInDark: previewDim ?? false,
   thumbnailAlt: previewAlt,
+  dimInDark: previewDim ?? false,
 }));
+// The same guard for Selected work: each card names a siteConfig *Preview key for its image strip.
+const workPairs = work.pairs.map((pair) => ({
+  heading: pair.heading,
+  cards: pair.cards.map(({ preview, previewAlt, previewDark, previewDim, ...card }) => ({
+    ...card,
+    thumbnail: preview ? resolvePreview(preview) : null,
+    thumbnailDark: previewDark ? resolvePreview(previewDark) : null,
+    dimInDark: previewDim ?? false,
+    thumbnailAlt: previewAlt,
+  })),
+}));
+const workCards = workPairs.flatMap((pair) => pair.cards);
 assertPublicAssets(...hero.credentials.flatMap((credential) => [credential.logo, credential.logoDark ?? null]));
 assertPublicAssets(...workCards.flatMap((card) => [card.thumbnail, card.thumbnailDark]));
-assertPublicAssets(...buildCards.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
+assertPublicAssets(...buildCards.map((card) => card.thumbnail));
 
-// The headline's last sentence always starts its own line ("Engineer. Operator. Investor." / "Built to own the
-// whole stack."); the copy stays one string, so llms.txt and the meta tags read it unchanged.
+// The headline's last sentence always starts its own line ("Operating & AI leader." / "From business case to
+// adoption."); the copy stays one string, so llms.txt and the meta tags read it unchanged.
 const lastSentence = hero.headline.lastIndexOf(". ");
 const headlineLines = lastSentence === -1 ? [hero.headline] : [hero.headline.slice(0, lastSentence + 1), hero.headline.slice(lastSentence + 2)];
 
 const headshot = findHeadshot();
-const heroTrace = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
 
 const jsonLd = homeJsonLd({
   site: Astro.site!,
@@ -82,6 +72,8 @@ const ANCHOR = "scroll-mt-20 [body:has(.site-menu[open])_&]:scroll-mt-[28rem]";
 const CHAPTER = "py-20 lg:py-28";
 const TINT = "bg-editorial-band";
 const WRAP = "mx-auto max-w-6xl px-4 sm:px-6";
+// The chapter number above each section heading.
+const EYEBROW = "mb-1 font-mono text-xs font-medium tracking-wider text-editorial-accent";
 // Height per wordmark. The logos keep their own colors in both themes.
 const LOGO_CLASS: Record<string, string> = {
   "/logos/georgia-tech.svg": "h-6",
@@ -132,7 +124,7 @@ const SECONDARY_BUTTON =
             data-goatcounter-click="hero-cta"
             class="inline-block rounded-md bg-editorial-btn text-editorial-btn-ink ring-1 ring-inset ring-editorial-btn-edge px-5 py-3 text-base font-medium hover:opacity-90"
           >
-            {hero.cta.label} →
+            {hero.cta.label}
           </a>
           <a
             href={resolveHref(hero.secondaryCta.href)}
@@ -161,87 +153,96 @@ const SECONDARY_BUTTON =
       }
     </section>
 
-    <ProofStrip {...heroTrace} />
+    {/* The executive scope bar: three columns in one hairline frame, static text with no tabs or script. */}
+    <section aria-label={scope.label} class="mt-8 grid rounded border border-editorial-border bg-white md:grid-cols-3 md:divide-x md:divide-editorial-border max-md:divide-y max-md:divide-editorial-border">
+      {
+        scope.columns.map((column) => (
+          <div class="p-4 lg:p-5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-editorial-accent">{column.heading}</h2>
+            <ul class="mt-2 space-y-1.5 text-sm leading-snug text-editorial-ink">
+              {column.items.map((entry) => (
+                <li>{emphasize(entry).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
   </div>
 
-  <section id="work" class={`${CHAPTER} ${TINT} ${ANCHOR}`} aria-labelledby="work-heading">
+  <section id="leadership" class={`${CHAPTER} ${TINT} ${ANCHOR}`} aria-labelledby="leadership-heading">
     <div class={WRAP}>
-    <span id="systems" class={ANCHOR} aria-hidden="true"></span>
-    <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
-    <h2 id="work-heading" class="text-2xl font-medium tracking-tight">Selected work</h2>
-    <div class="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
-      {workCards.map((card) => <WorkCard {...card} />)}
+    <span id="background" class={ANCHOR} aria-hidden="true"></span>
+    <p class={EYEBROW}>01</p>
+    <h2 id="leadership-heading" class="text-2xl font-medium tracking-tight">{leadership.heading}</h2>
+    <div class="mt-5 grid gap-8 lg:grid-cols-2">
+      {
+        leadership.groups.map((group) => (
+          <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-editorial-muted">{group.heading}</h3>
+            <ol class="mt-3 space-y-3">
+              {group.roles.map((role) => <TrackRecordRow {...role} />)}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+    {/* One degree per line, never wrapped from sm up; phones are too narrow for a full line, so it wraps there. */}
+    <p class="mt-5 text-sm text-editorial-muted">
+      {leadership.education.split(" · ").map((degree, index) => <>{index > 0 && " "}<span class="block sm:whitespace-nowrap">{degree}</span></>)}
+    </p>
+    <a
+      href={resolveHref(leadership.link.href)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-goatcounter-click="resume"
+      class="mt-2 inline-block text-sm font-medium text-editorial-accent hover:underline"
+    >
+      {leadership.link.label} ↗
+    </a>
+
+    <div id="principles" class={`mt-12 border-t border-editorial-border pt-8 ${ANCHOR}`}>
+      <h3 class="text-lg font-semibold tracking-tight">{principles.heading}</h3>
+      <div class="mt-3 grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {
+          principles.columns.map((column) => (
+            <div>
+              <h4 class="text-sm font-semibold uppercase tracking-wider text-editorial-muted">{column.heading}</h4>
+              <ol class="mt-1 divide-y divide-editorial-border">
+                {column.items.map((principle) => (
+                  <li class="py-3 text-sm leading-relaxed text-editorial-ink">
+                    <strong class="font-semibold">{principle.title}:</strong> {principle.detail}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))
+        }
+      </div>
     </div>
     </div>
   </section>
 
-  <section id="background" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="background-heading">
-    <div class={`${WRAP} grid gap-6 lg:grid-cols-12`}>
-    <div class="lg:col-span-8">
-      <h2 id="background-heading" class="text-2xl font-medium tracking-tight">{background.heading}</h2>
-      <ol class="mt-4 space-y-3">
-        {
-          background.roles.map((role) => {
-            const operating = role.track === "Full-Time Operating";
-            return (
-              <li data-track={role.track} class:list={["pl-4", operating ? "border-l-4 border-editorial-accent" : "border-l-4 border-slate-200"]}>
-                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                  <p class="flex flex-wrap items-center gap-2">
-                    <span class="font-semibold text-editorial-ink">{role.org}</span>
-                    <span
-                      class:list={[
-                        "inline-block rounded border px-2 py-0.5 text-xs font-medium",
-                        operating ? "border-editorial-btn-edge bg-editorial-btn text-editorial-btn-ink" : "border-slate-300 bg-white text-editorial-muted",
-                      ]}
-                    >
-                      {role.track}
-                    </span>
-                  </p>
-                  <p class="text-xs tabular-nums text-editorial-muted">{role.dates}</p>
-                </div>
-                <p class="mt-1 text-sm italic text-editorial-muted">{role.title}</p>
-                <p class="mt-1 text-sm leading-snug text-editorial-ink">{emphasize(role.summary).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
-                {role.artifact && (
-                  <div class="mt-2 rounded border border-editorial-border bg-white px-3 py-2 text-sm">
-                    <a href={resolveHref(role.artifact.href)} class="font-medium text-editorial-accent hover:underline">
-                      {role.artifact.label} →
-                    </a>
-                    <p class="mt-0.5 leading-snug text-editorial-muted">{role.artifact.summary}</p>
-                  </div>
-                )}
-              </li>
-            );
-          })
-        }
-      </ol>
-      {/* One degree per line, never wrapped from sm up; phones are too narrow for a full line, so it wraps there. */}
-      <p class="mt-3 text-sm text-editorial-muted">
-        {background.education.split(" · ").map((degree, index) => <>{index > 0 && " "}<span class="block sm:whitespace-nowrap">{degree}</span></>)}
-      </p>
-      <a
-        href={resolveHref(background.link.href)}
-        target="_blank"
-        rel="noopener noreferrer"
-        data-goatcounter-click="resume"
-        class="mt-2 inline-block text-sm font-medium text-editorial-accent hover:underline"
-      >
-        {background.link.label} ↗
-      </a>
+  <section id="work" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="work-heading">
+    <div class={WRAP}>
+    <span id="systems" class={ANCHOR} aria-hidden="true"></span>
+    <span id="more-work" class={ANCHOR} aria-hidden="true"></span>
+    <p class={EYEBROW}>02</p>
+    <h2 id="work-heading" class="text-2xl font-medium tracking-tight">{work.heading}</h2>
+    <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{work.subtitle}</p>
+    {/* One grid holds both labeled pairs, so e2e/home.spec.ts measures the whole section against Independent products. */}
+    <div class="mt-6 grid gap-10">
+      {
+        workPairs.map((pair) => (
+          <div>
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-editorial-muted">{pair.heading}</h3>
+            <div class="mt-3 grid grid-cols-1 gap-6 md:grid-cols-2">
+              {pair.cards.map((card) => <WorkCard {...card} />)}
+            </div>
+          </div>
+        ))
+      }
     </div>
-    <aside class="self-start rounded border border-editorial-border bg-white p-6 lg:col-span-4" aria-labelledby="how-i-build">
-      <h3 id="how-i-build" class="text-lg font-semibold tracking-tight">{howIBuild.heading}</h3>
-      <p class="mt-3 text-sm leading-relaxed text-editorial-ink">{howIBuild.body}</p>
-      <h3 class="mt-6 border-t border-editorial-border pt-5 text-lg font-semibold tracking-tight">{howIBuild.principles.heading}</h3>
-      <ul class="mt-1 divide-y divide-editorial-border">
-        {
-          howIBuild.principles.items.map((principle) => (
-            <li class="py-3 text-sm leading-relaxed text-editorial-ink last:pb-0">
-              <strong class="font-semibold">{principle.title}:</strong> {principle.detail}
-            </li>
-          ))
-        }
-      </ul>
-    </aside>
     </div>
   </section>
 
@@ -249,22 +250,12 @@ const SECONDARY_BUTTON =
     <div class={WRAP}>
     <span id="builds" class={ANCHOR} aria-hidden="true"></span>
     <span id="wine-apps" class={ANCHOR} aria-hidden="true"></span>
+    <p class={EYEBROW}>03</p>
     <h2 id="experiments-heading" class="text-2xl font-medium tracking-tight text-editorial-ink">{builds.heading}</h2>
     <p class="mt-1 max-w-3xl text-sm text-editorial-muted">{builds.subtitle}</p>
-    {/* A card with entries is the section's feature: full width above the others. Every card is horizontal from sm,
-        so the section stays well under Selected work in height (e2e/home.spec.ts holds it to 1.25x less area). */}
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      {
-        buildCards.map((card) =>
-          card.entries ? (
-            <div class="sm:col-span-2">
-              <ProjectCard {...card} size="feature" />
-            </div>
-          ) : (
-            <ProjectCard {...card} size="secondary" horizontal />
-          ),
-        )
-      }
+    {/* Three compact tiles keep this section well under Selected work (e2e/home.spec.ts holds it to 1.25x less area). */}
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">
+      {buildCards.map((card) => <ProductTile {...card} />)}
     </div>
     </div>
   </section>
@@ -272,8 +263,8 @@ const SECONDARY_BUTTON =
   <section id="contact" class={`${CHAPTER} ${ANCHOR}`} aria-labelledby="contact-heading">
     <div class={WRAP}>
     <div class="rounded border border-editorial-border bg-white p-6 sm:p-8">
+    <p class={EYEBROW}>04</p>
     <h2 id="contact-heading" class="text-2xl font-medium tracking-tight">{contact.heading}</h2>
-    <p class="mt-3 max-w-2xl text-base leading-relaxed text-editorial-ink">{emphasize(contact.body).map((run) => (run.strong ? <strong class="font-semibold">{run.text}</strong> : run.text))}</p>
     <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
       {
         emailHref && (
@@ -296,9 +287,8 @@ const SECONDARY_BUTTON =
         ))
       }
     </div>
+    <p class="mt-4 text-sm text-editorial-muted">{contact.note}</p>
     </div>
     </div>
   </section>
-
-  <ClipModal />
 </BaseLayout>

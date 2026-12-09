@@ -16,6 +16,8 @@ if (!data.disclaimer || !data.schematic) throw new Error("content/copy-portfolio
 
 const html = {
   intro: sections.get("intro"),
+  layers: sections.get("the-five-layers"),
+  ladder: sections.get("how-a-component-earns-influence"),
   status: sections.get("what-is-live-and-what-is-gated-today"),
   how: sections.get("how-it-works"),
   encoder: sections.get("the-regime-encoder"),
@@ -65,6 +67,8 @@ assertPublicAssets(siteConfig.portfolioClipUrl, siteConfig.portfolioClipPoster);
       <SystemSchematic {...data.schematic} />
     </section>
 
+    <Prose html={html.layers} />
+    <Prose html={html.ladder} />
     <Prose html={html.status} />
 
     <TelegramApprovalPreview />

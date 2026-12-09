@@ -1,0 +1,33 @@
+---
+// The case-study walkthrough chrome: "← All work" above a case study and a quiet "Next case study" bar below it.
+// Rendered by BaseLayout on every walkthrough page (src/data/walkthrough.ts), so no page can miss it.
+import { nextStep } from "../data/walkthrough";
+
+interface Props {
+  position: "top" | "bottom";
+}
+const { position } = Astro.props;
+const next = nextStep(Astro.url.pathname);
+---
+
+{
+  next && position === "top" && (
+    <nav aria-label="Breadcrumb" class="mb-6 text-sm print:hidden">
+      <a href="/#work" class="font-medium text-editorial-accent hover:underline">
+        ← All work
+      </a>
+    </nav>
+  )
+}
+{
+  next && position === "bottom" && (
+    <nav aria-label="Next case study" class="border-t border-editorial-border print:hidden">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-5 text-sm sm:px-6">
+        <span class="text-editorial-muted">Next case study</span>
+        <a href={next.href} data-goatcounter-click="walkthrough-next" class="font-medium text-editorial-accent hover:underline">
+          {next.label} →
+        </a>
+      </div>
+    </nav>
+  )
+}

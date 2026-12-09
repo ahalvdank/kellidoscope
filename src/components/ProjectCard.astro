@@ -3,18 +3,9 @@ import { publicAssetExists } from "../lib/assets";
 import type { CountedEvent } from "../lib/analytics";
 import CardLinks from "./CardLinks.astro";
 
-/** One part of a product, linked to its section of the card's case study. */
-interface Entry {
-  name: string;
-  summary: string;
-  status: string;
-  anchor: string;
-}
-
 interface Props {
   name: string;
-  /** The card's text; a card with entries has none. */
-  summary?: string;
+  summary: string;
   metric?: string;
   thumbnail?: string | null;
   /** A 4:5 crop of the thumbnail, used from sm up where the image sits in a narrow column beside the text. */
@@ -24,25 +15,19 @@ interface Props {
   dimInDark?: boolean;
   status?: string;
   links: { label: string; href: string; event?: CountedEvent }[];
-  /** "feature" is a full-width card that lists its entries; it is always horizontal from the sm breakpoint. */
+  /** "feature" is a full-width card; it is always horizontal from the sm breakpoint. */
   size?: "flagship" | "secondary" | "feature";
   /** Image beside the text from the sm breakpoint instead of above it (secondary cards). */
   horizontal?: boolean;
-  entries?: Entry[];
-  /** The case study the entries link into, e.g. "/projects/wine-platform". */
-  page?: string;
   /**
    * A screen recording, opened in the page's ClipModal by a "Watch demo" trigger. The trigger is a
    * link to the video file, so with JavaScript off it still plays the clip in the browser.
    */
   recording?: { src: string; poster: string | null; caption: string } | null;
 }
-const { name, summary, metric, thumbnail, thumbnailPortrait = null, thumbnailAlt = "", dimInDark = false, status, links, size = "flagship", recording = null, entries = [], page } = Astro.props;
+const { name, summary, metric, thumbnail, thumbnailPortrait = null, thumbnailAlt = "", dimInDark = false, status, links, size = "flagship", recording = null } = Astro.props;
 const horizontal = size === "feature" || (size === "secondary" && Astro.props.horizontal === true);
 const compact = size !== "flagship";
-// Green only for a part a visitor can use today; anything not launched reads in neutral grey.
-const isLive = (status: string) => status.startsWith("Live");
-const entryHref = (anchor: string) => `${(page ?? "").replace(/\/$/, "")}/#${anchor}`;
 // Horizontal cards: the image takes a fixed share of the width and the card's full height, beside the text. It is
 // narrower below lg so the text wraps less and the section stays 1.25x smaller than Selected work (e2e/home.spec.ts).
 const imageBox = horizontal
@@ -82,22 +67,7 @@ const triggerData = recording
     <h3 class={`${metric ? "mt-2 " : ""}${size === "flagship" ? "text-lg font-semibold tracking-tight" : "text-base font-semibold tracking-tight"}`}>
       {name}
     </h3>
-    {summary && <p class={`mt-2 text-editorial-ink ${compact ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>}
-    {
-      entries.length > 0 && (
-        <ul class="mt-2 grid gap-x-5 gap-y-1.5 sm:grid-cols-2">
-          {entries.map((entry) => (
-            <li>
-              <a href={entryHref(entry.anchor)} class="text-sm font-semibold text-editorial-ink hover:text-editorial-accent hover:underline">
-                {entry.name}
-              </a>
-              <span data-entry-status class={`ml-1.5 text-xs ${isLive(entry.status) ? "text-emerald-800" : "text-slate-600"}`}>{entry.status}</span>
-              <p class="mt-0.5 text-[13px] leading-snug text-editorial-ink">{entry.summary}</p>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    <p class={`mt-2 text-editorial-ink ${compact ? "text-[13px] leading-snug" : "text-sm leading-relaxed"}`}>{summary}</p>
     {status && <p class="mt-3 text-xs text-emerald-800">{status}</p>}
     {
       triggerData && !showThumbnail && (

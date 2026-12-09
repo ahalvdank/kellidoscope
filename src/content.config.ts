@@ -62,17 +62,6 @@ const entry = z.object({
   anchor: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
 });
 
-// An app card on the wine platform page: either one summary, or entries that replace it.
-const buildCard = card
-  .extend({
-    summary: z.string().optional(),
-    entries: z.array(entry).min(1).optional(),
-    // The card's case study, which its entries link into.
-    page: z.string().startsWith("/projects/").optional(),
-  })
-  .refine((c) => Boolean(c.summary) !== Boolean(c.entries), { message: "a build card has a summary or entries, not both" })
-  .refine((c) => !c.entries || Boolean(c.page), { message: "a card with entries needs the page they link into" });
-
 const textLink = link.pick({ label: true, href: true });
 
 const copy = defineCollection({
@@ -142,7 +131,7 @@ const copy = defineCollection({
     contact: z.object({ heading: z.string(), note: z.string() }).optional(),
     // The wine platform's parts, each with a status a visitor can trust, and its apps with their screen recordings.
     parts: z.array(entry).min(1).optional(),
-    apps: z.array(buildCard).min(1).optional(),
+    apps: z.array(card).min(1).optional(),
   }),
 });
 

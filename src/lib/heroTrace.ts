@@ -63,7 +63,7 @@ export function normalizeFilingText(text: string): string {
 }
 
 /**
- * Builds the home page's view of a trace: one verbatim excerpt per spec.
+ * Builds the proof strip's view of a trace: one verbatim excerpt per spec.
  * @throws Error when a cite has no passage, the passage lacks `from`, `to` does not follow it, or the
  *   excerpt lacks `strong`.
  */

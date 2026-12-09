@@ -9,13 +9,13 @@ schematic:
       detail: "Live: daily price snapshots, an as-traded close history and the 10-K / 10-Q knowledge base (SQL, vector and graph). Built, not yet scheduled: a point-in-time fundamentals table"
     - title: 2 · Regime & risk context
       detail: Sets sizing and risk tolerance; never starts a trade
-      nodes: [Two-state hidden Markov model (live), LSTM exit urgency (live), HAR sizing (shadow), Transformer encoder (install pending)]
+      nodes: [Two-state hidden Markov model (live), LSTM exit urgency (live), HAR sizing (shadow), Corrected transformer encoder (install pending)]
     - title: 3 · Quantitative screening & veto
       nodes: [Engine A 5-day outlook (live), Engine D buy veto (live), 10-K filing flags (shadow)]
     - title: 4 · Governed specialist committee
       detail: "Shadow, verdicts recorded. Planned: a cited dossier from the knowledge base for held positions"
     - title: 5 · Portfolio, tax & human gate
-      detail: "Live: household wash-sale calendar, holding-period rule and my Telegram approval on every order except protective stops"
+      detail: "Live: household wash-sale calendar and my Telegram approval on every order except protective stops. Also: a holding-period rule and lot-method checks"
       highlight: true
   footer: Contracts between layers are fixed; a component moves up only by passing its promotion gates in shadow mode first
 ---
@@ -39,7 +39,7 @@ An AI governance sandbox for high-stakes decisions, with my own equity research 
 | 0 · Offline research | Walk-forward tests and a reserved holdout must beat the simpler incumbent on a metric fixed in advance | Corrected transformer encoder |
 | 1 · Shadow, logged | Runs on live daily data and writes to evaluation logs, with no effect on recommendations | HAR sizing, the agent committee, 10-K filing signals |
 | 2 · Advisory or veto | Appears in the Telegram brief or blocks a buy, but cannot start or size an order | Engine D's buy veto |
-| 3 · Live, gated | Contributes to ranked proposals that pass the layer 5 tax checks and my approval | Engine A |
+| 3 · Live, gated | Informs the orders I start on the dashboard, which then pass the layer 5 tax checks and my approval | Engine A |
 
 ## What is live and what is gated today
 

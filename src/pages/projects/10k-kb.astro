@@ -4,12 +4,14 @@ import Prose from "../../components/Prose.astro";
 import Disclosure from "../../components/Disclosure.astro";
 import DisclosureAnchors from "../../components/DisclosureAnchors.astro";
 import EvalsLedger from "../../components/EvalsLedger.astro";
+import ProofStrip from "../../components/ProofStrip.astro";
 import SystemClip from "../../components/SystemClip.astro";
 import TenKArchDiagram from "../../components/diagrams/TenKArchDiagram.astro";
 import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
 import { FRAMING_BANNER, sampleBadge } from "../../lib/badge";
-import { getManifest } from "../../data/traces";
+import { getManifest, getTrace } from "../../data/traces";
+import { buildHeroTrace, HERO_TRACE } from "../../lib/heroTrace";
 import { siteConfig } from "../../data/siteConfig";
 import { assertPublicAssets } from "../../lib/assets";
 
@@ -21,6 +23,8 @@ const manifest = getManifest();
 const featured = manifest.traces.filter((t) => t.featured);
 const teaser = featured.slice(0, TEASER_COUNT);
 const shortCommit = manifest.build_commit.slice(0, 7);
+// The verbatim NVIDIA excerpts: every quoted word is read from the trace's passages at build time.
+const proof = buildHeroTrace(getTrace(HERO_TRACE.slug), HERO_TRACE.rows);
 
 const html = {
   intro: sections.get("intro"),
@@ -55,6 +59,8 @@ assertPublicAssets(siteConfig.systemClipUrl, siteConfig.systemClipPoster);
     <section id="architecture" class="scroll-mt-20 sm:scroll-mt-24" aria-label="Architecture">
       <TenKArchDiagram />
     </section>
+
+    <ProofStrip {...proof} />
 
     <section class="max-w-3xl space-y-5">
       <Prose html={html.traces} />

@@ -20,7 +20,7 @@ const CASE_STUDIES = [
 export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
   const home = await getEntry("copy", "copy-home");
   const data = home?.data;
-  if (!data?.hero || !data.flagships || !data.background || !data.howIBuild || !data.builds || !data.contact) {
+  if (!data?.hero || !data.scope || !data.work || !data.leadership || !data.principles || !data.builds || !data.contact) {
     throw new Error("content/copy-home.md is missing sections llms.txt needs");
   }
   const caseStudies = await Promise.all(
@@ -28,7 +28,9 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
       const { id, path } = study;
       const entry = await getEntry("copy", id);
       if (!entry) throw new Error(`content/${id}.md is not in the copy collection`);
-      const diagrams = [entry.data.schematic && schematicMarkdown(entry.data.schematic), "appendix" in study && study.appendix()];
+      // A study with parts (the wine platform) lists each part's status, which lives only in its frontmatter.
+      const parts = entry.data.parts && ["### Parts and status", "", ...entry.data.parts.map((part) => `- [${part.name}](${new URL(`${path}#${part.anchor}`, site).href}) (${part.status}): ${part.summary}`)].join("\n");
+      const diagrams = [entry.data.schematic && schematicMarkdown(entry.data.schematic), parts, "appendix" in study && study.appendix()];
       const appendix = diagrams.filter(Boolean).join("\n\n") || undefined;
       return { path, title: entry.data.title, description: entry.data.description, disclaimer: entry.data.disclaimer, body: entry.body ?? "", appendix };
     }),
@@ -41,9 +43,10 @@ export async function loadLlmsInputs(site: URL): Promise<LlmsInputs> {
     resumePath: siteConfig.resumePath,
     title: data.title,
     hero: { ...data.hero, credentials: data.hero.credentials.map((credential) => credential.text) },
-    flagships: data.flagships,
-    background: data.background,
-    howIBuild: data.howIBuild,
+    scope: data.scope,
+    flagships: data.work.pairs.flatMap((pair) => pair.cards),
+    leadership: data.leadership,
+    principles: data.principles,
     buildsHeading: data.builds.heading,
     builds: data.builds.cards,
     contact: data.contact,

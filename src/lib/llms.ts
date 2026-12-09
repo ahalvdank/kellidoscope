@@ -17,11 +17,15 @@ export interface LlmsInputs {
     summary: string;
     links: { label: string; href: string }[];
   }[];
-  background: {
-    roles: { org: string; title: string; dates: string; track: string; summary: string; artifact?: { label: string; href: string; summary: string } }[];
+  /** The executive scope bar under the hero: three headed columns of short results. */
+  scope: { columns: { heading: string; items: string[] }[] };
+  /** The track record: employers grouped by kind, each with its dated roles. */
+  leadership: {
+    heading: string;
+    groups: { heading: string; roles: TrackRecordRole[] }[];
     education: string;
   };
-  howIBuild: { body: string; stack: string[]; principles: { heading: string; items: { title: string; detail: string }[] } };
+  principles: { heading: string; columns: { heading: string; items: { title: string; detail: string }[] }[] };
   /** The independent-products section's heading, from the home copy. */
   buildsHeading: string;
   /** A build has a summary, or entries that link into its case study (`page`). */
@@ -33,13 +37,28 @@ export interface LlmsInputs {
     page?: string;
     links: { label: string; href: string }[];
   }[];
-  contact: { body: string };
+  contact: { note: string };
   /** `appendix` is extra Markdown for /llms-full.txt (e.g. a diagram as text), placed after the body in the study's section. */
   caseStudies: { path: string; title: string; description: string; disclaimer?: string; body: string; appendix?: string }[];
   traces: { slug: string; title: string; question: string }[];
   /** siteConfig keys the copy's links may name (e.g. "cellarApp"), resolved to URLs. */
   externalLinks: Record<string, string | null>;
 }
+
+/** One employer in the track record. */
+export interface TrackRecordRole {
+  org: string;
+  dates: string;
+  track: string;
+  summary: string;
+  intro?: string;
+  positions?: { title: string; dates: string; bullets?: string[] }[];
+  notes?: string[];
+  beats?: { title: string; detail: string }[];
+  artifact?: { label: string; href: string };
+}
+
+const roles = (input: LlmsInputs): TrackRecordRole[] => input.leadership.groups.flatMap((group) => group.roles);
 
 /** A site URL in its canonical form: pages end in "/", files (with an extension) do not. */
 function abs(site: string, path: string): string {
@@ -115,12 +134,12 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   }
   lines.push("", "## Query traces", "", "Replayable answers over a public sample of SEC filings, each citing its filing and section.", "");
   for (const trace of input.traces) lines.push(`- [${trace.title}](${traceUrl(input, trace.slug)}): ${trace.question}`);
-  lines.push("", "## Background", "");
-  for (const role of input.background.roles) {
+  lines.push("", `## ${input.leadership.heading}`, "");
+  for (const role of roles(input)) {
     const artifact = role.artifact ? `. [${role.artifact.label}](${link(input, role.artifact.href)})` : "";
-    lines.push(`- ${role.org}: ${role.title} (${role.dates}; ${role.track})${artifact}`);
+    lines.push(`- ${role.org} (${role.dates}; ${role.track}): ${plainText(role.summary).replace(/\.$/, "")}${artifact}`);
   }
-  lines.push(`- ${plainText(input.background.education)}`);
+  lines.push(`- ${plainText(input.leadership.education)}`);
   lines.push("", "## Links", "");
   lines.push(`- [Full text of this site for language models](${abs(input.site, "/llms-full.txt")})`);
   lines.push(`- [Résumé (PDF)](${abs(input.site, input.resumePath)})`);
@@ -129,7 +148,7 @@ export function buildLlmsTxt(input: LlmsInputs): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** /llms-full.txt: the home page, the operating background, every case study and the query traces as plain Markdown. */
+/** /llms-full.txt: the home page, the track record, every case study and the query traces as plain Markdown. */
 export function buildLlmsFullTxt(input: LlmsInputs): string {
   const lines: string[] = [
     "# Andrew Kell",
@@ -142,9 +161,37 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     "",
     `Site: ${abs(input.site, "/")}`,
     "",
-    "## Selected work",
+    "## Scope",
     "",
   ];
+  for (const column of input.scope.columns) {
+    lines.push(`### ${column.heading}`, "");
+    for (const entry of column.items) lines.push(`- ${plainText(entry)}`);
+    lines.push("");
+  }
+  lines.push(`## ${input.leadership.heading}`, "");
+  for (const group of input.leadership.groups) {
+    lines.push(`### ${group.heading}`, "");
+    for (const role of group.roles) {
+      lines.push(`#### ${role.org}`, "", `${role.dates} (${role.track})`, "", plainText(role.summary), "");
+      if (role.intro) lines.push(role.intro, "");
+      for (const position of role.positions ?? []) {
+        lines.push(`- ${position.title}, ${position.dates}`);
+        for (const bullet of position.bullets ?? []) lines.push(`  - ${bullet}`);
+      }
+      for (const note of role.notes ?? []) lines.push(`- ${note}`);
+      for (const beat of role.beats ?? []) lines.push(`- ${beat.title}: ${beat.detail}`);
+      if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)})`);
+      lines.push("");
+    }
+  }
+  lines.push(plainText(input.leadership.education), "", `## ${input.principles.heading}`, "");
+  for (const column of input.principles.columns) {
+    lines.push(`### ${column.heading}`, "");
+    for (const principle of column.items) lines.push(`- ${principle.title}: ${principle.detail}`);
+    lines.push("");
+  }
+  lines.push("## Selected work", "");
   for (const card of input.flagships) {
     lines.push(`### ${card.name}`, "");
     if (card.metric) lines.push(`- Headline: ${card.metric}`);
@@ -153,15 +200,7 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     for (const l of card.links) lines.push(`- [${l.label}](${link(input, l.href)})`);
     lines.push("");
   }
-  lines.push("## Operating background", "");
-  for (const role of input.background.roles) {
-    lines.push(`### ${role.org}`, "", `${role.title}, ${role.dates} (${role.track})`, "", plainText(role.summary), "");
-    if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)}): ${plainText(role.artifact.summary)}`, "");
-  }
-  lines.push(plainText(input.background.education), "", "## How I build", "", plainText(input.howIBuild.body), "");
-  lines.push(`Stack: ${input.howIBuild.stack.join(", ")}`, "", `## ${input.howIBuild.principles.heading}`, "");
-  for (const principle of input.howIBuild.principles.items) lines.push(`- ${principle.title}: ${principle.detail}`);
-  lines.push("", `## ${input.buildsHeading}`, "");
+  lines.push(`## ${input.buildsHeading}`, "");
   for (const build of input.builds) {
     lines.push(`### ${build.name}`, "");
     if (build.summary) lines.push(build.summary);
@@ -173,7 +212,7 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
     for (const l of build.links) lines.push(`- [${l.label}](${link(input, l.href)})`);
     lines.push("");
   }
-  lines.push("## Contact", "", plainText(input.contact.body), "");
+  lines.push("## Contact", "", input.contact.note, "");
   if (input.email) lines.push(`- Email: ${input.email}`);
   lines.push(`- [LinkedIn](${input.linkedin})`, `- [GitHub](${input.github})`, `- [Résumé (PDF)](${abs(input.site, input.resumePath)})`, "");
   for (const study of input.caseStudies) {

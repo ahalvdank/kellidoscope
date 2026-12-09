@@ -4,17 +4,35 @@ import Prose from "../../components/Prose.astro";
 import SystemSchematic from "../../components/SystemSchematic.astro";
 import { loadCopy } from "../../lib/copy";
 import { caseStudyJsonLd } from "../../lib/jsonld";
-import { assertPublicAssets } from "../../lib/assets";
+import ClipModal from "../../components/ClipModal.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { assertPublicAssets, resolveClip, resolvePreview } from "../../lib/assets";
 
 const { data, sections } = await loadCopy("copy-wine-platform");
 if (!data.schematic) throw new Error("content/copy-wine-platform.md needs its schematic");
 
-// Each part's section and status come from the home card's entries, so flipping a part to live is one edit in
-// content/copy-home.md. A home entry without a section here fails the build instead of shipping a dead link.
-const { data: home } = await loadCopy("copy-home");
-const wineCard = home.builds?.cards.find((card) => card.page === "/projects/wine-platform");
-if (!wineCard?.entries) throw new Error("content/copy-home.md needs the wine card with its entries");
-const parts = wineCard.entries.map((entry) => ({ ...entry, html: sections.get(entry.anchor) }));
+// Each part's section and status come from this page's copy (parts), so flipping a part to live is one edit in
+// content/copy-wine-platform.md. A part without a section here fails the build instead of shipping a dead link.
+if (!data.parts || !data.apps) throw new Error("content/copy-wine-platform.md needs its parts and apps");
+const parts = data.parts.map((entry) => ({ ...entry, html: sections.get(entry.anchor) }));
+
+// The three apps with their screen recordings (moved off the home page in v5, which keeps one tile per app).
+// A clip needs its caption, so a recording never ships unexplained; a card's status moves into the caption.
+const apps = data.apps.map(({ preview, previewAlt, previewPortrait, previewDim, clip, clipCaption, status, ...card }) => {
+  const recording = clip ? resolveClip(clip) : null;
+  if (recording && !clipCaption) throw new Error(`App card "${card.name}" has a clip but no clipCaption`);
+  const caption = [clipCaption, status].filter(Boolean).join(" ");
+  return {
+    ...card,
+    status: recording ? undefined : status,
+    thumbnail: preview ? resolvePreview(preview) : null,
+    thumbnailPortrait: previewPortrait ? resolvePreview(previewPortrait) : null,
+    thumbnailAlt: previewAlt,
+    dimInDark: previewDim ?? false,
+    recording: recording ? { ...recording, caption } : null,
+  };
+});
+assertPublicAssets(...apps.flatMap((card) => [card.thumbnail, card.thumbnailPortrait, card.recording?.src ?? null, card.recording?.poster ?? null]));
 
 // One framed capture under each of three parts, keyed by the part's anchor; Sommelier has none (no interface to show).
 // A missing file fails the build. Captions say exactly what the capture is; the map credit travels with the atlas image.
@@ -49,7 +67,7 @@ assertPublicAssets(...Object.values(FIGURES).map((figure) => figure.src));
 
 const html = { intro: sections.get("intro"), role: sections.get("my-role"), limits: sections.get("known-limits") };
 sections.assertAllUsed();
-const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sections.headings()];
+const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, { id: "apps-heading", text: "Apps and recordings" }, ...sections.headings()];
 ---
 
 <BaseLayout
@@ -81,6 +99,12 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       <h2 id="architecture-heading" class="mb-4 text-xl font-semibold tracking-tight">Architecture</h2>
       <SystemSchematic {...data.schematic} />
     </section>
+    <section id="apps" class="scroll-mt-20 sm:scroll-mt-24" aria-labelledby="apps-heading">
+      <h2 id="apps-heading" class="mb-4 text-xl font-semibold tracking-tight">Apps and recordings</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {apps.map((card, index) => (index === 0 ? <div class="sm:col-span-2"><ProjectCard {...card} size="feature" /></div> : <ProjectCard {...card} size="secondary" horizontal />))}
+      </div>
+    </section>
     <section class="max-w-3xl space-y-10">
       {
         parts.map((part) => (
@@ -111,4 +135,5 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       <Prose html={html.limits} />
     </section>
   </article>
+  <ClipModal />
 </BaseLayout>

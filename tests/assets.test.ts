@@ -50,25 +50,21 @@ describe("resolvePreview", () => {
     expect(() => resolvePreview("cellarApp")).toThrow('"cellarApp"');
   });
 
-  it("every selected-work and build card in copy-home.md names a preview key that resolves to a real file", () => {
+  it("every case-study card and product tile in copy-home.md, and every wine app card, names a preview key that resolves to a real file", () => {
     const home = readFileSync("content/copy-home.md", "utf8");
+    const wine = readFileSync("content/copy-wine-platform.md", "utf8");
     const keys = [...home.matchAll(/^\s+preview: (\S+)$/gm)].map((m) => m[1]);
-    expect(keys).toEqual([
-      "filingsKbPreview",
-      "vcDiligencePreview",
-      "catalogQaPreview",
-      "portfolioPreview",
-      "cellarPreview",
-      "classTastingPreview",
-      "blindTastingPreview",
-    ]);
-    const portraitKeys = [...home.matchAll(/^\s+previewPortrait: (\S+)$/gm)].map((m) => m[1]);
+    expect(keys).toEqual(["catalogQaPreview", "vcDiligencePreview", "filingsKbPreview", "portfolioPreview", "cellarPreview", "classTastingPreview", "blindTastingPreview"]);
+    const wineKeys = [...wine.matchAll(/^\s+preview: (\S+)$/gm)].map((m) => m[1]);
+    expect(wineKeys).toEqual(["cellarPreview", "classTastingPreview", "blindTastingPreview"]);
+    const portraitKeys = [...wine.matchAll(/^\s+previewPortrait: (\S+)$/gm)].map((m) => m[1]);
     expect(portraitKeys).toEqual(["classTastingPortraitPreview", "blindTastingPortraitPreview"]);
     for (const key of [...keys, ...portraitKeys]) {
       expect(() => resolvePreview(key)).not.toThrow();
       expect(publicAssetExists(resolvePreview(key)), key).toBe(true);
     }
     expect([...home.matchAll(/^\s+previewAlt: /gm)]).toHaveLength(7);
+    expect([...wine.matchAll(/^\s+previewAlt: /gm)]).toHaveLength(3);
   });
 });
 
@@ -85,12 +81,13 @@ describe("resolveClip", () => {
     expect(() => resolveClip("systemClipUrl")).toThrow('"systemClipUrl"');
   });
 
-  it("every clip key in copy-home.md resolves and has a caption", () => {
-    const home = readFileSync("content/copy-home.md", "utf8");
-    const keys = [...home.matchAll(/^\s+clip: (\S+)$/gm)].map((m) => m[1]);
+  it("every clip key on the wine platform page resolves and has a caption, and the home page carries none", () => {
+    const wine = readFileSync("content/copy-wine-platform.md", "utf8");
+    const keys = [...wine.matchAll(/^\s+clip: (\S+)$/gm)].map((m) => m[1]);
     expect(keys).toEqual(["cellarClip", "classTastingClip", "blindTastingClip"]);
     for (const key of keys) expect(() => resolveClip(key)).not.toThrow();
-    expect([...home.matchAll(/^\s+clipCaption: /gm)]).toHaveLength(3);
+    expect([...wine.matchAll(/^\s+clipCaption: /gm)]).toHaveLength(3);
+    expect(readFileSync("content/copy-home.md", "utf8")).not.toMatch(/^\s+clip: /m);
   });
 
   it("ships the configured blind-tasting clip, poster and thumbnail, the clip under 5,000,000 bytes", () => {

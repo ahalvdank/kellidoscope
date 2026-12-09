@@ -1,7 +1,7 @@
 import type { Trace } from "../data/types";
 
 /**
- * The trace the home page's proof strip shows, and the two filing excerpts it quotes. Each excerpt is named by
+ * The trace the 10-K case study's proof strip shows (it was the home page's hero proof before v5), and the two filing excerpts it quotes. Each excerpt is named by
  * its cite number and the words it starts and ends with; the text itself is always read from the
  * cited passage, so the strip can only show words the filing contains.
  */

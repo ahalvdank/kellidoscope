@@ -29,18 +29,17 @@ scope:
   columns:
     - heading: Team & operating leadership
       items:
-        - Led an **8-person team** whose agentic product-development workflow cut new-product launch time **40–60% across 10 pilots**.
-        - Managed the 6-person analytics team and raised its output from **43 to 57** data requests per person per day.
-        - Delivered **$45M** annualized new revenue from 5 lighting category launches.
-        - Modeled cost-sharing, offtake and turndown scenarios for the **$8B** ExxonMobil–SABIC JV business plan.
+        - Led an **8-person team** that cut launch time **40–60%** across 10 pilots.
+        - Managed the 6-person analytics team, from **43 → 57** requests per person per day.
+        - "**$45M** annualized lighting launches · **$8B** JV business-plan scenarios."
     - heading: 0→1 AI rollout & adoption
       items:
-        - Cut an early-stage fund's diligence from **~60 to ~25 hours** per deal with a platform that became its standard workflow.
-        - Built self-serve analytics for a **~100-person** customer service department.
-        - Shipped a multi-user tasting app now used live in **every class** of a Chicago wine professional program.
+        - Fund diligence cut from **~60 to ~25 hours** per deal, now its standard workflow.
+        - Self-serve analytics for a **~100-person** customer service department.
+        - A tasting app used live in **every class** of a Chicago wine professional program.
     - heading: Hands-on evals & governance
       items:
-        - Inspectable RAG, multi-agent and ML systems, each with an evaluation ledger (**0.96 recall@10** on a 30-question retrieval eval), promotion gates and the failure modes it caught.
+        - Inspectable RAG, multi-agent and ML systems with evaluation ledgers (**0.96 recall@10** on a 30-question eval), promotion gates and caught failure modes.
 leadership:
   heading: Leadership & track record
   groups:

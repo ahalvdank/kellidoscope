@@ -29,13 +29,12 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
     const menu = bar.locator("details.site-menu");
     await expect(menu).toHaveCount(1);
     // Closed: the page links are not exposed.
-    await expect(bar.getByRole("link", { name: "Query Traces" })).toBeHidden();
+    await expect(bar.getByRole("link", { name: "Case Studies" })).toBeHidden();
     await menu.locator("> summary").click();
     await expect(menu).toHaveAttribute("open", "");
     for (const [name, href] of [
-      ["Work", "/#work"],
-      ["Query Traces", "/demos/10k-kb"],
-      ["Background", "/#background"],
+      ["Leadership", "/#leadership"],
+      ["Case Studies", "/#work"],
       ["Contact", "/#contact"],
       ["LinkedIn", siteConfig.linkedin],
       ["GitHub", siteConfig.github],
@@ -53,7 +52,7 @@ test.describe("top bar menu without JavaScript (C2.7)", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     await expect(page.locator("header.site-topbar details.site-menu")).toBeHidden();
-    await expect(page.locator("header.site-topbar").getByRole("link", { name: "Query Traces" })).toBeVisible();
+    await expect(page.locator("header.site-topbar").getByRole("link", { name: "Case Studies" })).toBeVisible();
   });
 });
 
@@ -89,14 +88,14 @@ for (const size of [
   { width: 640, height: 900 },
   { width: 390, height: 844 },
 ]) {
-  test(`Work scrolls to a clear heading on Home at ${size.width}px, and the top bar fits`, async ({ page }) => {
+  test(`Case Studies scrolls to a clear heading on Home at ${size.width}px, and the top bar fits`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/projects/10k-kb/");
     const bar = page.locator("header.site-topbar");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     if (await bar.locator(".site-menu > summary").isVisible()) await bar.locator(".site-menu > summary").click();
-    await bar.getByRole("link", { name: "Work", exact: true }).click();
+    await bar.getByRole("link", { name: "Case Studies", exact: true }).click();
     await expect(page).toHaveURL(/\/#work$/);
     const heading = page.locator("#work h2").first();
     await expect(heading).toBeInViewport();
@@ -106,11 +105,11 @@ for (const size of [
   });
 }
 
-test("phone: tapping Work on Home with the menu open leaves the heading uncovered", async ({ page }) => {
+test("phone: tapping Case Studies on Home with the menu open leaves the heading uncovered", async ({ page }) => {
   await page.goto("/");
   const bar = page.locator("header.site-topbar");
   await bar.locator(".site-menu > summary").click();
-  await bar.getByRole("link", { name: "Work", exact: true }).click();
+  await bar.getByRole("link", { name: "Case Studies", exact: true }).click();
   await expect(page).toHaveURL(/\/#work$/);
   const heading = page.locator("#work h2").first();
   await expect(heading).toBeVisible();

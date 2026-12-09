@@ -81,13 +81,14 @@ const LOGO_CLASS: Record<string, string> = {
   "/logos/mcmaster-carr.svg": "h-4",
   "/logos/kellogg.png": "h-4",
 };
-// Each headline line is about 12.2 em wide in Newsreader, so the size keeps each line on one line in its column:
-// fluid on phones and tablets (the column is the viewport less its padding), then fixed from lg, where the text
-// column is the hero width less the portrait and gap (688px at 1024, 784px from 1280, where the subhead also fits on three lines). The 12.6 divisor leaves slack for rendering.
+// The longer headline line ("From business case to adoption.") is about 13.5 em wide in Newsreader, so the size keeps
+// each line on one line in its column: fluid on phones and tablets (the column is the viewport less its padding), then
+// fixed from lg, where the text column is the hero width less the portrait and gap (688px at 1024, 816px from 1280 with
+// the 16rem portrait, which holds 60px with a few pixels to spare). The 13.9 divisor leaves slack for rendering.
 // The 1.5rem floor keeps browser zoom from shrinking it: zoom narrows the viewport in CSS px, so below the floor
-// the size holds and the line wraps instead (only at 200%+ zoom on a phone; at 375px wide it is about 27px).
+// the size holds and the line wraps instead (only at 200%+ zoom on a phone).
 const HEADLINE_SIZE =
-  "text-[length:clamp(1.5rem,calc((100vw-2rem)/12.6),3.5rem)] sm:text-[length:clamp(1.5rem,calc((100vw-3rem)/12.6),3.75rem)] lg:text-[3.25rem] xl:text-6xl";
+  "text-[length:clamp(1.5rem,calc((100vw-2rem)/13.9),3.5rem)] sm:text-[length:clamp(1.5rem,calc((100vw-3rem)/13.9),3.75rem)] lg:text-[3.125rem] xl:text-6xl";
 const SECONDARY_BUTTON =
   "inline-block rounded-md border border-slate-300 bg-white px-5 py-3 text-base font-medium text-editorial-ink hover:border-editorial-accent hover:text-editorial-accent";
 ---
@@ -95,7 +96,7 @@ const SECONDARY_BUTTON =
 <BaseLayout title={data.title} description={data.description} jsonLd={jsonLd} chapters>
   <div class={`${WRAP} flex flex-col justify-center py-8 sm:py-12 lg:min-h-[calc(100svh-55px)] lg:py-8`}>
     {/* On phones the portrait sits beside the credentials (the text column dissolves into the grid); from lg it is a framed column. */}
-    <section class={headshot ? "grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-5 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_18rem]" : "max-w-3xl"}>
+    <section class={headshot ? "grid grid-cols-[72px_1fr] items-center gap-x-4 gap-y-5 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-8" : "max-w-3xl"}>
       <div class={headshot ? "contents lg:block" : undefined}>
         <ul class="grid grid-cols-2 items-end gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:gap-x-6" aria-label="Credentials">
           {

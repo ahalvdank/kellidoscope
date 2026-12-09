@@ -1,11 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// Home page: hero and proof strip above the fold, selected work outweighing the independent products, and the clip lightbox.
+// Home page (v5): hero and scope bar on the first screen, the track record as <details> rows, case studies outweighing
+// the independent products, a bare contact block. The clip lightbox now lives on the wine platform page.
 
+const WINE_PAGE = "/projects/wine-platform/";
 const WINE_TRIGGER = 'a[data-clip-open][data-clip-title="Wine journal & 3D atlas screen recording"]';
+const scope = (page: Page) => page.getByRole("region", { name: "Executive scope" });
 
 async function openWineClip(page: Page) {
-  await page.goto("/");
+  await page.goto(WINE_PAGE);
   const trigger = page.locator(WINE_TRIGGER);
   await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
@@ -14,31 +17,58 @@ async function openWineClip(page: Page) {
   return { trigger, dialog, video: dialog.locator("video") };
 }
 
-test("hero copy, CTAs and the proof strip are above the fold at 1440x900", async ({ page }) => {
+test("hero copy, CTAs, the portrait and the scope bar are above the fold at 1440x900", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   for (const locator of [
     page.getByRole("heading", { level: 1 }),
     page.getByRole("list", { name: "Credentials" }),
-    page.getByRole("link", { name: /Inspect 10-K Query Traces/ }),
+    page.getByRole("link", { name: "See track record & work ↓" }),
     page.getByRole("link", { name: "View Résumé" }),
-    page.getByRole("complementary").filter({ hasText: "Live trace" }),
+    scope(page),
     page.getByRole("img", { name: "Andrew Kell" }),
   ]) {
     await expect(locator).toBeInViewport({ ratio: 1 });
   }
+  await expect(page.getByRole("link", { name: "See track record & work ↓" })).toHaveAttribute("href", "/#leadership");
+});
+
+test("the headline keeps its two lines and its 60px size at 1280 and 1440", async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveText("Operating & AI leader. From business case to adoption.");
+    expect(await h1.evaluate((el) => getComputedStyle(el).fontSize), `${width}`).toBe("60px");
+    expect(await h1.locator("span").evaluateAll((spans) => spans.map((s) => s.getClientRects().length)), `${width}`).toEqual([1, 1]);
+  }
+});
+
+test("the scope bar is three framed columns with no tabs or buttons", async ({ page }) => {
+  await page.goto("/");
+  await expect(scope(page).getByRole("heading", { level: 2 })).toHaveText(["Team & operating leadership", "0→1 AI rollout & adoption", "Hands-on evals & governance"]);
+  await expect(scope(page).locator("button, [role=tab]")).toHaveCount(0);
+  const tops = await scope(page).locator("h2").evaluateAll((hs) => hs.map((h) => Math.round(h.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+});
+
+test("the home page no longer quotes the NVIDIA filing; the 10-K case study does", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Live trace")).toHaveCount(0);
+  await page.goto("/projects/10k-kb/");
+  await expect(page.getByRole("complementary").filter({ hasText: "Live trace" })).toBeVisible();
+  await expect(page.getByRole("complementary").filter({ hasText: "Live trace" })).toContainText("$4.5 billion charge");
 });
 
 for (const width of [880, 1024, 1280, 1440]) test(`at ${width} px Selected work takes 1.25x the page area of the independent products`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
-  // The grids, not the sections: every chapter band carries the same padding.
+  // The grids, not the sections: every chapter band carries the same padding. The first grid in #work holds both pairs.
   const area = (id: string) =>
     page.locator(`#${id} div.grid`).first().evaluate((el) => {
       const r = el.getBoundingClientRect();
       return r.width * r.height;
     });
-  // Cards without diagrams are shorter than v3's, so the margin is 1.25x (it was 2x).
   expect(await area("work")).toBeGreaterThan(1.25 * (await area("experiments")));
 });
 
@@ -49,11 +79,24 @@ for (const size of [
   test(`the opening chapter owns the first screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto("/");
-    await expect(page.getByRole("complementary").filter({ hasText: "Live trace" })).toBeInViewport({ ratio: 1 });
+    await expect(scope(page)).toBeInViewport({ ratio: 1 });
     // Not even the next band's tint shows: it starts at or below the bottom edge.
-    expect(await page.locator("#work").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(size.height);
+    expect(await page.locator("#leadership").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(size.height);
   });
 }
+
+test("the sections run Leadership, Selected systems, Independent products, Let's talk, numbered 01 to 04", async ({ page }) => {
+  await page.goto("/");
+  const ids = await page.locator("main > section[id]").evaluateAll((sections) => sections.map((s) => s.id));
+  expect(ids).toEqual(["leadership", "work", "experiments", "contact"]);
+  await expect(page.locator("#leadership h2")).toHaveText("Leadership & track record");
+  await expect(page.locator("#work h2")).toHaveText("Selected systems & case studies");
+  await expect(page.locator("#experiments h2")).toHaveText("Independent products");
+  await expect(page.locator("#contact h2")).toHaveText("Let's talk");
+  for (const [id, n] of [["leadership", "01"], ["work", "02"], ["experiments", "03"], ["contact", "04"]]) {
+    await expect(page.locator(`#${id} p`).first(), id).toHaveText(n);
+  }
+});
 
 test("phone: the headline is on the first screen beside a small portrait", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -83,12 +126,80 @@ test("anchor jumps are smooth only when motion is welcome, and nothing snaps", a
   expect(await style()).toEqual(["auto", "none"]);
 });
 
+test.describe("track record", () => {
+  test("each employer is a closed <details> row whose dated roles are in the HTML", async ({ page }) => {
+    await page.goto("/");
+    const rows = page.locator("#leadership details");
+    await expect(rows).toHaveCount(4);
+    for (const row of await rows.all()) await expect(row).not.toHaveAttribute("open", "");
+    const html = await page.locator("#leadership").innerHTML();
+    for (const text of ["Research &amp; Strategy Manager", "Aug 2025 – Aug 2026", "Strategic Business Analyst", "Dec 2018 – Oct 2020", "Platform deployment (0→1)", "VC Lab Fellow"]) {
+      expect(html).toContain(text);
+    }
+  });
+
+  test("a summary opens its row by keyboard, showing the roles and the artifact link", async ({ page }) => {
+    await page.goto("/");
+    const row = page.locator("#leadership li").filter({ hasText: "McMaster-Carr" });
+    await row.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(row.locator("details")).toHaveAttribute("open", "");
+    await expect(row.getByText("Product Development Manager")).toBeVisible();
+    await row.getByRole("link", { name: /Customer segmentation dashboard/ }).click();
+    await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/#dashboard$/);
+  });
+
+  test("tags full-time operating, part-time investing and MBA investing apart", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('#leadership li[data-track="Full-Time Operating"]')).toHaveCount(2);
+    await expect(page.locator('#leadership li[data-track="MBA Investing"]')).toHaveCount(1);
+    await expect(page.locator('#leadership li[data-track="Part-Time Investing"]').filter({ hasText: "Beckett Industries" })).toHaveCount(1);
+    await expect(page.locator('#leadership a[href^="/projects/"]')).toHaveCount(2);
+  });
+
+  test("the floating How I build sidebar is gone and the principles sit in two columns of four", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("aside#how-i-build, #how-i-build")).toHaveCount(0);
+    const columns = page.locator("#principles ol");
+    await expect(columns).toHaveCount(2);
+    for (const column of await columns.all()) await expect(column.locator("li")).toHaveCount(4);
+    const [left, right] = await Promise.all([columns.nth(0).boundingBox(), columns.nth(1).boundingBox()]);
+    expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1);
+    expect(right!.y).toBeCloseTo(left!.y, 0);
+  });
+});
+
+test("independent products are three tiles in one row from sm up, with one link each and no clip", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const tiles = page.locator("#experiments article");
+  await expect(tiles).toHaveCount(3);
+  const tops = await tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  for (const tile of await tiles.all()) {
+    await expect(tile.getByRole("link")).toHaveCount(1);
+    const frame = (await tile.locator("img").boundingBox())!;
+    expect(frame.width / frame.height).toBeCloseTo(1.6, 1);
+  }
+  await expect(page.locator("#experiments [data-clip-open]")).toHaveCount(0);
+  await expect(tiles.nth(0).getByRole("link")).toHaveAttribute("href", WINE_PAGE.replace(/\/$/, ""));
+});
+
+test("the contact block is the heading, four links and one logistics line", async ({ page }) => {
+  await page.goto("/");
+  const contact = page.locator("#contact");
+  await expect(contact.getByRole("link")).toHaveText(["andrew@kellidoscope.com", "LinkedIn ↗", "GitHub ↗", "Résumé (PDF) ↗"]);
+  await expect(contact).toContainText("Chicago, IL · relocating to Atlanta in early 2027 · open to remote.");
+  await expect(contact).not.toContainText("Open to leadership");
+});
+
 test("no clip loads before a visitor opens one", async ({ page }) => {
   const videoRequests: string[] = [];
   page.on("request", (request) => {
     if (request.url().endsWith(".mp4")) videoRequests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto(WINE_PAGE);
   await page.waitForLoadState("networkidle");
   expect(videoRequests).toEqual([]);
   await expect(page.locator("dialog#clip-modal video")).not.toHaveAttribute("src", /.+/);
@@ -122,52 +233,30 @@ test("the clip modal closes on a backdrop click and on the Close button", async 
   await expect(dialog).toBeHidden();
 });
 
-for (const size of [
-  { width: 1280, height: 900 },
-  { width: 1440, height: 900 },
-]) {
-  test(`at ${size.width} px the wine journal card spans the section above two side-by-side cards`, async ({ page }) => {
-    await page.setViewportSize(size);
-    await page.goto("/");
-    const cards = page.locator("#experiments div.grid").first().locator("article");
-    await expect(cards).toHaveCount(3);
-    const [wine, classTasting, blind] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
-    const grid = (await page.locator("#experiments div.grid").first().boundingBox())!;
-    expect(wine.width).toBeCloseTo(grid.width, 0);
-    expect(classTasting.y).toBeGreaterThan(wine.y + wine.height - 1);
-    expect(blind.y).toBeCloseTo(classTasting.y, 0);
-    // Horizontal cards: each card's image sits beside its text.
-    for (const i of [0, 1, 2]) {
-      const img = (await cards.nth(i).locator("img").boundingBox())!;
-      const title = (await cards.nth(i).locator("h3").boundingBox())!;
-      expect(title.x).toBeGreaterThan(img.x + img.width - 1);
-    }
-  });
-}
-
-test("each wine entry links to its section of the wine platform page, which shows the same status", async ({ page }) => {
-  await page.goto("/");
-  const entries = page.locator('#experiments a[href^="/projects/wine-platform/#"]');
-  await expect(entries).toHaveCount(4);
-  const hrefs = await entries.evaluateAll((links) => links.map((l) => l.getAttribute("href")));
-  const statuses = await page.locator("#experiments li [data-entry-status]").allTextContents();
-  await page.goto(hrefs[2]!);
-  const heading = page.locator(`h2#${hrefs[2]!.split("#")[1]}`);
-  await expect(heading).toBeInViewport();
-  for (const status of statuses) await expect(page.getByText(status, { exact: true })).toBeVisible();
+test("the wine platform page shows each part's status on its section", async ({ page }) => {
+  await page.goto(`${WINE_PAGE}#map-prints`);
+  await expect(page.locator("h2#map-prints")).toBeInViewport();
+  for (const status of ["Live demo", "Live", "Studio live · ordering off", "In development"]) await expect(page.getByText(status, { exact: true })).toBeVisible();
 });
 
 test("the demo-collection link is counted as demo-cellar", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator('#experiments a[data-goatcounter-click="demo-cellar"]')).toHaveText(/Open the demo collection/);
+  await page.goto(WINE_PAGE);
+  await expect(page.locator('#apps a[data-goatcounter-click="demo-cellar"]')).toHaveText(/Open the demo collection/);
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("a Watch demo trigger is a plain link to the clip file", async ({ page }) => {
-    await page.goto("/");
+    await page.goto(WINE_PAGE);
     await expect(page.locator(WINE_TRIGGER)).toHaveAttribute("href", "/media/wine-journal-clip.mp4");
+  });
+
+  test("the track record rows open without JavaScript", async ({ page }) => {
+    await page.goto("/");
+    const row = page.locator("#leadership li").filter({ hasText: "ExxonMobil" });
+    await row.locator("summary").click();
+    await expect(row.getByText("Commercial Scheduler (Ethane & Ethylene)")).toBeVisible();
   });
 });
 
@@ -181,13 +270,10 @@ test("every external link on the home page opens in a new tab with noopener", as
   expect(bad).toEqual([]);
 });
 
-test.describe("Selected work and background links", () => {
-  const PAGES = ["/projects/catalog-pipelines", "/projects/segmentation-dashboard"];
-
-  test("four selected-work cards in an equal-height 2x2 grid, with no diagrams", async ({ page }) => {
+test.describe("Selected systems", () => {
+  test("four case-study cards in two labeled pairs of equal-height cards, with no diagrams", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Engineer. Operator. Investor. Built to own the whole stack.");
-    await expect(page.locator("#work h2")).toHaveText("Selected work");
+    await expect(page.locator("#work h3").filter({ hasText: /&/ })).toHaveText(["Organizational rollouts & adoption", "Evaluation harnesses & AI governance"]);
     await expect(page.locator("#work article")).toHaveCount(4);
     await expect(page.locator("#work figure")).toHaveCount(0);
     const boxes = await page.locator("#work article").evaluateAll((cards) =>
@@ -196,43 +282,22 @@ test.describe("Selected work and background links", () => {
     expect(boxes[0]).toMatchObject({ top: boxes[1].top, height: boxes[1].height });
     expect(boxes[2]).toMatchObject({ top: boxes[3].top, height: boxes[3].height, left: boxes[0].left });
     expect(boxes[2].top).toBeGreaterThan(boxes[0].top);
-    await expect(page.locator(`#work a[href="${PAGES[0]}"]`)).toHaveCount(1);
   });
 
-  test("the background links only the segmentation dashboard, and both McMaster pages load", async ({ page, request }) => {
-    await page.goto("/");
-    const role = page.locator("#background li").filter({ hasText: "McMaster-Carr" });
-    await expect(role.locator(`a[href="${PAGES[1]}/#dashboard"]`)).toHaveCount(1);
-    await expect(page.locator('#background a[href^="/projects/"]')).toHaveCount(1);
-    await expect(page.locator("main")).not.toContainText("See the work:");
-    await expect(page.locator('#background li[data-track="Full-Time Operating"]')).toHaveCount(2);
-    await expect(page.locator('#background li[data-track="MBA Investing"]')).toHaveCount(2);
-    await expect(page.locator('#background li[data-track="Part-Time Investing"]').filter({ hasText: "Beckett Industries" })).toHaveCount(1);
-    for (const path of PAGES) expect((await request.get(`${path}/`)).status(), path).toBe(200);
-  });
-
-  test("repeated card link labels stay distinct to screen readers", async ({ page }) => {
+  test("each card has one Read case study link, and only the knowledge base a quiet traces link", async ({ page }) => {
     await page.goto("/");
     for (const [name, href] of [
-      ["How it works: 10-K / 10-Q research knowledge base →", "/projects/10k-kb"],
-      ["How it works: VC deal-diligence platform →", "/projects/vc-diligence"],
-      ["How it works: Portfolio manager →", "/projects/portfolio-manager"],
-      ["See the pipelines: Catalog content pipelines →", "/projects/catalog-pipelines"],
+      ["Catalog AI transformation", "/projects/catalog-pipelines"],
+      ["VC deal-diligence platform", "/projects/vc-diligence"],
+      ["10-K / 10-Q research knowledge base", "/projects/10k-kb"],
+      ["AI governance sandbox", "/projects/portfolio-manager"],
     ] as const) {
       // Browsers differ on whether the visually hidden suffix adds a space before its colon.
-      const pattern = new RegExp(`^${name.replace(/[/]/g, "\\/").replace(": ", "\\s*: ").replace(" →", "\\s*→")}$`);
+      const pattern = new RegExp(`^Read case study\\s*: ${name.replace(/[/]/g, "\\/")}\\s*→$`);
       await expect(page.getByRole("link", { name: pattern }), name).toHaveAttribute("href", href);
     }
-  });
-
-  test("the dashboard artifact link opens the segmentation page at the dashboard frame", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /^Interactive artifact: Customer segmentation dashboard/ }).click();
-    await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/#dashboard$/);
-    const frame = page.getByRole("group", { name: "Interactive dashboard on synthetic data" });
-    await expect(frame).toBeInViewport();
-    const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
-    await expect.poll(() => frame.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
+    await expect(page.locator("#work article").getByRole("link", { name: /^Live query traces/ })).toHaveAttribute("href", "/demos/10k-kb");
+    await expect(page.locator("#work article a")).toHaveCount(5);
   });
 
   test("the portrait is a framed 4:5 column in the hero, and appears once", async ({ page }) => {
@@ -247,11 +312,11 @@ test.describe("Selected work and background links", () => {
     expect(box.x).toBeGreaterThan((await page.getByRole("heading", { level: 1 }).boundingBox())!.x + 400);
   });
 
-  for (const anchor of ["work", "systems", "more-work", "background", "experiments", "builds", "wine-apps"]) {
+  for (const anchor of ["leadership", "background", "principles", "work", "systems", "more-work", "experiments", "builds", "wine-apps", "contact"]) {
     test(`/#${anchor} lands on its section with the heading clear of the top bar`, async ({ page }) => {
       await page.goto(`/#${anchor}`);
-      const section = page.locator("section", { has: page.locator(`#${anchor}`) }).or(page.locator(`section#${anchor}`)).first();
-      const heading = section.locator("h2").first();
+      const target = page.locator(`#${anchor}`);
+      const heading = (await target.locator("h2, h3").count()) > 0 ? target.locator("h2, h3").first() : page.locator("section", { has: target }).locator("h2").first();
       await expect(heading).toBeInViewport();
       const barBottom = await page.locator("header.site-topbar").evaluate((el) => el.getBoundingClientRect().bottom);
       await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
@@ -262,7 +327,7 @@ test.describe("Selected work and background links", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    for (const selector of ["#work", "#background", "#experiments"]) {
+    for (const selector of ["#leadership", "#work", "#experiments", "#contact"]) {
       const right = await page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
       expect(right, selector).toBeLessThanOrEqual(390);
     }

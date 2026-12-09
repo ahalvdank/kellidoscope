@@ -59,6 +59,24 @@ test("10-K case study prints its last paragraph and hides the top bar", async ({
   expect(normalise(printed)).not.toContain("Query Traces");
 });
 
+test("home page prints every closed track-record row, so a printed copy keeps the whole career history", async ({ page }) => {
+  await page.goto("/");
+  const rows = page.locator("#leadership details");
+  await expect(rows).toHaveCount(4);
+  for (const row of await rows.all()) expect(await row.evaluate((el) => (el as HTMLDetailsElement).open)).toBe(false);
+  await page.emulateMedia({ media: "print" });
+  const printed = compact(await printedText(page));
+  for (const text of [
+    "Identified savings equal to 9% of total non-payroll expenses through a 10-year ledger trend analysis.",
+    "Commercial Scheduler (Ethane & Ethylene)",
+    "Dec 2018 – Oct 2020",
+    "Platform deployment (0→1)",
+    "Encoded the screening method in reusable Claude skills",
+  ]) {
+    expect(printed, text).toContain(compact(text));
+  }
+});
+
 test("10-K case study prints the closed Known limits disclosure", async ({ page }) => {
   await page.goto("/projects/10k-kb/");
   const details = page.locator("details", { has: page.locator("summary", { hasText: "Click for known limits & sample caveats" }) });

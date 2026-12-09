@@ -65,8 +65,8 @@ describe("home page structure", () => {
     const scope = block("scope");
     expect([...scope.matchAll(/^ {4}- heading: (.*)$/gm)].map((m) => m[1])).toEqual(["Team & operating leadership", "0→1 AI rollout & adoption", "Hands-on evals & governance"]);
     expect(scope).toContain("**8-person team**");
-    expect(scope).toContain("**43 to 57**");
-    expect(scope).toContain("**0.96 recall@10** on a 30-question retrieval eval");
+    expect(scope).toContain("**43 → 57**");
+    expect(scope).toContain("**0.96 recall@10** on a 30-question eval");
   });
 
   it("shows four case-study cards in two labeled pairs, each with a metric, a status and one Read case study link", () => {

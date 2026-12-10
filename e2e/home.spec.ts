@@ -234,6 +234,7 @@ test("the clip modal closes on a backdrop click and on the Close button", async 
 });
 
 test("the wine platform page shows each part's status on its section", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${WINE_PAGE}#map-prints`);
   await expect(page.locator("h2#map-prints")).toBeInViewport();
   for (const status of ["Live demo", "Live", "Studio live · ordering off", "In development"]) await expect(page.getByText(status, { exact: true })).toBeVisible();
@@ -314,6 +315,9 @@ test.describe("Selected systems", () => {
 
   for (const anchor of ["leadership", "background", "principles", "work", "systems", "more-work", "experiments", "builds", "wine-apps", "contact"]) {
     test(`/#${anchor} lands on its section with the heading clear of the top bar`, async ({ page }) => {
+      // Where the jump lands, not how it animates (the smooth-scroll test covers that): with smooth scrolling, WebKit
+      // under heavy machine load can take longer than the assertion window to travel 3,000+ px.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`/#${anchor}`);
       const target = page.locator(`#${anchor}`);
       const heading = (await target.locator("h2, h3").count()) > 0 ? target.locator("h2, h3").first() : page.locator("section", { has: target }).locator("h2").first();

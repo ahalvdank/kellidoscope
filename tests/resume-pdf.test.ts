@@ -64,9 +64,13 @@ describe.skipIf(!HAS_POPPLER)("public résumé PDF text layer", () => {
   });
 
   it("carries none of the retired or unconfirmed claims", () => {
-    for (const stale of [/21 FTE/, /~35%/, /Analytics Mgr/, /Fund V\b/, /founded 2 committees/i, /89%/, /\$50M(?! target)/, /some marketing staff/i]) {
+    for (const stale of [/21 FTE/, /~35%/, /Analytics Mgr/, /Fund V\b/, /founded 2 committees/i, /89%/, /\$50M(?! target)/, /some marketing staff/i, /Winter Storm Uri/]) {
       expect(text).not.toMatch(stale);
     }
+  });
+
+  it("names Winter Storm Elliott for the scheduling work (the 2021 storm, Uri, predates the role)", () => {
+    expect(text).toContain("during Winter Storm Elliott");
   });
 
   it("has its Title and Author set", () => {

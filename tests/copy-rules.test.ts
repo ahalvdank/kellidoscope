@@ -255,7 +255,7 @@ describe("fixed copy", () => {
 
   it("home track record uses the résumé's titles and agreed figures", () => {
     const home = read("content/copy-home.md").replace(/\*\*/g, "");
-    for (const title of ["Research & Strategy Manager", "Product Development Manager", "FP&A Project Manager", "Commercial Scheduler (Ethane & Ethylene)", "Strategic Business Analyst", "Process Engineer"]) {
+    for (const title of ["Research & Strategy Manager", "Product Development Manager", "FP&A Project Manager", "Commercial Scheduler, North America Ethane & Ethylene", "Strategic Business Analyst, Gulf Coast Growth Ventures (ExxonMobil–SABIC JV)", "Process Engineer"]) {
       expect(home).toContain(`- title: ${title}\n`);
     }
     expect(home).toContain("Senior Associate (part-time)");

@@ -70,7 +70,7 @@ test("home page prints every closed track-record row, so a printed copy keeps th
     "Identified savings equal to 9% of total non-payroll expenses through a 10-year ledger trend analysis.",
     "Commercial Scheduler, North America Ethane & Ethylene",
     "Dec 2018 – Oct 2020",
-    "Platform deployment (0→1)",
+    "Senior Associate (part-time), Early-Stage CPG Fund I",
     "Encoded the screening method in reusable Claude skills",
   ]) {
     expect(printed, text).toContain(compact(text));

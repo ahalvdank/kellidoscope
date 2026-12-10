@@ -132,6 +132,22 @@ describe("home page structure", () => {
     }
   });
 
+  it("gives every McMaster-Carr and ExxonMobil role at least one bullet", () => {
+    const leadership = block("leadership");
+    for (const org of ["McMaster-Carr", "ExxonMobil"]) {
+      const roles = item(leadership, `        - org: ${org}`).split(/\n {12}- title: /).slice(1);
+      expect(roles.length, org).toBe(3);
+      for (const role of roles) expect(role, role.split("\n")[0]).toMatch(/\n {14}bullets:\n {16}- /);
+    }
+  });
+
+  it("states the ExxonMobil scheduling scope and month-end close (facts XM12a, XM12b)", () => {
+    const exxon = item(block("leadership"), "        - org: ExxonMobil");
+    expect(exxon).toContain("ethane feedstock (340+ kb/d) and ethylene output (~6.2M MT/yr against 7.2M MT/yr of capacity)");
+    expect(exxon).toContain("(Baytown, Corpus Christi/GCGV, Baton Rouge and Beaumont)");
+    expect(exxon).toContain("resolving pipeline imbalances, exchange statements and cavern inventory variances");
+  });
+
   it("links the segmentation dashboard under McMaster-Carr and the VC platform under Beckett, and nothing else", () => {
     const leadership = block("leadership");
     expect(leadership.match(/^ {10}artifact:/gm)).toHaveLength(2);

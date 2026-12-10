@@ -19,12 +19,9 @@ interface Props {
   summary: string;
   intro?: string;
   positions?: Position[];
-  /** Bullets that belong to the employer rather than to one dated role. */
-  notes?: string[];
-  beats?: { title: string; detail: string }[];
   artifact?: { label: string; href: string };
 }
-const { org, dates, track, summary, intro, positions = [], notes = [], beats = [], artifact } = Astro.props;
+const { org, dates, track, summary, intro, positions = [], artifact } = Astro.props;
 const operating = track === "Full-Time Operating";
 ---
 
@@ -66,24 +63,6 @@ const operating = track === "Full-Time Operating";
             )}
           </div>
         ))
-      }
-      {
-        notes.length > 0 && (
-          <ul class="list-disc space-y-1 pl-5 marker:text-slate-400">
-            {notes.map((note) => <li>{note}</li>)}
-          </ul>
-        )
-      }
-      {
-        beats.length > 0 && (
-          <ul class="space-y-2">
-            {beats.map((beat) => (
-              <li>
-                <strong class="font-semibold">{beat.title}:</strong> {beat.detail}
-              </li>
-            ))}
-          </ul>
-        )
       }
       {
         artifact && (

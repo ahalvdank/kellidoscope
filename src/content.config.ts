@@ -103,9 +103,6 @@ const copy = defineCollection({
                     summary: z.string(),
                     intro: z.string().optional(),
                     positions: z.array(z.object({ title: z.string(), dates: z.string(), bullets: z.array(z.string()).optional() })).optional(),
-                    // Bullets that belong to the employer, not to one dated role.
-                    notes: z.array(z.string()).optional(),
-                    beats: z.array(z.object({ title: z.string(), detail: z.string() })).optional(),
                     // A site page that supports this role; the label is the whole link text.
                     artifact: textLink.optional(),
                   }),

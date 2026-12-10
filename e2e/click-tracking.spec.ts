@@ -12,11 +12,11 @@ const holdLinks = (page: Page) => page.evaluate(() => document.addEventListener(
 test("home page clicks queue with the tag from the link", async ({ page }) => {
   await page.goto("/?ref=acme");
   await holdLinks(page);
-  await page.locator('a[data-goatcounter-click="hero-cta"]').click();
+  await page.locator('a[data-goatcounter-click="hero-track-record"]').click();
   await page.locator('#work a[data-goatcounter-click="work-card"]').first().click();
   await page.locator('#contact a[data-goatcounter-click="linkedin"]').click();
   expect(await queued(page)).toEqual(
-    ["hero-cta", "work-card", "linkedin"].map((name) => ({ name, data: { ref: "acme", page: "/" } })),
+    ["hero-track-record", "work-card", "linkedin"].map((name) => ({ name, data: { ref: "acme", page: "/" } })),
   );
 });
 

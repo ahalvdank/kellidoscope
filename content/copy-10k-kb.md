@@ -1,9 +1,9 @@
 ---
 title: 10-K / 10-Q research knowledge base | Andrew Kell
-description: A standalone research engine for cited, point-in-time questions across SEC filings, over a private 973-filing corpus. Replayable query traces from a separate public 61-filing sample, with the evals and limits.
+description: A standalone research engine for cited questions across SEC filings, with every passage dated by its filing, over a private 973-filing corpus. Replayable query traces from a separate public 61-filing sample, with the evals and limits.
 ---
 
-A standalone research engine for SEC filings, built to answer cross-year questions with each sentence cited to its source. For example: *How did NVIDIA's risk-factor disclosures on export controls and customer concentration change between its FY2022 and FY2026 10-Ks?* A query can run as of a past date and see only what was known then.
+A standalone research engine for SEC filings, built to answer cross-year questions with each sentence cited to its source. For example: *How did NVIDIA's risk-factor disclosures on export controls and customer concentration change between its FY2022 and FY2026 10-Ks?* Every passage and claim is dated by its filing, and superseded versions are kept rather than deleted. Date-filtered queries over those versions are the next piece of work.
 
 The private corpus holds 973 filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. The public demo is a separate 61-filing sample that anyone can replay.
 
@@ -33,7 +33,7 @@ I ran thirteen questions. A UNH question passed the automated checks but failed 
 
 ### Operational controls
 
-Versioning is bitemporal: prior versions are closed out, never deleted, so a query sees what was known at that time. Each chunk carries its filing and section, for example *Item 1A Risk Factors*. Extraction is limited to a fixed set of claim and entity types, and ambiguous entity matches go to a manual-review queue for a person to check.
+Versioning is bitemporal: prior versions are closed out, never deleted, so the record of what was on file at each date is kept. Each chunk carries its filing and section, for example *Item 1A Risk Factors*. Extraction is limited to a fixed set of claim and entity types, and ambiguous entity matches go to a manual-review queue for a person to check.
 
 ## Filing signals (shadow mode only)
 

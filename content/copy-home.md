@@ -107,9 +107,9 @@ leadership:
             - title: Senior Associate (part-time), Early-Stage CPG Fund I
               dates: Mar 2025 – present
               bullets:
-                - Designed, directed and approved Fund I's agentic diligence platform, now the fund's standard workflow. Average diligence time fell from ~60 hours per deal to ~25 (4 deals before, 4 after).
-                - The platform runs custom Python orchestration across OpenAI, Anthropic and local models, combining structured fact tables, pgvector retrieval, financial models with live formulas and adversarial review of the IC memo.
-                - Led deal diligence and IC memos with partner recommendations across early-stage CPG opportunities, and built Fund I's portfolio construction and return model.
+                - Designed, directed and approved Fund I's agentic diligence platform, now the fund's standard workflow, cutting average diligence time from ~60 hours per deal to ~25 (4 deals before, 4 after).
+                - Led deal diligence and IC memos with partner recommendations across early-stage CPG opportunities.
+                - Built Fund I's portfolio construction, capital call schedule and return model.
           artifact:
             label: VC deal-diligence platform
             href: /projects/vc-diligence

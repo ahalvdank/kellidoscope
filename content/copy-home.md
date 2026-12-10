@@ -75,13 +75,13 @@ leadership:
         - org: ExxonMobil
           dates: Dec 2018 – Mar 2023
           track: Full-Time Operating
-          summary: "**$8B** ExxonMobil–SABIC JV business plan · coordinated **53** contracts to help capture **$7M** margin during Winter Storm Uri"
+          summary: "**$8B** ExxonMobil–SABIC JV business plan · coordinated **53** contracts to help capture **$7M** margin during a 2023 winter storm"
           intro: Process engineering, strategic analysis and commercial scheduling across Houston, Corpus Christi and Baton Rouge.
           positions:
             - title: Commercial Scheduler, North America Ethane & Ethylene
               dates: Aug 2022 – Mar 2023
               bullets:
-                - When Winter Storm Uri shut down Gulf Coast refineries and steam crackers, coordinated 53 term and spot contracts with the trader to take on the excess ethane and ethylene and help capture $7M margin.
+                - When a winter storm in 2023 shut down Gulf Coast refineries and steam crackers, coordinated 53 term and spot contracts with the trader to take on the excess ethane and ethylene and help capture $7M margin.
             - title: Strategic Business Analyst, Gulf Coast Growth Ventures (ExxonMobil–SABIC JV)
               dates: Oct 2020 – Aug 2022
               bullets:

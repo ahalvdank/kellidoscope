@@ -55,7 +55,7 @@ leadership:
               bullets:
                 - Led an 8-person team building agents for supplier data, catalog-gap detection, copy and mockups, cutting new-product launch time 40–60% across 10 pilots.
                 - Raised the analytics team's output from 43 to 57 data requests per person per day (~33%) with self-service data agents.
-                - Built an idempotent, incrementally refreshing RAG database with embeddings for 50,000+ product pages, covering copy, features, benefits and attributes, behind the agents' Elasticsearch nearest-neighbor search.
+                - "Built the agents' RAG backend: an idempotent, incrementally refreshing vector database with embeddings for 50,000+ product pages (copy, features, benefits and attributes), plus the Elasticsearch recall layer that queries it, which I tested for recall."
                 - Managed the 6-person data team that handled code, databases and data questions for business users without access.
             - title: Product Development Manager
               dates: Sep 2024 – Aug 2025

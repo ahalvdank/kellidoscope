@@ -53,8 +53,6 @@ export interface TrackRecordRole {
   summary: string;
   intro?: string;
   positions?: { title: string; dates: string; bullets?: string[] }[];
-  notes?: string[];
-  beats?: { title: string; detail: string }[];
   artifact?: { label: string; href: string };
 }
 
@@ -179,8 +177,6 @@ export function buildLlmsFullTxt(input: LlmsInputs): string {
         lines.push(`- ${position.title}, ${position.dates}`);
         for (const bullet of position.bullets ?? []) lines.push(`  - ${bullet}`);
       }
-      for (const note of role.notes ?? []) lines.push(`- ${note}`);
-      for (const beat of role.beats ?? []) lines.push(`- ${beat.title}: ${beat.detail}`);
       if (role.artifact) lines.push(`- [${role.artifact.label}](${link(input, role.artifact.href)})`);
       lines.push("");
     }

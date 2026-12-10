@@ -33,12 +33,11 @@ const INPUT: LlmsInputs = {
             summary: "Cut time **40%**.",
             intro: "Two roles in one plant.",
             positions: [{ title: "Manager", dates: "2021 – 2022", bullets: ["Ran the plan."] }, { title: "Engineer", dates: "2020 – 2021" }],
-            notes: ["Helped in a storm."],
             artifact: { label: "Acme work", href: "/projects/acme" },
           },
         ],
       },
-      { heading: "Investing", roles: [{ org: "Beta", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis.", beats: [{ title: "Underwriting", detail: "Drafted memos." }] }] },
+      { heading: "Investing", roles: [{ org: "Beta", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis.", positions: [{ title: "Analyst", dates: "2018 – 2020", bullets: ["Drafted memos."] }] }] },
     ],
     education: "BS, **Tech** (2018)",
   },
@@ -136,8 +135,8 @@ describe("buildLlmsFullTxt", () => {
 
   it("includes the scope bar, the track record with every dated role, and the principles", () => {
     expect(text).toContain("## Scope\n\n### Team leadership\n\n- Led a 4-person team.");
-    expect(text).toContain("## Track record\n\n### Operating\n\n#### Acme\n\n2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\nTwo roles in one plant.\n\n- Manager, 2021 – 2022\n  - Ran the plan.\n- Engineer, 2020 – 2021\n- Helped in a storm.\n- [Acme work](https://example.test/projects/acme/)\n");
-    expect(text).toContain("#### Beta\n\n2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n- Underwriting: Drafted memos.\n");
+    expect(text).toContain("## Track record\n\n### Operating\n\n#### Acme\n\n2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\nTwo roles in one plant.\n\n- Manager, 2021 – 2022\n  - Ran the plan.\n- Engineer, 2020 – 2021\n- [Acme work](https://example.test/projects/acme/)\n");
+    expect(text).toContain("#### Beta\n\n2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n- Analyst, 2018 – 2020\n  - Drafted memos.\n");
     expect(text).toContain("## Principles\n\n### Operating\n\n- Proof: Show it.");
     expect(text).toContain("BS, Tech (2018)");
   });

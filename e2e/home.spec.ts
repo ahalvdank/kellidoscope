@@ -133,7 +133,7 @@ test.describe("track record", () => {
     await expect(rows).toHaveCount(4);
     for (const row of await rows.all()) await expect(row).not.toHaveAttribute("open", "");
     const html = await page.locator("#leadership").innerHTML();
-    for (const text of ["Research &amp; Strategy Manager", "Aug 2025 – Aug 2026", "Strategic Business Analyst", "Dec 2018 – Oct 2020", "Platform deployment (0→1)", "VC Lab Fellow"]) {
+    for (const text of ["Research &amp; Strategy Manager", "Aug 2025 – Aug 2026", "Strategic Business Analyst", "Dec 2018 – Oct 2020", "Senior Associate (part-time), Early-Stage CPG Fund I", "VC Lab Fellow"]) {
       expect(html).toContain(text);
     }
   });

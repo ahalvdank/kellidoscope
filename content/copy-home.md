@@ -81,6 +81,8 @@ leadership:
             - title: Commercial Scheduler, North America Ethane & Ethylene
               dates: Aug 2022 – Mar 2023
               bullets:
+                - Scheduled physical ethane feedstock (340+ kb/d) and ethylene output (~6.2M MT/yr against 7.2M MT/yr of capacity) end to end for 4 U.S. Gulf Coast cracking complexes (Baytown, Corpus Christi/GCGV, Baton Rouge and Beaumont), balancing ~95 kb/d of U.S. equity NGLs with third-party Mont Belvieu purchases and pipeline and storage nominations.
+                - Led the monthly volumetric reconciliation and month-end financial close across the 4 Gulf Coast sites, resolving pipeline imbalances, exchange statements and cavern inventory variances.
                 - When Winter Storm Elliott shut down Gulf Coast refineries and steam crackers, coordinated 53 term and spot contracts with the trader to take on the excess ethane and ethylene and help capture $7M margin.
             - title: Strategic Business Analyst, Gulf Coast Growth Ventures (ExxonMobil–SABIC JV)
               dates: Oct 2020 – Aug 2022
@@ -90,19 +92,24 @@ leadership:
                 - Cut manual opportunity-loss tracking 85% and built Tableau reliability reports for 4 units, then more sites.
             - title: Process Engineer
               dates: Dec 2018 – Oct 2020
+              bullets:
+                - Built a recycle model and validated it against historical data, which convinced site and technology management to reintroduce a reactor additive worth about $6M a year.
+                - Built online predictive models for defoul timing, worth about $1M a year.
+                - Led a site-wide Kepner-Tregoe root-cause analysis that traced repeated compressor failures to an oil additive, worth about $3M a year.
+                - Led a cross-functional team of chemists, engineers and salespeople that secured new market outlets for a byproduct.
     - heading: Investing & advisory
       roles:
         - org: Beckett Industries
           dates: Mar 2025 – present
           track: Part-Time Investing
-          summary: "Senior Associate (part-time), early-stage CPG Fund I · designed, directed and approved Fund I's diligence platform, **~60h → ~25h** per deal"
-          beats:
-            - title: Platform deployment (0→1)
-              detail: Designed, directed and approved Fund I's agentic diligence platform, now the fund's standard workflow. Average diligence time fell from ~60 hours per deal to ~25 (4 deals before, 4 after).
-            - title: System architecture
-              detail: Custom Python orchestration across OpenAI, Anthropic and local models, combining structured fact tables, pgvector retrieval, financial models with live formulas and adversarial review of the IC memo.
-            - title: Investment underwriting
-              detail: Led deal diligence and IC memos with partner recommendations across early-stage CPG opportunities, and built Fund I's portfolio construction and return model.
+          summary: "Designed, directed and approved Fund I's diligence platform, **~60h → ~25h** per deal · led deal diligence and IC memos"
+          positions:
+            - title: Senior Associate (part-time), Early-Stage CPG Fund I
+              dates: Mar 2025 – present
+              bullets:
+                - Designed, directed and approved Fund I's agentic diligence platform, now the fund's standard workflow, cutting average diligence time from ~60 hours per deal to ~25 (4 deals before, 4 after).
+                - Led deal diligence and IC memos with partner recommendations across early-stage CPG opportunities.
+                - Built Fund I's portfolio construction, capital call schedule and return model.
           artifact:
             label: VC deal-diligence platform
             href: /projects/vc-diligence

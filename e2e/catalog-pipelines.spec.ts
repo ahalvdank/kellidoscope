@@ -12,9 +12,9 @@ const DIAGRAMS = [
   "Attribute discovery pipeline, high-level flow",
   "Attribute discovery pipeline, detailed flow",
 ];
-const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Prompt refactor", "My role", "Known limits"];
+const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Retrieval rebuild", "Prompt refactor", "My role", "Known limits"];
 /** Sections shown without opening anything; the rest sit in click-to-open boxes. */
-const OPEN_SECTIONS = ["Architecture", "Two connected pipelines", "QA view", "My role"];
+const OPEN_SECTIONS = ["Architecture", "Two connected pipelines", "QA view", "Retrieval rebuild", "My role"];
 const DIAGRAM_BOX = "Click for the step-by-step pipeline diagrams";
 
 /** Opens every closed box in the case study by clicking its summary. */
@@ -58,7 +58,7 @@ test("hydrates under the production CSP with no console errors; visible text car
 
   await openAllBoxes(page);
   const text = await page.locator("body").innerText();
-  for (const banned of [/2\.5 minutes/, /pass rate/i, /embedding/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
+  for (const banned of [/2\.5 minutes/, /pass rate/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
     expect(text).not.toMatch(banned);
   }
   expect(problems).toEqual([]);

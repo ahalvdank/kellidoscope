@@ -25,7 +25,7 @@ Two connected LLM pipelines for an industrial supplier's product catalog. One di
 - **Copy generation** extracts features, turns them into customer benefits, then drafts, scores and revises copy against a quality rubric until it clears the bar.
 - **The hand-off:** discovered attributes and similar-presentation copy become the raw input for feature identification in the copy pipeline.
 
-**Stack:** Python, SQL Server, Elasticsearch, TF-IDF pre-filtering, LLM chat completions, prompt engineering with a role/task/context/output structure in XML sections, and HTML QA dashboards.
+**Stack:** Python, SQL Server, Elasticsearch, BGE-large-en-v1.5 embeddings, TF-IDF pre-filtering, LLM chat completions, prompt engineering with a role/task/context/output structure in XML sections, and HTML QA dashboards.
 
 In a time study of about 100 product pages, the LLM copy workflow cut total copy effort per page by about 75%: from 4–8 hours, counting everyone involved in drafting, review and rewriting, to about 1–2 hours.
 
@@ -46,6 +46,22 @@ The first diagram is the plain-language view, made for a non-technical audience.
 Each presentation is run several times through attribute discovery. In the view below, the run dots show how many attributes each run kept, and the stability badge shows how many of the 5 runs agreed on an attribute. Attributes are kept or excluded by a per-role confidence floor; the floors shown are settings in this synthetic view.
 
 The families, presentations and attributes are invented. The layout, role scheme and stability mechanics mirror the original QA dashboards. The summary table rolls the same synthetic data up by family, for a leadership audience.
+
+## Retrieval rebuild
+
+Attribute discovery depends on finding presentations in other families that share a primary feature, and semantic search was missing them. I measured why: the embeddings clustered by product family, with a spread of 0.21 within a family against 2.65 within a feature. In the running example, a cordless saw's nearest neighbors tended to be other saws, not other cordless tools.
+
+- **One query instead of seven.** I replaced a merge of 7 separate queries with one deterministic, multi-field Elasticsearch query over 1024-dimension BGE-large-en-v1.5 vectors, with text boosts, deterministic string splitting and a synthetic field for the differentiating feature. It returns the top 50 candidates in about a second. The vectors sit in an incrementally refreshing index of about 41,000 product pages.
+- **A gold set first.** I built a 100-query gold set, stratified by modifier, and a test suite that holds out whole families.
+- **Half the LLM scoring.** The recall curve showed the top 25 already held 95% recall, so the LLM now scores 25 candidates instead of 50. That halved the scoring calls and kept 95% of the top-1 matches the 50-candidate run found (95% CI 88.8% to 97.8%).
+- **Stable output.** The attribute workflow runs in three LLM stages on GPT-5.2: organizing, comparing and confirming. Across 100 identical runs, tuning the role classifier cut single-run attribute flicker from 44% to 9%, and index and prompt updates took zero-attribute outputs from 8 of 24 to none.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Recall@10 | 43% | 79% |
+| Recall@25 | 69% | 95% |
+| Median rank of the best match | 28 | about 3 |
+| Family contamination in holdout tests | — | 0% |
 
 ## Prompt refactor
 
@@ -120,4 +136,4 @@ I owned and designed the two pipelines shown here end to end: retrieval, candida
 
 ## Known limits
 
-This page is sanitized: company, table and product names are removed, and the QA view runs on synthetic data. The product-development system's other parts and the detailed project files are not shown. The time-study and pilot figures are reported results; the studies behind them are not shown here.
+This page is sanitized: company, table and product names are removed, and the QA view runs on synthetic data. The product-development system's other parts and the detailed project files are not shown. The time-study and pilot figures are reported results; the studies behind them are not shown here. The retrieval figures come from a 100-query gold set over the company's catalog; the queries and the catalog are not shown.

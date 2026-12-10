@@ -20,6 +20,7 @@ const html = {
   copyFlow: sections.get("copy-generation"),
   discovery: sections.get("attribute-discovery"),
   qa: sections.get("qa-view"),
+  retrieval: sections.get("retrieval-rebuild"),
   refactor: sections.get("prompt-refactor"),
   role: sections.get("my-role"),
   limits: sections.get("known-limits"),
@@ -78,6 +79,7 @@ const onThisPage = [{ id: "architecture-heading", text: "Architecture" }, ...sec
       <QaExplorer client:load />
     </ProductFrame>
     <section class="max-w-3xl space-y-10">
+      <Prose html={html.retrieval} />
       <Disclosure summary="Click for the prompt refactor">
         <Prose html={html.refactor} />
       </Disclosure>

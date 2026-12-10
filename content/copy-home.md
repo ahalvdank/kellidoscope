@@ -78,9 +78,11 @@ leadership:
           summary: "**$8B** ExxonMobil–SABIC JV business plan · coordinated **53** contracts to help capture **$7M** margin during Winter Storm Uri"
           intro: Process engineering, strategic analysis and commercial scheduling across Houston, Corpus Christi and Baton Rouge.
           positions:
-            - title: Commercial Scheduler (Ethane & Ethylene)
+            - title: Commercial Scheduler, North America Ethane & Ethylene
               dates: Aug 2022 – Mar 2023
-            - title: Strategic Business Analyst
+              bullets:
+                - When Winter Storm Uri shut down Gulf Coast refineries and steam crackers, coordinated 53 term and spot contracts with the trader to take on the excess ethane and ethylene and help capture $7M margin.
+            - title: Strategic Business Analyst, Gulf Coast Growth Ventures (ExxonMobil–SABIC JV)
               dates: Oct 2020 – Aug 2022
               bullets:
                 - Modeled cost-sharing, offtake and turndown scenarios for the $8B ExxonMobil–SABIC JV business plan approved by both owners.
@@ -88,8 +90,6 @@ leadership:
                 - Cut manual opportunity-loss tracking 85% and built Tableau reliability reports for 4 units, then more sites.
             - title: Process Engineer
               dates: Dec 2018 – Oct 2020
-          notes:
-            - When Winter Storm Uri shut down Gulf Coast refineries and steam crackers, coordinated 53 term and spot contracts with the trader to take on the excess ethane and ethylene and help capture $7M margin.
     - heading: Investing & advisory
       roles:
         - org: Beckett Industries

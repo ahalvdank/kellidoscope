@@ -68,7 +68,7 @@ test("home page prints every closed track-record row, so a printed copy keeps th
   const printed = compact(await printedText(page));
   for (const text of [
     "Identified savings equal to 9% of total non-payroll expenses through a 10-year ledger trend analysis.",
-    "Commercial Scheduler (Ethane & Ethylene)",
+    "Commercial Scheduler, North America Ethane & Ethylene",
     "Dec 2018 – Oct 2020",
     "Platform deployment (0→1)",
     "Encoded the screening method in reusable Claude skills",

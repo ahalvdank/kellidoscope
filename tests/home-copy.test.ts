@@ -124,8 +124,8 @@ describe("home page structure", () => {
       ["Research & Strategy Manager", "Aug 2025 – Aug 2026"],
       ["Product Development Manager", "Sep 2024 – Aug 2025"],
       ["FP&A Project Manager", "Mar 2023 – May 2024"],
-      ["Commercial Scheduler (Ethane & Ethylene)", "Aug 2022 – Mar 2023"],
-      ["Strategic Business Analyst", "Oct 2020 – Aug 2022"],
+      ["Commercial Scheduler, North America Ethane & Ethylene", "Aug 2022 – Mar 2023"],
+      ["Strategic Business Analyst, Gulf Coast Growth Ventures (ExxonMobil–SABIC JV)", "Oct 2020 – Aug 2022"],
       ["Process Engineer", "Dec 2018 – Oct 2020"],
     ]) {
       expect(leadership).toContain(`- title: ${title}\n              dates: ${dates}\n`);

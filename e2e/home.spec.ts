@@ -256,7 +256,7 @@ test.describe("without JavaScript", () => {
     await page.goto("/");
     const row = page.locator("#leadership li").filter({ hasText: "ExxonMobil" });
     await row.locator("summary").click();
-    await expect(row.getByText("Commercial Scheduler (Ethane & Ethylene)")).toBeVisible();
+    await expect(row.getByText("Commercial Scheduler, North America Ethane & Ethylene")).toBeVisible();
   });
 });
 

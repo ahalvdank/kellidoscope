@@ -113,6 +113,15 @@ describe("VC diligence and Portfolio Manager case study copy", () => {
     expect(vc).not.toContain("writes lessons into persistent memory");
   });
 
+  it("VC diligence shows three anonymized caught risks: no company names, deal terms or dollar figures", () => {
+    const front = vc.slice(0, vc.indexOf("\n---\n", 4));
+    const titles = front.match(/^ {2}- title: "Caught #\d/gm) ?? [];
+    expect(titles).toHaveLength(3);
+    const catches = front.slice(front.indexOf("catches:"));
+    expect(catches).not.toMatch(/\$|\b(happy|ancient|crunch|tate.s|kehe)\b/i);
+    expect(readFileSync("src/pages/projects/vc-diligence.astro", "utf8")).toContain('<CaughtRisks heading="What the review caught" items={data.catches} />');
+  });
+
   it("VC diligence keeps the provenance sentence", () => {
     expect(vc).toContain(
       "Every chunk and every fact carries its source, page, document name, date and exact original wording.",

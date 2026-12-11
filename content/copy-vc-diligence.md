@@ -2,6 +2,13 @@
 title: VC deal-diligence platform | Andrew Kell
 description: An agentic diligence platform for an early-stage CPG venture fund, still its standard diligence process. Average diligence time fell from about 60 hours per deal to about 25.
 disclaimer: All deal data, company names and fund figures omitted.
+catches:
+  - title: "Caught #1: a valuation method applied at the wrong stage"
+    body: "In a snack brand's convertible-note deal, the IC-review agent found the scorecard method anchored to a seed-stage benchmark, although the company already had substantial trailing revenue. It also found that the return math left out dilution from the coming Series A, which overstated the return multiple by about 20%. Both were corrected in the model, and Series A dilution is now built into the platform's return calculations."
+  - title: "Caught #2: a broken formula, fixed at the cell"
+    body: "In a Series A beverage deal, the drafting agent writing the ownership section found the financial model showing ownership about six times the figure in the approved valuation file. The cause was one formula pointing at an operating-expense cell instead of the post-money valuation. It was fixed at that cell, and the memo was not rewritten to fit the wrong number."
+  - title: "Caught #3: a deck that marketed the original budget"
+    body: "In the same deal, the first checkpoint flagged two different revenue figures for the year as critical. The financial-modeling stage traced the deck's figure to the original budget; the company's own reforecast was about 11.5% lower and relied on booking about three-quarters of the year's revenue in a single month of channel fill. The devil's-advocate agent graded that revenue pillar weak, and it became the deal's central finding."
 ---
 
 An agentic diligence platform for an early-stage CPG venture fund. It is still the fund's standard diligence process. Average diligence time fell from about 60 hours per deal to about 25, roughly 58% less. The baseline is the time I spent on each of the four deals before the platform existed (30, 80, 70 and 60 hours); the next four averaged 25. The sample is small: 4 deals before and 4 after.

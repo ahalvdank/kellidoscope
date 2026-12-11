@@ -179,7 +179,7 @@ describe("home page structure", () => {
     for (const stage of ["0 · Offline research", "1 · Shadow, logged", "2 · Advisory or veto", "3 · Live, gated"]) expect(study).toContain(`| ${stage} |`);
     expect(study).toContain("### Planned next (not yet built)");
     expect(study).toContain("not as 5-day price predictors");
-    expect(study).toContain("Shadow; verdicts recorded");
+    expect(study).toContain("Shadow; runs weekly, verdicts recorded");
     expect(study).toContain("Live, exit urgency only");
     expect(study).not.toMatch(/catboost|0 logged runs/i);
     expect(study).toContain("## The regime encoder");

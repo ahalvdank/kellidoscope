@@ -32,14 +32,14 @@ export function qaSummaryText(families: QaFamily[]): string {
   const t = summary(families);
   const rows = families.map((family) => {
     const r = familyRollup(family);
-    return `| ${family.name} | ${r.presentations} | ${r.avgKept.toFixed(1)} | ${r.keptStablePct}% | ${r.excluded} |`;
+    return `| ${family.name} | ${r.productPages} | ${r.avgKept.toFixed(1)} | ${r.keptStablePct}% | ${r.excluded} |`;
   });
   return [
     "### QA view summary (synthetic data)",
     "",
     `Synthetic data. ${QA_SYNTHETIC_NOTE}`,
     "",
-    `All families: ${t.presentations} presentations, ${t.candidates} candidate attributes, ${t.kept} kept, ${t.excluded} excluded, ${t.keptStablePct}% kept and stable (4/5+).`,
+    `All families: ${t.productPages} product pages, ${t.candidates} candidate attributes, ${t.kept} kept, ${t.excluded} excluded, ${t.keptStablePct}% kept and stable (4/5+).`,
     "",
     `${ROLLUP_CAPTION}:`,
     "",

@@ -72,21 +72,21 @@ describe("qaSummaryText", () => {
   const text = qaSummaryText(QA_FAMILIES);
 
   it("is labelled synthetic in its heading and its first line", () => {
-    expect(text.startsWith("### QA view summary (synthetic data)\n\nSynthetic data. Invented families, presentations and attributes.")).toBe(true);
+    expect(text.startsWith("### QA view summary (synthetic data)\n\nSynthetic data. Invented families, product pages and attributes.")).toBe(true);
   });
 
   it("states the overall counts from summary()", () => {
     const t = summary(QA_FAMILIES);
     expect(text).toContain(
-      `All families: ${t.presentations} presentations, ${t.candidates} candidate attributes, ${t.kept} kept, ${t.excluded} excluded, ${t.keptStablePct}% kept and stable (4/5+).`,
+      `All families: ${t.productPages} product pages, ${t.candidates} candidate attributes, ${t.kept} kept, ${t.excluded} excluded, ${t.keptStablePct}% kept and stable (4/5+).`,
     );
   });
 
   it("has one rollup row per family, formatted as the view formats it", () => {
-    expect(text).toContain("Leadership summary by family (synthetic):\n\n| Family | Presentations | Avg kept attrs | Kept and stable (4/5+) | Excluded |\n");
+    expect(text).toContain("Leadership summary by family (synthetic):\n\n| Family | Product pages | Avg kept attrs | Kept and stable (4/5+) | Excluded |\n");
     for (const family of QA_FAMILIES) {
       const r = familyRollup(family);
-      expect(text).toContain(`\n| ${family.name} | ${r.presentations} | ${r.avgKept.toFixed(1)} | ${r.keptStablePct}% | ${r.excluded} |`);
+      expect(text).toContain(`\n| ${family.name} | ${r.productPages} | ${r.avgKept.toFixed(1)} | ${r.keptStablePct}% | ${r.excluded} |`);
     }
   });
 });

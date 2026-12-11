@@ -163,7 +163,7 @@ work:
         - name: Catalog AI transformation
           preview: catalogQaPreview
           previewDark: catalogQaDarkPreview
-          previewAlt: Screenshot of the catalog QA view on synthetic data, with presentation, candidate, kept and excluded attribute counts above the per-run results for each product family
+          previewAlt: Screenshot of the catalog QA view on synthetic data, with product page, candidate, kept and excluded attribute counts above the per-run results for each product family
           metric: ~75% less copy effort
           status: 10-pilot system
           summary: I led the 8-person team whose agentic product-development system cut new-product launch time 40–60% across 10 pilots, and within it owned the attribute and copy pipelines that cut copy effort per product page from 4–8 hours to 1–2.

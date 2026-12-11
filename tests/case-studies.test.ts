@@ -449,7 +449,7 @@ describe("Catalog pipelines case study copy", () => {
     for (const phrase of ["0.21 within a family against 2.65 within a feature", "about 41,000 product pages", "100-query gold set", "| Recall@10 | 43% | 79% |", "| Recall@25 | 69% | 95% |", "95% CI 88.8% to 97.8%", "from 44% to 9%"]) {
       expect(rebuild).toContain(phrase);
     }
-    // Catalog sizes stay general on the public page: no exact presentation or family counts.
+    // Catalog sizes stay general on the public page: no exact product page or family counts.
     expect(cat).not.toMatch(/20,905|6,261|8,000 families/);
   });
 

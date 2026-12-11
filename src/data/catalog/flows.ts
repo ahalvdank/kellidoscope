@@ -34,7 +34,7 @@ export const FLOW_LABELS = {
   discoveryDetailed: "Attribute discovery pipeline, detailed flow",
 } as const;
 
-/** Copy generation: product data to finished presentation copy, with a draft, score and revise loop. */
+/** Copy generation: product data to finished product page copy, with a draft, score and revise loop. */
 export const COPY_FLOW: FlowRow[] = [
   {
     label: "Prepare the inputs",
@@ -43,10 +43,10 @@ export const COPY_FLOW: FlowRow[] = [
     nodes: [
       {
         badge: "1 Input",
-        title: "Product Presentations",
+        title: "Product Pages",
         kind: "input",
         bullets: [
-          "For each new presentation, the source products an upstream matching pipeline linked to it",
+          "For each new product page, the source products an upstream matching pipeline linked to it",
           "Plus the attributes gathered for those products: the raw material for features and copy",
         ],
       },
@@ -56,7 +56,7 @@ export const COPY_FLOW: FlowRow[] = [
         kind: "llm",
         tag: "LLM",
         bullets: [
-          "A SQL lookup finds similar presentations from other product families and pulls their existing copy as reference",
+          "A SQL lookup finds similar product pages from other product families and pulls their existing copy as reference",
           "The LLM reads the product specs plus that reference copy and lists the features worth highlighting",
         ],
       },
@@ -67,7 +67,7 @@ export const COPY_FLOW: FlowRow[] = [
         tag: "LLM",
         bullets: [
           "Merges duplicate or inconsistent feature wording into one standard form",
-          "Flags which features set this presentation apart from its neighbors",
+          "Flags which features set this product page apart from its neighbors",
         ],
       },
     ],
@@ -117,7 +117,7 @@ export const COPY_FLOW: FlowRow[] = [
         kind: "write",
         tag: "LLM",
         bullets: [
-          "Drafts two candidate opening lines, the most important sentence in any presentation",
+          "Drafts two candidate opening lines, the most important sentence in any product page",
           "On repeat rounds, the previous reviewer feedback is included so the model knows what to fix",
         ],
       },
@@ -163,7 +163,7 @@ export const COPY_FLOW: FlowRow[] = [
         title: "Finished Copy",
         kind: "output",
         bullets: [
-          "The completed presentation copy, ready for review",
+          "The completed product page copy, ready for review",
           "Includes the opening line, full narrative and a quality score",
         ],
       },
@@ -174,7 +174,7 @@ export const COPY_FLOW: FlowRow[] = [
         tag: "SQL",
         bullets: [
           "Copy is written back to the database for downstream use",
-          "Feature and benefit content is also saved to support future presentations in the same family",
+          "Feature and benefit content is also saved to support future product pages in the same family",
         ],
       },
     ],
@@ -189,10 +189,10 @@ export const DISCOVERY_HIGH: FlowRow[] = [
     nodes: [
       {
         badge: "1 Start",
-        title: "New Presentation",
+        title: "New Product Page",
         kind: "input",
         bullets: [
-          "A new presentation needs to know which attributes will describe it and shape its layout",
+          "A new product page needs to know which attributes will describe it and shape its layout",
           'Example: primary feature "Cordless"',
         ],
       },
@@ -202,17 +202,17 @@ export const DISCOVERY_HIGH: FlowRow[] = [
         kind: "sql",
         tag: "SQL",
         bullets: [
-          "Nearest neighbor: the most similar existing presentation and the attributes it already has",
+          "Nearest neighbor: the most similar existing product page and the attributes it already has",
           "Context blueprint: the standard attributes for this product family",
         ],
       },
       {
         badge: "3 Search",
-        title: "Find Presentations with the Same Primary Feature",
+        title: "Find Product Pages with the Same Primary Feature",
         kind: "search",
         tag: "SEARCH",
         bullets: [
-          "Looks across other product families for presentations built around the same primary feature",
+          "Looks across other product families for product pages built around the same primary feature",
           "Example: cordless saws, grinders, impact wrenches",
         ],
       },
@@ -227,7 +227,7 @@ export const DISCOVERY_HIGH: FlowRow[] = [
         title: "Build the Candidate List",
         kind: "validate",
         bullets: [
-          "Collect attributes from every matched presentation",
+          "Collect attributes from every matched product page",
           "Drop anything the nearest neighbor already has",
           "Add back blueprint attributes the nearest neighbor is missing",
         ],
@@ -262,7 +262,7 @@ export const DISCOVERY_HIGH: FlowRow[] = [
         kind: "check",
         bullets: [
           "Keep only attributes with high confidence and a valid role, then set their priority order",
-          "CORE defines the presentation",
+          "CORE defines the product page",
           "SELECTION narrows the choice",
           "FIT checks suitability",
         ],
@@ -286,19 +286,19 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
     nodes: [
       {
         badge: "1 Input",
-        title: "Presentation IDs",
+        title: "Product page IDs",
         kind: "input",
         bullets: [
-          "Presentations come from the earlier naming stage, grouped by product family so each family is processed together",
+          "Product pages come from the earlier naming stage, grouped by product family so each family is processed together",
         ],
       },
       {
         badge: "2 Load",
-        title: "Presentation and Product Data",
+        title: "Product page and Product Data",
         kind: "sql",
         tag: "SQL",
         bullets: [
-          "Pulls each presentation, its source products and its primary feature",
+          "Pulls each product page, its source products and its primary feature",
           "Queries run in chunks to stay under the database parameter limit",
         ],
       },
@@ -308,7 +308,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         kind: "sql",
         tag: "SQL",
         bullets: [
-          "Nearest neighbor: its full attribute list, looked up by presentation",
+          "Nearest neighbor: its full attribute list, looked up by product page",
           "Context blueprint: base-family attributes, looked up by product family plus context",
         ],
       },
@@ -324,7 +324,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         kind: "search",
         tag: "SEARCH",
         bullets: [
-          "An Elasticsearch search over a catalog index finds presentations that share the same primary feature in other families",
+          "An Elasticsearch search over a catalog index finds product pages that share the same primary feature in other families",
         ],
       },
       {
@@ -332,7 +332,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         title: "Rank the Matches",
         kind: "search",
         bullets: [
-          "Matches are ranked by how close they sit to the new presentation in the product hierarchy",
+          "Matches are ranked by how close they sit to the new product page in the product hierarchy",
           "A quality floor rejects weak matches even when the list would otherwise be short",
         ],
       },
@@ -341,7 +341,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         title: "Candidate List",
         kind: "validate",
         bullets: [
-          "Step A: collect attributes from all matched presentations",
+          "Step A: collect attributes from all matched product pages",
           "Step B: remove anything the nearest neighbor already has (matched by attribute ID)",
           "Step C: add back blueprint attributes the neighbor is missing",
         ],
@@ -376,7 +376,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         tag: "LLM",
         bullets: [
           "Pass 3: classify each survivor into a role",
-          "CORE defines the presentation",
+          "CORE defines the product page",
           "SELECTION narrows the choice",
           "FIT checks suitability",
         ],
@@ -391,7 +391,7 @@ export const DISCOVERY_DETAILED: FlowRow[] = [
         badge: "10 Select",
         title: "Adaptive Quality Selection",
         kind: "validate",
-        bullets: ["Keeps as many attributes as clear the quality bar, rather than a fixed count per presentation"],
+        bullets: ["Keeps as many attributes as clear the quality bar, rather than a fixed count per product page"],
       },
       {
         badge: "11 Validate",

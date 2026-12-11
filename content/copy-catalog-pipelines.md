@@ -17,13 +17,13 @@ schematic:
   footer: ~75% less copy effort per page, in a time study of about 100 pages
 ---
 
-Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *presentation*: the way a set of related products is laid out and described for buyers. The page covers both designs, the QA view used to check them and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
+Two connected LLM pipelines for an industrial supplier's product catalog. One discovers which attributes define a new product page; the other drafts that page's copy. The diagrams and QA view below call such a page a *product page*: the way a set of related products is laid out and described for buyers. The page covers both designs, the QA view used to check them and a prompt refactor. Company, table and product names are removed, and the QA data is synthetic.
 
 ## Two connected pipelines
 
-- **Attribute discovery** searches the catalog for presentations that share a primary feature, gathers their attributes, and uses an LLM to keep the ones that matter and label each one's role.
+- **Attribute discovery** searches the catalog for product pages that share a primary feature, gathers their attributes, and uses an LLM to keep the ones that matter and label each one's role.
 - **Copy generation** extracts features, turns them into customer benefits, then drafts, scores and revises copy against a quality rubric until it clears the bar.
-- **The hand-off:** discovered attributes and similar-presentation copy become the raw input for feature identification in the copy pipeline.
+- **The hand-off:** discovered attributes and similar-product-page copy become the raw input for feature identification in the copy pipeline.
 
 **Stack:** Python, SQL Server, Elasticsearch, BGE-large-en-v1.5 embeddings, TF-IDF pre-filtering, LLM chat completions, prompt engineering with a role/task/context/output structure in XML sections, and HTML QA dashboards.
 
@@ -33,23 +33,23 @@ The two pipelines are one part of an agentic product-development system, built b
 
 ## Copy generation
 
-The diagram shows how product data becomes finished presentation copy. The first row is upstream preparation, drawn faded. The third row is the draft, score and revise cycle: two drafts are scored against a copy-quality rubric, and the reviewer's feedback goes back to the drafting steps until the quality bar is met. A final polish always runs once at the end.
+The diagram shows how product data becomes finished product page copy. The first row is upstream preparation, drawn faded. The third row is the draft, score and revise cycle: two drafts are scored against a copy-quality rubric, and the reviewer's feedback goes back to the drafting steps until the quality bar is met. A final polish always runs once at the end.
 
 ## Attribute discovery
 
-A new presentation needs distinguishing attributes. In the running example, it has the primary feature "Cordless". Other families that share that feature, such as saws, grinders and impact wrenches, show which attributes matter for cordless products (battery voltage, runtime, charger type).
+A new product page needs distinguishing attributes. In the running example, it has the primary feature "Cordless". Other families that share that feature, such as saws, grinders and impact wrenches, show which attributes matter for cordless products (battery voltage, runtime, charger type).
 
 The first diagram is the plain-language view, made for a non-technical audience. The second is the same pipeline with the mechanics: what is loaded, how candidates are assembled, and where the LLM is used.
 
 ## QA view
 
-Each presentation is run several times through attribute discovery. In the view below, the run dots show how many attributes each run kept, and the stability badge shows how many of the 5 runs agreed on an attribute. Attributes are kept or excluded by a per-role confidence floor; the floors shown are settings in this synthetic view.
+Each product page is run several times through attribute discovery. In the view below, the run dots show how many attributes each run kept, and the stability badge shows how many of the 5 runs agreed on an attribute. Attributes are kept or excluded by a per-role confidence floor; the floors shown are settings in this synthetic view.
 
-The families, presentations and attributes are invented. The layout, role scheme and stability mechanics mirror the original QA dashboards. The summary table rolls the same synthetic data up by family, for a leadership audience.
+The families, product pages and attributes are invented. The layout, role scheme and stability mechanics mirror the original QA dashboards. The summary table rolls the same synthetic data up by family, for a leadership audience.
 
 ## Retrieval rebuild
 
-Attribute discovery depends on finding presentations in other families that share a primary feature, and semantic search was missing them. I measured why: the embeddings clustered by product family, with a spread of 0.21 within a family against 2.65 within a feature. In the running example, a cordless saw's nearest neighbors tended to be other saws, not other cordless tools.
+Attribute discovery depends on finding product pages in other families that share a primary feature, and semantic search was missing them. I measured why: the embeddings clustered by product family, with a spread of 0.21 within a family against 2.65 within a feature. In the running example, a cordless saw's nearest neighbors tended to be other saws, not other cordless tools.
 
 - **One query instead of seven.** I replaced a merge of 7 separate queries with one deterministic, multi-field Elasticsearch query over 1024-dimension BGE-large-en-v1.5 vectors, with text boosts, deterministic string splitting and a synthetic field for the differentiating feature, alongside the existing TF-IDF pre-filtering. It returns the top 50 candidates in about a second. The vectors sit in an incrementally refreshing index of about 41,000 product pages.
 - **A gold set first.** I built a 100-query gold set, stratified by modifier, and a test suite that holds out whole families.
@@ -113,7 +113,7 @@ selection specs</exclusion_framework>
 | Stage | Role in pipeline | Notes |
 | --- | --- | --- |
 | Feature extraction | Lists features from specs and reference copy | Validation tests plus exclusion framework |
-| Normalize and differentiate | Merges wording, flags what sets a presentation apart | Shared formatter |
+| Normalize and differentiate | Merges wording, flags what sets a product page apart | Shared formatter |
 | Benefit writing | Turns features into customer benefits | Compact style checklist injected |
 | Brief assembly | Builds the structured writing brief | No LLM; template only |
 | Copy steps 1 to 5 | Read brief, lead, narrative, score, polish | Long guidance moved out to reference files |

@@ -1,7 +1,7 @@
 /** The three attribute roles the discovery pipeline assigns. */
 export type Role = "CORE" | "SELECTION" | "FIT";
 
-/** One candidate attribute for a presentation, as the QA dashboard shows it. */
+/** One candidate attribute for a product page, as the QA dashboard shows it. */
 export interface QaAttribute {
   name: string;
   role: Role;
@@ -11,8 +11,8 @@ export interface QaAttribute {
   runsAgreeing: number;
 }
 
-/** One new presentation run through attribute discovery several times. */
-export interface QaPresentation {
+/** One new product page run through attribute discovery several times. */
+export interface QaProductPage {
   name: string;
   nearestNeighbor: string;
   /** How many attributes the nearest neighbor already has. */
@@ -23,14 +23,14 @@ export interface QaPresentation {
 }
 
 /**
- * Synthetic QA data: invented families, presentations and attributes, ported verbatim from the
+ * Synthetic QA data: invented families, product pages and attributes, ported verbatim from the
  * author's sanitized standalone page. The layout and role scheme mirror the real dashboards; the
  * values do not come from any real catalog.
  */
-export const QA_FAMILIES: { name: string; presentations: QaPresentation[] }[] = [
+export const QA_FAMILIES: { name: string; productPages: QaProductPage[] }[] = [
   {
     name: "Cordless Rotary Tools",
-    presentations: [
+    productPages: [
       {
         name: "Cordless Die Grinders",
         nearestNeighbor: "Corded Die Grinders",
@@ -74,7 +74,7 @@ export const QA_FAMILIES: { name: string; presentations: QaPresentation[] }[] = 
   },
   {
     name: "Pneumatic Fastening",
-    presentations: [
+    productPages: [
       {
         name: "Coil Roofing Nailers",
         nearestNeighbor: "Framing Nailers",
@@ -117,7 +117,7 @@ export const QA_FAMILIES: { name: string; presentations: QaPresentation[] }[] = 
   },
   {
     name: "Storage Cabinets",
-    presentations: [
+    productPages: [
       {
         name: "Locking File Cabinets",
         nearestNeighbor: "Open File Shelves",

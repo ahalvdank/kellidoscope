@@ -1,8 +1,8 @@
 // The attribute-discovery QA explorer island. A view over the synthetic QA_FAMILIES data and the pure
-// counts in lib/catalog/qaStats.ts: filter by family and by kept/excluded, expand a presentation to
+// counts in lib/catalog/qaStats.ts: filter by family and by kept/excluded, expand a product page to
 // see each candidate attribute's role, confidence and run-to-run stability. All data is synthetic.
 import { useId, useState } from "react";
-import { FLOORS, QA_FAMILIES, type QaAttribute, type QaPresentation, type Role } from "../../data/catalog/qaDataset";
+import { FLOORS, QA_FAMILIES, type QaAttribute, type QaProductPage, type Role } from "../../data/catalog/qaDataset";
 import { QA_SYNTHETIC_NOTE, ROLLUP_CAPTION, ROLLUP_HEADERS, STABLE_RUNS, familyRollup, isKept, summary } from "../../lib/catalog/qaStats";
 import LoadingHint from "../LoadingHint";
 
@@ -107,15 +107,15 @@ function AttributeRow({ attribute }: { attribute: QaAttribute }): JSX.Element {
   );
 }
 
-/** One presentation: a native button header that expands a region listing its attributes. */
-function PresentationCard(props: {
-  presentation: QaPresentation;
+/** One product page: a native button header that expands a region listing its attributes. */
+function ProductPageCard(props: {
+  productPage: QaProductPage;
   idBase: string;
   expanded: boolean;
   onToggle: () => void;
   show: Show;
 }): JSX.Element {
-  const { presentation: p, idBase, expanded, show } = props;
+  const { productPage: p, idBase, expanded, show } = props;
   const nameId = `${idBase}-name`;
   const bodyId = `${idBase}-body`;
   const visible = p.attributes.filter((a) => matches(a, show));
@@ -181,8 +181,8 @@ export default function QaExplorer(): JSX.Element {
 
   const families = family === ALL_FAMILIES ? QA_FAMILIES : QA_FAMILIES.filter((f) => f.name === family);
   const totals = summary(families);
-  const cardKey = (familyName: string, presentationName: string): string => `${familyName}::${presentationName}`;
-  const visibleKeys = families.flatMap((f) => f.presentations.map((p) => cardKey(f.name, p.name)));
+  const cardKey = (familyName: string, productPageName: string): string => `${familyName}::${productPageName}`;
+  const visibleKeys = families.flatMap((f) => f.productPages.map((p) => cardKey(f.name, p.name)));
   const allExpanded = visibleKeys.length > 0 && visibleKeys.every((k) => expanded.has(k));
 
   const toggle = (key: string): void =>
@@ -203,7 +203,7 @@ export default function QaExplorer(): JSX.Element {
     });
 
   const tiles: { label: string; value: string }[] = [
-    { label: "Presentations", value: String(totals.presentations) },
+    { label: "Product pages", value: String(totals.productPages) },
     { label: "Candidate attributes", value: String(totals.candidates) },
     { label: "Kept", value: String(totals.kept) },
     { label: "Excluded", value: String(totals.excluded) },
@@ -247,12 +247,12 @@ export default function QaExplorer(): JSX.Element {
         <section key={f.name} aria-label={f.name} className="space-y-2">
           <h3 className="text-sm font-semibold text-slate-900">{f.name}</h3>
           <ul className="space-y-2">
-            {f.presentations.map((p, i) => {
+            {f.productPages.map((p, i) => {
               const key = cardKey(f.name, p.name);
               return (
-                <PresentationCard
+                <ProductPageCard
                   key={key}
-                  presentation={p}
+                  productPage={p}
                   idBase={`${id}-${QA_FAMILIES.indexOf(f)}-${i}`}
                   expanded={expanded.has(key)}
                   onToggle={() => toggle(key)}
@@ -286,7 +286,7 @@ export default function QaExplorer(): JSX.Element {
                   <th scope="row" className="px-2 py-1 font-medium">
                     {f.name}
                   </th>
-                  <td className="px-2 py-1 font-mono">{r.presentations}</td>
+                  <td className="px-2 py-1 font-mono">{r.productPages}</td>
                   <td className="px-2 py-1 font-mono">{r.avgKept.toFixed(1)}</td>
                   <td className="px-2 py-1 font-mono">{`${r.keptStablePct}%`}</td>
                   <td className="px-2 py-1 font-mono">{r.excluded}</td>

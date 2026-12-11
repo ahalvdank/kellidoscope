@@ -35,10 +35,10 @@ describe("isKept", () => {
 
 describe("summary", () => {
   it("reproduces the standalone page's headline counts for the synthetic data", () => {
-    // Hand count: 9 presentations, 41 candidates, 34 kept, 7 excluded,
+    // Hand count: 9 product pages, 41 candidates, 34 kept, 7 excluded,
     // 24 of the kept agree in 4+ runs -> round(100 * 24 / 34) = round(70.59) = 71.
     expect(summary(QA_FAMILIES)).toEqual({
-      presentations: 9,
+      productPages: 9,
       candidates: 41,
       kept: 34,
       excluded: 7,
@@ -46,16 +46,16 @@ describe("summary", () => {
     });
   });
   it("returns zeros, not NaN, for no families", () => {
-    expect(summary([])).toEqual({ presentations: 0, candidates: 0, kept: 0, excluded: 0, keptStablePct: 0 });
+    expect(summary([])).toEqual({ productPages: 0, candidates: 0, kept: 0, excluded: 0, keptStablePct: 0 });
   });
   it("returns 0% stable when nothing is kept", () => {
     const family = {
       name: "Empty",
-      presentations: [
+      productPages: [
         { name: "P", nearestNeighbor: "N", neighborAttributeCount: 1, runCounts: [0], attributes: [attr("FIT", 0.1)] },
       ],
     };
-    expect(summary([family])).toEqual({ presentations: 1, candidates: 1, kept: 0, excluded: 1, keptStablePct: 0 });
+    expect(summary([family])).toEqual({ productPages: 1, candidates: 1, kept: 0, excluded: 1, keptStablePct: 0 });
   });
 });
 
@@ -68,14 +68,14 @@ describe("familyRollup", () => {
 
   it("rolls up Cordless Rotary Tools: 12 kept over 3, 9 of 12 stable, 3 excluded", () => {
     const r = byName("Cordless Rotary Tools");
-    expect(r.presentations).toBe(3);
+    expect(r.productPages).toBe(3);
     expect(r.avgKept).toBeCloseTo(12 / 3, 1);
     expect(r.keptStablePct).toBe(75);
     expect(r.excluded).toBe(3);
   });
   it("rolls up Pneumatic Fastening: 11 kept over 3, 8 of 11 stable, 3 excluded", () => {
     const r = byName("Pneumatic Fastening");
-    expect(r.presentations).toBe(3);
+    expect(r.productPages).toBe(3);
     expect(r.avgKept).toBeCloseTo(11 / 3, 1);
     expect(r.avgKept.toFixed(1)).toBe("3.7");
     expect(r.keptStablePct).toBe(73);
@@ -83,14 +83,14 @@ describe("familyRollup", () => {
   });
   it("rolls up Storage Cabinets: 11 kept over 3, 7 of 11 stable, 1 excluded", () => {
     const r = byName("Storage Cabinets");
-    expect(r.presentations).toBe(3);
+    expect(r.productPages).toBe(3);
     expect(r.avgKept).toBeCloseTo(11 / 3, 1);
     expect(r.keptStablePct).toBe(64);
     expect(r.excluded).toBe(1);
   });
-  it("returns zeros, not NaN, for a family with no presentations", () => {
-    expect(familyRollup({ name: "Empty", presentations: [] })).toEqual({
-      presentations: 0,
+  it("returns zeros, not NaN, for a family with no product pages", () => {
+    expect(familyRollup({ name: "Empty", productPages: [] })).toEqual({
+      productPages: 0,
       avgKept: 0,
       keptStablePct: 0,
       excluded: 0,
@@ -99,16 +99,16 @@ describe("familyRollup", () => {
 });
 
 describe("QA_FAMILIES", () => {
-  it("has three families of three presentations, each with five run counts", () => {
+  it("has three families of three product pages, each with five run counts", () => {
     expect(QA_FAMILIES.map((f) => f.name)).toEqual(["Cordless Rotary Tools", "Pneumatic Fastening", "Storage Cabinets"]);
     for (const f of QA_FAMILIES) {
-      expect(f.presentations).toHaveLength(3);
-      for (const p of f.presentations) expect(p.runCounts).toHaveLength(5);
+      expect(f.productPages).toHaveLength(3);
+      for (const p of f.productPages) expect(p.runCounts).toHaveLength(5);
     }
   });
   it("keeps every confidence in [0, 1] and every runsAgreeing in 1..5", () => {
     for (const f of QA_FAMILIES)
-      for (const p of f.presentations)
+      for (const p of f.productPages)
         for (const a of p.attributes) {
           expect(a.confidence).toBeGreaterThanOrEqual(0);
           expect(a.confidence).toBeLessThanOrEqual(1);

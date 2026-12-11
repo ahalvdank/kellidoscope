@@ -14,7 +14,7 @@ Secondary: recruiters and technical reviewers who follow a case study into its a
 
 ## Product Purpose
 
-kellidoscope.com is Andrew Kell's portfolio. It shows a small set of real systems (an SEC filings knowledge base, a VC deal-diligence platform, catalog content pipelines, a portfolio manager, and independent wine products), each with a case study, and a background section covering operating and investing roles. Success: a visitor can verify what was built, how it was evaluated and what its limits are, and reaches out or opens the résumé.
+kellidoscope.com is Andrew Kell's portfolio. Since v5 the home page leads with an Operating & AI leader positioning: a hero and three-column scope bar, a track record of operating and investing roles as collapsed `<details>` rows (fully in the HTML and printed open), operating principles, then four systems (catalog pipelines, a VC deal-diligence platform, an SEC filings knowledge base and a portfolio manager presented as an AI governance sandbox) and three independent wine products, each with a case study. A `← All work` link and a `Next case study` bar walk visitors through the case studies in order. Success: a visitor can verify what was built, how it was evaluated and what its limits are, and reaches out or opens the résumé.
 
 ## Positioning
 
@@ -28,7 +28,7 @@ Static Astro site (React islands for the trace viewer, QA explorer and segmentat
 
 - Copy and claims: only facts the author has agreed to appear in public text. Beckett platform wording leads with "designed, directed and approved". Andrew wrote code on his software work and AI coding agents multiplied execution; never say he wrote none or claim he wrote all of it. Each case study's My role names that build's own decisions; the old "engineering team lead" / "staff engineers" boilerplate is retired and banned. No unverified causal claims about why a system behaves as it does; state method and numbers. `scripts/check-rendered-copy.mjs` enforces banned wording on every built page, and `tests/home-copy.test.ts` pins the hero block.
 - Honest status: demos use invented data and say so; anything not launched (for example map-print ordering) is labeled, never implied live. Map images keep their data credits.
-- No availability framing: no banners, badges or "open to work" styling. Contact copy stays as written.
+- No availability framing: no banners, badges or "open to work" styling. The v4 contact-copy lock (the role-menu paragraph) is intentionally retired as of v5 (2026-12-09): the contact block is the heading, the four contact links and one logistics line, pinned by `tests/home-copy.test.ts`.
 - Technical gates: CSP hash check, 250 KB / 80 KB bundle budget, Selected work at least 1.25x the area of Independent products on the home page, WCAG AA contrast in both themes.
 - Third-party fonts load from Google Fonts (allowed by the CSP in `vercel.json`).
 

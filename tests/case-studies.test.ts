@@ -372,6 +372,7 @@ describe("Catalog pipelines case study copy", () => {
     copyFlow: "Copy generation",
     discovery: "Attribute discovery",
     qa: "QA view",
+    retrieval: "Retrieval rebuild",
     refactor: "Prompt refactor",
     role: "My role",
     limits: "Known limits",
@@ -386,13 +387,13 @@ describe("Catalog pipelines case study copy", () => {
     return next === -1 ? after : after.slice(0, next);
   };
 
-  it("has an intro, then the seven sections in order and no others", () => {
+  it("has an intro, then the eight sections in order and no others", () => {
     const intro = catBody.slice(0, catBody.indexOf("\n## ")).trim();
     expect(intro.length).toBeGreaterThan(0);
     const order = Object.values(headings).map(at);
     expect(order.every((i) => i > -1)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(catBody.match(/^## /gm)).toHaveLength(7);
+    expect(catBody.match(/^## /gm)).toHaveLength(8);
   });
 
   it("my role says he owned and designed the two pipelines and led the team that built the wider system they belong to", () => {
@@ -420,7 +421,6 @@ describe("Catalog pipelines case study copy", () => {
     for (const banned of [
       /2\.5/,
       /pass rate/i,
-      /embedding/i,
       /noisiest|noise source|main source of variance|most of the run-to-run|strictest floor/i,
       /reconciliation module|ranking stage/i,
       /\b400\b|\b600\b/,
@@ -444,6 +444,15 @@ describe("Catalog pipelines case study copy", () => {
     if (/0\.50|0\.65/.test(cat)) expect(qa).toContain("settings in this synthetic view");
   });
 
+  it("the retrieval rebuild states its diagnosis, gold set, cost cut and stability results (facts MC2g-MC2l, Andrew 2026-12-10)", () => {
+    const rebuild = cat.slice(cat.indexOf("## Retrieval rebuild"), cat.indexOf("## Prompt refactor"));
+    for (const phrase of ["0.21 within a family against 2.65 within a feature", "about 41,000 product pages", "100-query gold set", "| Recall@10 | 43% | 79% |", "| Recall@25 | 69% | 95% |", "95% CI 88.8% to 97.8%", "from 44% to 9%"]) {
+      expect(rebuild).toContain(phrase);
+    }
+    // Catalog sizes stay general on the public page: no exact presentation or family counts.
+    expect(cat).not.toMatch(/20,905|6,261|8,000 families/);
+  });
+
   it("the stack names Elasticsearch, SQL Server and TF-IDF pre-filtering and nothing outside the source list", () => {
     const overview = section(headings.overview);
     const stack = overview.match(/^\*\*Stack:\*\* (.*)$/m)?.[1] ?? "";
@@ -452,6 +461,7 @@ describe("Catalog pipelines case study copy", () => {
       "Python",
       "SQL Server",
       "Elasticsearch",
+      "BGE-large-en-v1.5 embeddings",
       "TF-IDF pre-filtering",
       "LLM chat completions",
       "prompt engineering with a role/task/context/output structure in XML sections",
@@ -483,7 +493,7 @@ describe("Catalog pipelines case study copy", () => {
   it("the page shows the overview, boxes the diagrams with their sections, then the QA explorer, the boxed refactor, my role and boxed limits", () => {
     const page = readFileSync("src/pages/projects/catalog-pipelines.astro", "utf8");
     expect(page).toMatch(
-      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section id="architecture"[\s\S]*?<SystemSchematic \{\.\.\.data\.schematic\} \/>\s*<\/section>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Disclosure summary="Click for the step-by-step pipeline diagrams">\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<\/Disclosure>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Disclosure summary="Click for the prompt refactor">\s*<Prose html=\{html\.refactor\} \/>\s*<\/Disclosure>\s*<Prose html=\{html\.role\} \/>\s*<Disclosure summary="Click for known limits">\s*<Prose html=\{html\.limits\} \/>\s*<\/Disclosure>\s*<\/section>\s*<nav aria-label="Next case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
+      /<h1\b[^>]*>Catalog content pipelines<\/h1>\s*<p\b[^>]*>\{data\.disclaimer\}<\/p>\s*<Prose html=\{html\.intro\} \/>\s*<nav aria-label="On this page"[\s\S]*?<\/nav>\s*<\/header>\s*<section id="architecture"[\s\S]*?<SystemSchematic \{\.\.\.data\.schematic\} \/>\s*<\/section>\s*<section\b[^>]*>\s*<Prose html=\{html\.overview\}[^>]*\/>\s*<Disclosure summary="Click for the step-by-step pipeline diagrams">\s*<Prose html=\{html\.copyFlow\}[^>]*\/>\s*<FlowDiagram rows=\{COPY_FLOW\}[^>]*\/>\s*<Prose html=\{html\.discovery\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_HIGH\}[^>]*\/>[\s\S]*?<FlowDiagram rows=\{DISCOVERY_DETAILED\}[^>]*\/>\s*<\/Disclosure>\s*<Prose html=\{html\.qa\}[^>]*\/>\s*<\/section>\s*<ProductFrame\b[\s\S]*?<noscript>[\s\S]*?The interactive QA view needs JavaScript\. It shows synthetic data only\.[\s\S]*?<\/noscript>\s*<QaExplorer client:load \/>\s*<\/ProductFrame>\s*<section\b[^>]*>\s*<Prose html=\{html\.retrieval\} \/>\s*<Disclosure summary="Click for the prompt refactor">\s*<Prose html=\{html\.refactor\} \/>\s*<\/Disclosure>\s*<Prose html=\{html\.role\} \/>\s*<Disclosure summary="Click for known limits">\s*<Prose html=\{html\.limits\} \/>\s*<\/Disclosure>\s*<\/section>\s*<nav aria-label="Related case study"[\s\S]*?href="\/projects\/segmentation-dashboard\/"[\s\S]*?<\/nav>\s*<\/article>/,
     );
     expect(page).not.toMatch(/placeholder|<details|role="tab"/);
   });
@@ -517,24 +527,24 @@ describe("Case-study click-to-open boxes", () => {
 
 describe("Wine platform case study", () => {
   const copy = readFileSync("content/copy-wine-platform.md", "utf8");
-  const home = readFileSync("content/copy-home.md", "utf8");
   const page = readFileSync("src/pages/projects/wine-platform.astro", "utf8");
-  const wineCard = home.slice(home.indexOf("    - name: Wine journal & 3D atlas"), home.indexOf("    - name: Class tasting"));
-  const anchors = [...wineCard.matchAll(/^ {10}anchor: (\S+)$/gm)].map((m) => m[1]);
+  const parts = copy.slice(copy.indexOf("parts:\n"), copy.indexOf("apps:\n"));
+  const anchors = [...parts.matchAll(/^ {4}anchor: (\S+)$/gm)].map((m) => m[1]);
 
-  it("appears in llms inputs and the Work menu", () => {
+  it("appears in llms inputs, the walkthrough and the home page's tiles", () => {
     expect(readFileSync("src/lib/llmsInputs.ts", "utf8")).toContain('id: "copy-wine-platform", path: "/projects/wine-platform/"');
-    expect(readFileSync("src/data/navMenu.ts", "utf8")).toContain('href: "/projects/wine-platform/"');
+    expect(readFileSync("src/data/walkthrough.ts", "utf8")).toContain('href: "/projects/wine-platform/"');
+    expect(readFileSync("content/copy-home.md", "utf8")).toContain("href: /projects/wine-platform\n");
   });
 
-  it("has a section heading for every home-card entry, so each entry link lands", () => {
+  it("has a section heading for every part, so each part's status sits on its section", () => {
     const headings = [...copy.matchAll(/^## (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"));
     expect(anchors).toHaveLength(4);
     for (const anchor of anchors) expect(headings).toContain(anchor);
   });
 
-  it("reads each section's status from the home card's entries, not retyped strings", () => {
-    expect(page).toContain('loadCopy("copy-home")');
+  it("reads each section's status from its parts, not retyped strings", () => {
+    expect(page).toContain("data.parts.map");
     for (const status of ["Live demo", "Studio live", "In development"]) expect(page).not.toContain(status);
   });
 
@@ -542,7 +552,8 @@ describe("Wine platform case study", () => {
     expect(copy).toContain(`${OWN_AND_AGENT_CODE_CLAUSE}.`);
     expect(copy).toContain("generic Blender bottle models");
     expect(copy).toMatch(/ordering is (switched )?off/i);
-    expect(copy).toMatch(/Douro[^.]*in development/);
+    expect(copy).toMatch(/Douro quintas[^.]*in beta/);
+    expect(copy).not.toMatch(/Douro[^.]*in development and not deployed/);
     expect(copy).toMatch(/not open to visitors/i);
     // The print studio is public; only ordering is off.
     expect(copy).not.toMatch(/print studio[^.\n]*not open|not open to visitors[^.\n]*print/i);

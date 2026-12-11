@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Seo from "../components/Seo.astro";
 import JsonLd from "../components/JsonLd.astro";
 import TopBar from "../components/TopBar.astro";
+import Walkthrough from "../components/Walkthrough.astro";
 import { siteConfig } from "../data/siteConfig";
 
 interface Props {
@@ -53,8 +54,10 @@ const bodyBg = tier === "workspace" ? "bg-workspace-bg" : "bg-editorial-bg";
   <body class={`${bodyBg} text-editorial-ink`}>
     <TopBar tier={tier} />
     <main class={chapters ? undefined : "mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12"}>
+      <Walkthrough position="top" />
       <slot />
     </main>
+    <Walkthrough position="bottom" />
     <footer class="border-t border-editorial-border">
       <p class="mx-auto max-w-6xl px-4 py-6 text-xs text-editorial-muted sm:px-6">
         © 2026 Andrew Kell <span aria-hidden="true">·</span> Built with Astro &amp; React

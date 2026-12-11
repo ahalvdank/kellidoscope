@@ -1,0 +1,34 @@
+---
+// An independent-product tile on the home page: a framed 16:10 thumbnail, the name, one sentence and one link.
+// Kept compact on purpose: the full product matrix and the screen recordings live on /projects/wine-platform.
+import CardLinks from "./CardLinks.astro";
+import type { CountedEvent } from "../lib/analytics";
+
+interface Props {
+  name: string;
+  summary: string;
+  thumbnail?: string | null;
+  thumbnailAlt?: string;
+  /** Lower a stark white capture in dark mode. */
+  dimInDark?: boolean;
+  links: { label: string; href: string; event?: CountedEvent }[];
+}
+const { name, summary, thumbnail = null, thumbnailAlt = "", dimInDark = false, links } = Astro.props;
+---
+
+<article class="card-hover flex flex-col overflow-hidden rounded border border-editorial-border bg-white hover:border-slate-400">
+  {
+    thumbnail && (
+      <div class="aspect-[16/10] border-b border-editorial-border bg-slate-100">
+        <img src={thumbnail} alt={thumbnailAlt} width="1280" height="800" loading="lazy" class:list={["h-full w-full object-cover object-top", { "dim-in-dark": dimInDark }]} />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col justify-between p-4">
+    <div>
+      <h3 class="text-base font-semibold tracking-tight">{name}</h3>
+      <p class="mt-1 text-sm leading-snug text-editorial-ink">{summary}</p>
+    </div>
+    <CardLinks links={links} context={name} class="pt-3" />
+  </div>
+</article>

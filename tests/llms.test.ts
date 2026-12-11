@@ -19,14 +19,29 @@ const INPUT: LlmsInputs = {
       links: [{ label: "Case study", href: "/projects/one" }, { label: "Code", href: "repoKey" }],
     },
   ],
-  background: {
-    roles: [
-      { org: "Acme", title: "Manager", dates: "2020 – 2022", track: "Full-Time Operating", summary: "Cut time **40%**.", artifact: { label: "Acme work", href: "/projects/acme", summary: "A **tool** I built." } },
-      { org: "Beta", title: "Analyst", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis." },
+  scope: { columns: [{ heading: "Team leadership", items: ["Led a **4-person** team."] }] },
+  leadership: {
+    heading: "Track record",
+    groups: [
+      {
+        heading: "Operating",
+        roles: [
+          {
+            org: "Acme",
+            dates: "2020 – 2022",
+            track: "Full-Time Operating",
+            summary: "Cut time **40%**.",
+            intro: "Two roles in one plant.",
+            positions: [{ title: "Manager", dates: "2021 – 2022", bullets: ["Ran the plan."] }, { title: "Engineer", dates: "2020 – 2021" }],
+            artifact: { label: "Acme work", href: "/projects/acme" },
+          },
+        ],
+      },
+      { heading: "Investing", roles: [{ org: "Beta", dates: "2018 – 2020", track: "MBA Investing", summary: "Did analysis.", positions: [{ title: "Analyst", dates: "2018 – 2020", bullets: ["Drafted memos."] }] }] },
     ],
     education: "BS, **Tech** (2018)",
   },
-  howIBuild: { body: "I own **design**.", stack: ["Python", "SQL"], principles: { heading: "Principles", items: [{ title: "Proof", detail: "Show it." }] } },
+  principles: { heading: "Principles", columns: [{ heading: "Operating", items: [{ title: "Proof", detail: "Show it." }] }] },
   buildsHeading: "Independent products",
   builds: [
     { name: "App", summary: "An app.", status: "Pilot not yet run.", links: [{ label: "Open", href: "repoKey" }] },
@@ -40,7 +55,7 @@ const INPUT: LlmsInputs = {
       links: [{ label: "How it works", href: "/projects/journal" }],
     },
   ],
-  contact: { body: "Open to **roles**." },
+  contact: { note: "Chicago · open to remote." },
   caseStudies: [
     {
       path: "/projects/one/",
@@ -86,9 +101,9 @@ describe("buildLlmsTxt", () => {
     expect(text).not.toContain("**");
   });
 
-  it("lists each role with its track, and its supporting artifact as an absolute URL", () => {
-    expect(text).toContain("- Acme: Manager (2020 – 2022; Full-Time Operating). [Acme work](https://example.test/projects/acme/)\n");
-    expect(text).toContain("- Beta: Analyst (2018 – 2020; MBA Investing)\n");
+  it("lists each employer with its dates, track and summary, and its supporting artifact as an absolute URL", () => {
+    expect(text).toContain("## Track record\n\n- Acme (2020 – 2022; Full-Time Operating): Cut time 40%. [Acme work](https://example.test/projects/acme/)\n");
+    expect(text).toContain("- Beta (2018 – 2020; MBA Investing): Did analysis\n");
   });
 
   it("lists a case study that no system card links to, and does not repeat one that a card links to", () => {
@@ -118,11 +133,11 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("- [Code](https://github.com/example/repo)");
   });
 
-  it("includes the background, how-I-build text and the stack", () => {
-    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.");
-    expect(text).toContain("## Principles\n\n- Proof: Show it.");
-    expect(text).toContain("I own design.");
-    expect(text).toContain("Stack: Python, SQL");
+  it("includes the scope bar, the track record with every dated role, and the principles", () => {
+    expect(text).toContain("## Scope\n\n### Team leadership\n\n- Led a 4-person team.");
+    expect(text).toContain("## Track record\n\n### Operating\n\n#### Acme\n\n2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\nTwo roles in one plant.\n\n- Manager, 2021 – 2022\n  - Ran the plan.\n- Engineer, 2020 – 2021\n- [Acme work](https://example.test/projects/acme/)\n");
+    expect(text).toContain("#### Beta\n\n2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n- Analyst, 2018 – 2020\n  - Drafted memos.\n");
+    expect(text).toContain("## Principles\n\n### Operating\n\n- Proof: Show it.");
     expect(text).toContain("BS, Tech (2018)");
   });
 
@@ -135,9 +150,9 @@ describe("buildLlmsFullTxt", () => {
     expect(text).toContain("[link](https://example.test/demos/x/)");
   });
 
-  it("lists a role's supporting artifact after its summary, as an absolute URL", () => {
-    expect(text).toContain("### Acme\n\nManager, 2020 – 2022 (Full-Time Operating)\n\nCut time 40%.\n\n- [Acme work](https://example.test/projects/acme/): A tool I built.\n\n### Beta");
-    expect(text).toContain("### Beta\n\nAnalyst, 2018 – 2020 (MBA Investing)\n\nDid analysis.\n\n");
+  it("puts the track record before the selected work, and the contact note in its own section", () => {
+    expect(text.indexOf("## Track record")).toBeLessThan(text.indexOf("## Selected work"));
+    expect(text).toContain("## Contact\n\nChicago · open to remote.\n");
   });
 
   it("puts a case study's appendix inside its own section, after the body", () => {

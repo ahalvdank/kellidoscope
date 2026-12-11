@@ -12,9 +12,9 @@ const DIAGRAMS = [
   "Attribute discovery pipeline, high-level flow",
   "Attribute discovery pipeline, detailed flow",
 ];
-const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Prompt refactor", "My role", "Known limits"];
+const SECTIONS = ["Architecture", "Two connected pipelines", "Copy generation", "Attribute discovery", "QA view", "Retrieval rebuild", "Prompt refactor", "My role", "Known limits"];
 /** Sections shown without opening anything; the rest sit in click-to-open boxes. */
-const OPEN_SECTIONS = ["Architecture", "Two connected pipelines", "QA view", "My role"];
+const OPEN_SECTIONS = ["Architecture", "Two connected pipelines", "QA view", "Retrieval rebuild", "My role"];
 const DIAGRAM_BOX = "Click for the step-by-step pipeline diagrams";
 
 /** Opens every closed box in the case study by clicking its summary. */
@@ -58,7 +58,7 @@ test("hydrates under the production CSP with no console errors; visible text car
 
   await openAllBoxes(page);
   const text = await page.locator("body").innerText();
-  for (const banned of [/2\.5 minutes/, /pass rate/i, /embedding/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
+  for (const banned of [/2\.5 minutes/, /pass rate/i, /noisiest/i, /McMaster/i, /\bwrote\b/i, /\bcoded\b/i]) {
     expect(text).not.toMatch(banned);
   }
   expect(problems).toEqual([]);
@@ -120,19 +120,19 @@ test.describe("in-page navigation", () => {
     await expect.poll(() => heading.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(barBottom);
   });
 
-  test("the Next case study link at the bottom opens the segmentation dashboard", async ({ page }) => {
+  test("the Related link at the bottom opens the segmentation dashboard", async ({ page }) => {
     await page.goto(PAGE);
-    const next = page.getByRole("navigation", { name: "Next case study" }).getByRole("link");
-    await expect(next).toHaveText("Next case study: Segmentation dashboard →");
+    const next = page.getByRole("navigation", { name: "Related case study" }).getByRole("link");
+    await expect(next).toHaveText("Related: Segmentation dashboard →");
     await next.click();
     await expect(page).toHaveURL(/\/projects\/segmentation-dashboard\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Segmentation dashboard");
   });
 
-  test("at 390 px the jump list and the next link fit the screen", async ({ page }) => {
+  test("at 390 px the jump list, the related link and the walkthrough bar fit the screen", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await page.goto(PAGE);
-    for (const name of ["On this page", "Next case study"]) {
+    for (const name of ["On this page", "Related case study", "Next case study"]) {
       const right = await page.getByRole("navigation", { name }).evaluate((el) => el.getBoundingClientRect().right);
       expect(right, name).toBeLessThanOrEqual(PHONE.width);
     }

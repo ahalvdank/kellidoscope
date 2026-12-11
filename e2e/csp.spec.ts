@@ -112,7 +112,7 @@ test("top bar uses siteConfig links, counts resume/repo clicks, and has no email
 });
 
 const CONTENT_PAGES: [string, string][] = [
-  ["/", "Engineer. Operator. Investor. Built to own the whole stack."],
+  ["/", "Operating & AI leader. From business case to adoption."],
   ["/projects/10k-kb/", "10-K / 10-Q research knowledge base"],
   ["/projects/vc-diligence/", "VC deal-diligence platform"],
   ["/projects/portfolio-manager/", "Portfolio manager"],

@@ -73,9 +73,9 @@ describe.skipIf(!HAS_POPPLER)("public résumé PDF text layer", () => {
     expect(text).toContain("during Winter Storm Elliott");
   });
 
-  it("states the retrieval rebuild and the governance-sandbox framing the site uses", () => {
+  it("states the retrieval rebuild, and that the portfolio manager trades live money after its governance bars", () => {
     expect(text).toContain("recall@10 43% to 79%");
-    expect(text).toContain("AI governance sandbox");
+    expect(text).toContain("trades live money after passing governance bars");
   });
 
   it("has its Title and Author set", () => {

@@ -20,7 +20,7 @@ schematic:
   footer: Contracts between layers are fixed; a component moves up only by passing its promotion gates in shadow mode first
 ---
 
-An AI governance sandbox for high-stakes decisions, with my own equity research as the test case. The target design has five layers with fixed contracts between them: evidence, regime and risk context, quantitative screening and veto, a specialist agent committee, and portfolio, tax and human approval. A new component has to pass promotion gates in shadow mode before it can affect a live decision, and the status table below says which parts are live today. The system has run daily since spring 2025.
+An AI governance sandbox for high-stakes decisions, with my own equity research as the test case. It trades live money once a model passes its governance bars. The target design has five layers with fixed contracts between them: evidence, regime and risk context, quantitative screening and veto, a specialist agent committee, and portfolio, tax and human approval. A new component has to pass promotion gates in shadow mode before it can affect a live decision, and the status table below says which parts are live today. The system has run daily since spring 2025.
 
 **What drives a trade today.** Engine A's 5-day outlook, with Engine D able to veto a buy and a two-state regime model as context, produces a read-only research report in Telegram, with no Execute button. Executable orders start on the dashboard and need my approval in Telegram before the system sends them to the broker; protective stop orders are the one automated exception. It is decision support for a small personal allocation, and I override its recommendations daily.
 

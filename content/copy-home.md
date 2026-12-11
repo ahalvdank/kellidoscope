@@ -199,7 +199,7 @@ work:
           previewAlt: Screenshot of the portfolio manager dashboard on synthetic demo data
           metric: Daily use since spring 2025
           status: Human-in-the-loop
-          summary: My own equity research as a test bed for governed AI decisions, where new models run in shadow mode behind promotion gates (all three failed retrains of the regime encoder were blocked) and every order except a protective stop needs my approval in Telegram.
+          summary: My own equity research as a test bed for governed AI decisions, trading live money once models pass their promotion gates (all three failed retrains of the regime encoder were blocked), with every order except a protective stop needing my approval in Telegram.
           links:
             - label: Read case study
               href: /projects/portfolio-manager

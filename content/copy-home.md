@@ -67,7 +67,7 @@ leadership:
               dates: Mar 2023 – May 2024
               bullets:
                 - Built a self-serve Tableau segmentation dashboard for leadership, FP&A, marketing and the ~100-person customer service department.
-                - Built the first demand forecast, a gradient-boosted ensemble that cut WAPE from 8–10% to ~2% and helped size the new Texas distribution center.
+                - Built the first documented demand forecast, a gradient-boosted ensemble that cut WAPE from 8–10% to ~2% and helped size the new Texas distribution center.
                 - Identified savings equal to 9% of total non-payroll expenses through a 10-year ledger trend analysis.
           artifact:
             label: Customer segmentation dashboard
@@ -188,7 +188,7 @@ work:
           previewAlt: "Screenshot of one cited source in a 10-K query trace: NVIDIA's FY2022 Item 1A risk factors, scored 0.484, with the quoted passage highlighted"
           metric: 973 filings · 186 companies
           status: Active research use
-          summary: A standalone research engine over SEC filings that, on a public 61-filing sample, scored 0.96 recall@10, with 101 of 126 answer sentences supported by their citations and 42 of 50 extracted claims fully correct, and I dropped a UNH trace that passed every automated check but failed my own review.
+          summary: The portfolio manager's SEC-filings knowledge base, which answers my ad-hoc 10-K questions and gives its agents cited financial details, and which, on a public 61-filing sample, scored 0.96 recall@10, with 101 of 126 answer sentences supported by their citations and 42 of 50 extracted claims fully correct, and I dropped a UNH trace that passed every automated check but failed my own review.
           links:
             - label: Read case study
               href: /projects/10k-kb

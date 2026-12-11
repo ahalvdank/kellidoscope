@@ -64,7 +64,7 @@ describe.skipIf(!HAS_POPPLER)("public résumé PDF text layer", () => {
   });
 
   it("carries none of the retired or unconfirmed claims", () => {
-    for (const stale of [/21 FTE/, /~35%/, /Analytics Mgr/, /Fund V\b/, /founded 2 committees/i, /89%/, /\$50M(?! target)/, /some marketing staff/i, /Winter Storm Uri/, /Fed the agents/, /50,000/, /trades some live money/]) {
+    for (const stale of [/21 FTE/, /~35%/, /Analytics Mgr/, /Fund V\b/, /founded 2 committees/i, /89%/, /\$50M(?! target)/, /some marketing staff/i, /Winter Storm Uri/, /Fed the agents/, /50,000/, /trades some live money/, /Built first demand forecast/]) {
       expect(text).not.toMatch(stale);
     }
   });

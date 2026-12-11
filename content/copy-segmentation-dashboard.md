@@ -4,7 +4,7 @@ description: Andrew Kell built the original dashboard in Tableau; this page show
 disclaimer: Synthetic data and invented company names. The original is confidential.
 ---
 
-I built a segmentation dashboard in Tableau in spring 2024 for an industrial supplier. FP&A, senior leadership and others used it, as did customer service and marketing, who managed customer accounts and tracked performance. It was self-serve, and for the roughly 100-person customer service department it replaced manual pulls from a legacy mainframe.
+I built a segmentation dashboard in Tableau in spring 2024 for an industrial supplier, and it is still in use. FP&A, senior leadership and others used it, as did customer service and marketing, who managed customer accounts and tracked performance. It was self-serve, and for the roughly 100-person customer service department it replaced manual pulls from a legacy mainframe.
 
 ## How to use it
 

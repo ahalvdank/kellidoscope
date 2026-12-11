@@ -34,7 +34,7 @@ const CASES: Case[] = [
     boxes: ["Show the other 7 of 12 measured evaluations", "Click for why not a simpler solution", "Click for how the pipeline and its filing signals work", "Click for known limits & sample caveats"],
     anchor: { id: "filing-signals-shadow-mode-only", box: 2 },
     visible: [
-      "A standalone research engine for SEC filings",
+      "research knowledge base for SEC filings. I ask it ad-hoc questions",
       "The private corpus holds 973 filings from 186 companies",
       "394,913 text chunks",
       "I ran thirteen questions.",

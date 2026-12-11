@@ -90,7 +90,7 @@ The atlas is built on MapLibre with 3D terrain. A tilt control switches the map 
 - **Terrain.** A Terrarium elevation model served through a custom `wine-dem://` protocol, which switches to Mapterhorn LiDAR inside the regions it covers.
 - **Collection layer.** Bottle-icon and count overlays, placed by matching each wine's region text to a geography.
 
-A separate Three.js close-up of the Douro is in development and not deployed.
+Close-ups of individual Douro quintas, reached from the atlas tour stops, are in beta. The full valley render is not deployed.
 
 ## Map prints
 
@@ -111,6 +111,6 @@ I chose generic Blender bottle models carrying photo labels over per-bottle 3D r
 ## Known limits
 
 - Print ordering is off, the print renderer is not hosted and no paper proof exists.
-- The Douro close-up is in development; this page shows no footage of it.
+- The Douro quinta close-ups are in beta and the full valley render is not deployed; this page shows no footage of them yet.
 - The sommelier knowledge base is not open to visitors.
 - In the public demo, stock counts are sample values and some wines show plain bottles.

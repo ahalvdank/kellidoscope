@@ -1,9 +1,9 @@
 ---
 title: 10-K / 10-Q research knowledge base | Andrew Kell
-description: A standalone research engine for cited questions across SEC filings, with every passage dated by its filing, over a private 973-filing corpus. Replayable query traces from a separate public 61-filing sample, with the evals and limits.
+description: The portfolio manager's research knowledge base for cited questions across SEC filings, with every passage dated by its filing, over a private 973-filing corpus. Replayable query traces from a separate public 61-filing sample, with the evals and limits.
 ---
 
-A standalone research engine for SEC filings, built to answer cross-year questions with each sentence cited to its source. For example: *How did NVIDIA's risk-factor disclosures on export controls and customer concentration change between its FY2022 and FY2026 10-Ks?* Every passage and claim is dated by its filing, and superseded versions are kept rather than deleted. Date-filtered queries over those versions are the next piece of work.
+The portfolio manager's research knowledge base for SEC filings. I ask it ad-hoc questions about 10-Ks when I weigh changes to the portfolio or watchlist, and it gives the portfolio manager's agents reputable, cited financial details to work from. It is built to answer cross-year questions with each sentence cited to its source. For example: *How did NVIDIA's risk-factor disclosures on export controls and customer concentration change between its FY2022 and FY2026 10-Ks?* Every passage and claim is dated by its filing, and superseded versions are kept rather than deleted. Date-filtered queries over those versions are the next piece of work.
 
 The private corpus holds 973 filings from 186 companies: mostly 10-Ks, plus 44 10-Qs and some 20-Fs, filed 2022–2026. The public demo is a separate 61-filing sample that anyone can replay.
 
